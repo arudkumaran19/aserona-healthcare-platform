@@ -2,10 +2,10 @@ import pytest
 from datetime import datetime, timezone, timedelta
 from fastapi.testclient import TestClient
 
-from medistock_agents.agents.procurement_validation_agent import ProcurementValidationAgent
-from medistock_agents.models.agent_models import ProcurementAction, ProcurementActionType
-from medistock_agents.tools.procurement_tools import BackendUnavailableError
-from medistock_agents.main import app
+from aserona_agents.agents.procurement_validation_agent import ProcurementValidationAgent
+from aserona_agents.models.agent_models import ProcurementAction, ProcurementActionType
+from aserona_agents.tools.procurement_tools import BackendUnavailableError
+from aserona_agents.main import app
 
 try:
     from test_inventory_agent import _make_user_token
@@ -506,8 +506,8 @@ def test_api_endpoint_refuses_an_unauthenticated_caller():
 # ---------------------------------------------------------------------------
 
 def test_llm_provider_selection_gemini():
-    from medistock_agents.config import Settings
-    from medistock_agents.llm.provider import GeminiProvider, get_llm_provider
+    from aserona_agents.config import Settings
+    from aserona_agents.llm.provider import GeminiProvider, get_llm_provider
 
     settings = Settings(llm_provider="gemini", gemini_api_key="test-key", gemini_model="gemini-1.5-flash")
     provider = get_llm_provider(settings)
@@ -517,8 +517,8 @@ def test_llm_provider_selection_gemini():
 
 
 def test_llm_provider_selection_ollama():
-    from medistock_agents.config import Settings
-    from medistock_agents.llm.provider import OllamaProvider, get_llm_provider
+    from aserona_agents.config import Settings
+    from aserona_agents.llm.provider import OllamaProvider, get_llm_provider
 
     settings = Settings(llm_provider="ollama", ollama_base_url="http://localhost:11434", ollama_model="llama3")
     provider = get_llm_provider(settings)
@@ -529,7 +529,7 @@ def test_llm_provider_selection_ollama():
 
 @pytest.mark.asyncio
 async def test_gemini_provider_availability():
-    from medistock_agents.llm.provider import GeminiProvider
+    from aserona_agents.llm.provider import GeminiProvider
 
     # The quota flag is process-wide, so clear it first: another test may have
     # simulated an exhausted quota and left it set.
@@ -546,7 +546,7 @@ async def test_gemini_provider_availability():
 
 @pytest.mark.asyncio
 async def test_ollama_provider_availability_mock():
-    from medistock_agents.llm.provider import OllamaProvider
+    from aserona_agents.llm.provider import OllamaProvider
     from unittest.mock import patch, AsyncMock
 
     provider = OllamaProvider(base_url="http://localhost:11434")
@@ -569,7 +569,7 @@ async def test_ollama_provider_availability_mock():
 @pytest.mark.asyncio
 async def test_fallback_when_gemini_key_missing():
     """Agent seamlessly falls back to deterministic logic when LLM key is absent."""
-    from medistock_agents.llm.provider import GeminiProvider
+    from aserona_agents.llm.provider import GeminiProvider
 
     unconfigured_gemini = GeminiProvider(api_key="")
     agent = ProcurementValidationAgent(llm_provider=unconfigured_gemini)
@@ -588,7 +588,7 @@ async def test_fallback_when_gemini_key_missing():
 @pytest.mark.asyncio
 async def test_fallback_when_llm_throws_error():
     """Agent falls back to deterministic logic if LLM throws API error or rate limits."""
-    from medistock_agents.llm.provider import LLMProvider
+    from aserona_agents.llm.provider import LLMProvider
 
     class FailingLLMProvider(LLMProvider):
         @property
@@ -615,7 +615,7 @@ async def test_fallback_when_llm_throws_error():
 @pytest.mark.asyncio
 async def test_fallback_when_llm_returns_malformed_json():
     """Agent falls back gracefully when LLM output is not valid JSON."""
-    from medistock_agents.llm.provider import MockLLMProvider
+    from aserona_agents.llm.provider import MockLLMProvider
 
     malformed_provider = MockLLMProvider(response_text="I am not a JSON object!")
     agent = ProcurementValidationAgent(llm_provider=malformed_provider)
@@ -636,7 +636,7 @@ async def test_fallback_when_llm_returns_malformed_json():
 @pytest.mark.asyncio
 async def test_langgraph_agentic_tool_selection_and_recommendation():
     """Verify genuine agentic flow: intent understanding, tool selection, backend invocation, recommendation."""
-    from medistock_agents.llm.provider import MockLLMProvider
+    from aserona_agents.llm.provider import MockLLMProvider
     import json
 
     plan_response = json.dumps({
@@ -677,7 +677,7 @@ async def test_langgraph_agentic_tool_selection_and_recommendation():
 @pytest.mark.asyncio
 async def test_langgraph_blocks_mutation_when_unapproved():
     """Verify approval safety gate: LLM requesting mutation without approved=True is BLOCKED."""
-    from medistock_agents.llm.provider import MockLLMProvider
+    from aserona_agents.llm.provider import MockLLMProvider
     import json
 
     plan_response = json.dumps({
@@ -714,7 +714,7 @@ async def test_langgraph_blocks_mutation_when_unapproved():
 @pytest.mark.asyncio
 async def test_langgraph_executes_mutation_when_approved():
     """Verify approval gate: mutation executes against backend when approved=True."""
-    from medistock_agents.llm.provider import MockLLMProvider
+    from aserona_agents.llm.provider import MockLLMProvider
     import json
 
     po_id = "11111111-1111-1111-1111-111111111111"
@@ -755,7 +755,7 @@ async def test_langgraph_executes_mutation_when_approved():
 @pytest.mark.asyncio
 async def test_handle_coordinator_task_delegation():
     """Verify Procurement Agent processes delegated task from Coordinator and returns machine-readable response."""
-    from medistock_agents.models.agent_models import CoordinatorTaskRequest
+    from aserona_agents.models.agent_models import CoordinatorTaskRequest
 
     agent = ProcurementValidationAgent()
     backend = FakeProcurementBackend()

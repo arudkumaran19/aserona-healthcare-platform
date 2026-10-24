@@ -1,6 +1,6 @@
 /**
  * Error presentation for the Demand & Shortage screens.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  *
  * develop's shared apiRequest throws a plain Error carrying `code` and `status` from
  * the backend's error contract. This turns that into something a manager can read.

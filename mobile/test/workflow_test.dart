@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:medistock_mobile/features/redistribution/models/transfer_models.dart';
-import 'package:medistock_mobile/features/redistribution/screens/transfer_list_screen.dart';
-import 'package:medistock_mobile/features/redistribution/services/transfer_api_service.dart';
+import 'package:aserona_mobile/features/redistribution/models/transfer_models.dart';
+import 'package:aserona_mobile/features/redistribution/screens/transfer_list_screen.dart';
+import 'package:aserona_mobile/features/redistribution/services/transfer_api_service.dart';
 
 class WorkflowMockApiService extends TransferApiService {
   final List<Transfer> database = [];

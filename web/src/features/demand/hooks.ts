@@ -1,6 +1,6 @@
 /**
  * Demand & Shortage data hooks.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  *
  * Server state goes through TanStack Query; component state stays local.
  */

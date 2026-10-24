@@ -8,8 +8,8 @@ on:
       - develop
     paths:
       - 'backend/**'
-      - 'MediStock.sln'
-      - 'backend/MediStock.sln'
+      - 'Aserona.sln'
+      - 'backend/Aserona.sln'
       - '.github/workflows/backend-ci.yml'
   pull_request:
     branches:
@@ -17,8 +17,8 @@ on:
       - develop
     paths:
       - 'backend/**'
-      - 'MediStock.sln'
-      - 'backend/MediStock.sln'
+      - 'Aserona.sln'
+      - 'backend/Aserona.sln'
       - '.github/workflows/backend-ci.yml'
   workflow_dispatch:
 
@@ -37,13 +37,13 @@ jobs:
           dotnet-version: '8.0.x'
 
       - name: Restore Dependencies
-        run: dotnet restore ./backend/MediStock.sln
+        run: dotnet restore ./backend/Aserona.sln
 
       - name: Build Solution
-        run: dotnet build ./backend/MediStock.sln --no-restore --configuration Release
+        run: dotnet build ./backend/Aserona.sln --no-restore --configuration Release
 
       - name: Run xUnit Tests
-        run: dotnet test ./backend/MediStock.sln --no-build --configuration Release --logger "trx;LogFileName=test-results.trx"
+        run: dotnet test ./backend/Aserona.sln --no-build --configuration Release --logger "trx;LogFileName=test-results.trx"
 
       - name: Publish test results
         if: always()

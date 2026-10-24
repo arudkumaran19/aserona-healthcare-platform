@@ -1,5 +1,5 @@
 /// Demand & Shortage domain models for the operational application.
-/// Sathurstiga S. (IT24103156).
+/// Aserona Demand Service.
 ///
 /// Mirror the frozen API contract exactly. No calculation happens here - every
 /// derived figure is produced by the authoritative backend.

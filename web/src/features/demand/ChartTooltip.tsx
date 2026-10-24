@@ -1,6 +1,6 @@
 /**
  * Hover tooltip shared by the demand charts.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  *
  * An HTML chart is interactive by default, so every mark gets a readable value on
  * hover rather than forcing the reader to estimate against the axis. Values wear text

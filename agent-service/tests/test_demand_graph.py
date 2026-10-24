@@ -1,6 +1,6 @@
 """Tests for the agentic demand workflow.
 
-Sathurstiga S. (IT24103156).
+Aserona Demand Service.
 
 Covers the part of the vertical the model is actually trusted with: choosing which
 controlled tools an objective requires (blueprint section 21). The model is scripted
@@ -21,19 +21,19 @@ import json
 
 import pytest
 
-from medistock_agents.agents.demand_graph import (
+from aserona_agents.agents.demand_graph import (
     DEFAULT_TOOL_SET,
     EXECUTION_ORDER,
     TOOL_CATALOG,
     DemandPlanner,
     execute_selected_tools,
 )
-from medistock_agents.agents.demand_reasoning import DemandNarrator
-from medistock_agents.agents.demand_shortage_agent import (
+from aserona_agents.agents.demand_reasoning import DemandNarrator
+from aserona_agents.agents.demand_shortage_agent import (
     DemandShortageAgent,
     DemandShortageRequest,
 )
-from medistock_agents.llm.provider import MockLLMProvider
+from aserona_agents.llm.provider import MockLLMProvider
 
 from conftest import FACILITY_ID, MEDICINE_ID, FakeBackend, build_client
 

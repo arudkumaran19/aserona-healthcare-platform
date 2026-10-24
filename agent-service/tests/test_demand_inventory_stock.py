@@ -1,6 +1,6 @@
 """Demand agent: current stock from the Inventory balance.
 
-Sathurstiga S. (IT24103156).
+Aserona Demand Service.
 
 When the caller does not supply current stock, the backend tool reads it from the
 Inventory balance (on hand - reserved). The agent never guesses it: when Inventory
@@ -14,7 +14,7 @@ import json
 import httpx
 import pytest
 
-from medistock_agents.agents.demand_shortage_agent import (
+from aserona_agents.agents.demand_shortage_agent import (
     DemandShortageAgent,
     DemandShortageRequest,
 )

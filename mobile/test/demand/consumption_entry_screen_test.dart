@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:medistock_mobile/features/demand/application/demand_providers.dart';
-import 'package:medistock_mobile/features/demand/presentation/consumption_entry_screen.dart';
-import 'package:medistock_mobile/shared/models/paged_response.dart';
+import 'package:aserona_mobile/features/demand/application/demand_providers.dart';
+import 'package:aserona_mobile/features/demand/presentation/consumption_entry_screen.dart';
+import 'package:aserona_mobile/shared/models/paged_response.dart';
 
 import 'fakes.dart';
 
 /// Consumption entry screen widget and form tests.
-/// Sathurstiga S. (IT24103156).
+/// Aserona Demand Service.
 void main() {
   const String centralId = '11111111-1111-1111-1111-111111111111';
   const String amoxicillinId = '33333333-3333-3333-3333-333333333333';

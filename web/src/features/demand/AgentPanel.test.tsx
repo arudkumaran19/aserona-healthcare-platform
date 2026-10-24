@@ -1,6 +1,6 @@
 /**
  * Demand agent panel tests.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  *
  * A safe failure is only described as a refusal when the agent actually refused the
  * objective; a tool that could not supply a figure is reported as such.

@@ -1,6 +1,6 @@
 """Golden cases for the Demand & Shortage Agent.
 
-Sathurstiga S. (IT24103156).
+Aserona Demand Service.
 
 Blueprint section 65 requires golden cases as the primary evidence of agent quality,
 and names prompt-injection resistance explicitly (golden case 4). The specification's
@@ -29,13 +29,13 @@ import json
 
 import pytest
 
-from medistock_agents.agents.demand_reasoning import DemandNarrator
-from medistock_agents.agents.demand_shortage_agent import (
+from aserona_agents.agents.demand_reasoning import DemandNarrator
+from aserona_agents.agents.demand_shortage_agent import (
     DemandShortageAgent,
     DemandShortageRequest,
 )
-from medistock_agents.llm.provider import LLMProvider, MockLLMProvider
-from medistock_agents.tools.demand_tools import DemandToolClient
+from aserona_agents.llm.provider import LLMProvider, MockLLMProvider
+from aserona_agents.tools.demand_tools import DemandToolClient
 
 from conftest import FACILITY_ID, MEDICINE_ID, FakeBackend, build_client
 

@@ -1,6 +1,6 @@
 /**
  * Forecast timeline.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  *
  * Lays the derivation out in time order so the gap between stockout and replenishment
  * is something you see rather than something you calculate. Every marker is a figure

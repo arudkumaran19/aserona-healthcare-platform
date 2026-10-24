@@ -1,1 +1,1 @@
-"""MediStock Complete System Test Runner Package."""
+"""Aserona Complete System Test Runner Package."""

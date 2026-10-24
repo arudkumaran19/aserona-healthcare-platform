@@ -1,6 +1,6 @@
 /**
  * Shortage dashboard - the management view of shortage risk.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  *
  * React is the management application: monitor, analyse and report. Recording
  * consumption in the field belongs to Flutter.

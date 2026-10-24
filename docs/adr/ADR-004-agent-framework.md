@@ -4,7 +4,7 @@
 Accepted
 
 ## Context
-MediStock requires intelligent redistribution planning to identify optimal source facilities during medicine shortages. When a shortage occurs, candidate facilities must be evaluated across surplus availability, safety thresholds, and geographic road transit distances.
+Aserona requires intelligent redistribution planning to identify optimal source facilities during medicine shortages. When a shortage occurs, candidate facilities must be evaluated across surplus availability, safety thresholds, and geographic road transit distances.
 
 The team evaluated two architectural patterns:
 1. Embedding LLM calls and orchestration directly into the ASP.NET Core backend.

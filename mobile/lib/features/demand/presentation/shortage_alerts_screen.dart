@@ -7,7 +7,7 @@ import '../application/demand_providers.dart';
 import '../domain/demand_models.dart';
 
 /// Shortage alerts for the officer's facility.
-/// Sathurstiga S. (IT24103156).
+/// Aserona Demand Service.
 ///
 /// Flutter notifies; it does not approve. Approving a response to a shortage is a
 /// management action and lives in React.

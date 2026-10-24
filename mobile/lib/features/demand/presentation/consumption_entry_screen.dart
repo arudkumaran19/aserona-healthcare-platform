@@ -6,7 +6,7 @@ import '../../../shared/shared.dart';
 import '../application/demand_providers.dart';
 
 /// Records medicine consumption in the field.
-/// Sathurstiga S. (IT24103156).
+/// Aserona Demand Service.
 ///
 /// Flutter is the operational application: look up, scan, update, request, receive,
 /// track, notify. This screen is the "update" step and the first stage of the chain

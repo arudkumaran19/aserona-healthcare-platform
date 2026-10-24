@@ -11,26 +11,26 @@ export class ApiError extends Error {
 }
 
 export function getStoredToken(): string | null {
-  return localStorage.getItem("medistock_access_token");
+  return localStorage.getItem("aserona_access_token");
 }
 
 export function setStoredToken(token: string | null, refreshToken?: string | null) {
   if (token) {
-    localStorage.setItem("medistock_access_token", token);
+    localStorage.setItem("aserona_access_token", token);
   } else {
-    localStorage.removeItem("medistock_access_token");
+    localStorage.removeItem("aserona_access_token");
   }
   if (refreshToken) {
-    localStorage.setItem("medistock_refresh_token", refreshToken);
+    localStorage.setItem("aserona_refresh_token", refreshToken);
   } else if (refreshToken === null) {
-    localStorage.removeItem("medistock_refresh_token");
+    localStorage.removeItem("aserona_refresh_token");
   }
 }
 
 export function clearStoredAuth() {
-  localStorage.removeItem("medistock_access_token");
-  localStorage.removeItem("medistock_refresh_token");
-  localStorage.removeItem("medistock_user");
+  localStorage.removeItem("aserona_access_token");
+  localStorage.removeItem("aserona_refresh_token");
+  localStorage.removeItem("aserona_user");
 }
 
 /**

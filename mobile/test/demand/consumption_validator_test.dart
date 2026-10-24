@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:medistock_mobile/features/demand/application/demand_providers.dart';
+import 'package:aserona_mobile/features/demand/application/demand_providers.dart';
 
 /// Consumption entry form validation tests.
-/// Sathurstiga S. (IT24103156).
+/// Aserona Demand Service.
 ///
 /// These mirror the backend rules. The backend remains authoritative; this only
 /// catches obviously invalid input before the round trip.

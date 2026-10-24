@@ -1,6 +1,6 @@
 /**
  * Shortage dashboard tests.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  *
  * Covers rendering, filtering, search, pagination, and the loading, empty and error
  * states required of every React feature.

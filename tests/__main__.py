@@ -1,4 +1,4 @@
-"""MediStock Test Runner Package Entrypoint."""
+"""Aserona Test Runner Package Entrypoint."""
 import runpy
 import sys
 from pathlib import Path

@@ -1,6 +1,6 @@
 /**
  * Demand & Shortage Agent panel.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  *
  * Shows one run of this vertical's specialist agent: the intent it classified, the
  * plan it produced, its findings, its recommendations and the evidence trail naming
@@ -10,7 +10,7 @@
  * --------------------------
  * This is NOT the AI Workflow Monitor of blueprint section 75. That screen shows a
  * whole multi-agent workflow with persisted state, validation results and an approval
- * decision; it is owned by Arudkumaran V. (IT24103011) and depends on Features/Workflow
+ * decision; it is owned by Aserona Core Platform and depends on Features/Workflow
  * (ILHAM MM). This panel shows only the Demand & Shortage Agent's own output, which is
  * this vertical's to display.
  *

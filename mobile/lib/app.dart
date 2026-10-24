@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 
-class MediStockApp extends StatelessWidget {
-  const MediStockApp({super.key});
+class AseronaApp extends StatelessWidget {
+  const AseronaApp({super.key});
 
   @override
   Widget build(BuildContext context) {

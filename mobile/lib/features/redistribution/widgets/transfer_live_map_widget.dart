@@ -217,7 +217,7 @@ class _TransferLiveMapWidgetState extends State<TransferLiveMapWidget> {
       return EmptyTileProvider();
     }
     return NetworkTileProvider(
-      headers: const {'User-Agent': 'com.medistock.mobile'},
+      headers: const {'User-Agent': 'com.aserona.mobile'},
     );
   }
 
@@ -276,7 +276,7 @@ class _TransferLiveMapWidgetState extends State<TransferLiveMapWidget> {
               // OpenStreetMap TileLayer with fallback handling
               TileLayer(
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'com.medistock.mobile',
+                userAgentPackageName: 'com.aserona.mobile',
                 tileProvider: _effectiveTileProvider,
                 errorTileCallback: _effectiveErrorTileCallback,
                 tileBuilder: (context, tileWidget, tile) {

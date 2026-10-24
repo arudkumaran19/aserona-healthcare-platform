@@ -1,6 +1,6 @@
 /**
  * Severity indicator.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  *
  * Severity is carried by an icon, a shape and a text label - never by colour alone,
  * so it survives colour blindness, greyscale printing and forced-colours mode.

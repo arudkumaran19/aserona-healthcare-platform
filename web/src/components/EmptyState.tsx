@@ -1,6 +1,6 @@
 /**
- * SHARED REACT DESIGN SYSTEM - primary owner: Arudkumaran V. (IT24103011).
- * Placeholder created by the Demand vertical (Sathurstiga S., IT24103156).
+ * SHARED REACT DESIGN SYSTEM - primary owner: Aserona Core Platform.
+ * Placeholder created by the Demand vertical (Aserona Demand Service).
  *
  * An empty state says what is absent and what would fill it, rather than just
  * reporting nothing.

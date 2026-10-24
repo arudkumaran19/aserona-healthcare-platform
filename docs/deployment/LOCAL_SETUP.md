@@ -1,4 +1,4 @@
-# MediStock Local Development Setup & Execution Guide
+# Aserona Local Development Setup & Execution Guide
 
 **Document Version:** 1.0.0  
 **Target Environment:** Local Windows / Linux / macOS Development Workstation  
@@ -12,7 +12,7 @@
 
 ## 1. System Prerequisites
 
-Before starting MediStock locally, ensure your machine satisfies the following runtime requirements:
+Before starting Aserona locally, ensure your machine satisfies the following runtime requirements:
 
 | Tool / Runtime | Verified Version | Verification Command | Purpose |
 |---|---|---|---|
@@ -43,7 +43,7 @@ When running locally, services communicate across the following ports:
 
 | Service | Host Port | Internal Container Port | Health Check URL | Description |
 |---|---|---|---|---|
-| **PostgreSQL** | `5430` | `5432` | `pg_isready -U medistock -p 5432` | Relational database (35 tables) |
+| **PostgreSQL** | `5430` | `5432` | `pg_isready -U aserona -p 5432` | Relational database (35 tables) |
 | **ASP.NET Core API** | `5050` | `5050` | `http://localhost:5050/health` | Central REST API, RBAC & Domain logic |
 | **Python Agent Service** | `8000` | `8000` | `http://localhost:8000/health` | 5-agent LangGraph coordinator service |
 | **React Web Portal** | `5173` | `80` (prod container) | `http://localhost:5173/` | Vite development server / Web UI |
@@ -66,10 +66,10 @@ docker compose up -d --build
 docker compose ps
 ```
 Expected output:
-- `medistock-postgres`: `Up (healthy)`
-- `medistock-backend`: `Up (healthy)`
-- `medistock-agent-service`: `Up`
-- `medistock-web`: `Up`
+- `aserona-postgres`: `Up (healthy)`
+- `aserona-backend`: `Up (healthy)`
+- `aserona-agent-service`: `Up`
+- `aserona-web`: `Up`
 
 ### 3.3 Safe Shutdown
 ```powershell
@@ -84,19 +84,19 @@ docker compose down
 For active full-stack development, running services directly on the host machine enables instant hot-reloading across backend, frontend, agent service, and mobile.
 
 ### Step 1: Start PostgreSQL in Docker
-MediStock maps container port `5432` to host port `5430` to avoid conflicts with any existing local PostgreSQL instances.
+Aserona maps container port `5432` to host port `5430` to avoid conflicts with any existing local PostgreSQL instances.
 ```powershell
 docker compose up -d postgres
 ```
 Verify readiness:
 ```powershell
-docker exec medistock-postgres pg_isready -U medistock
+docker exec aserona-postgres pg_isready -U aserona
 ```
 
 ### Step 2: Start the ASP.NET Core Backend
 Open Terminal 1:
 ```powershell
-cd backend/src/MediStock.Api
+cd backend/src/Aserona.Api
 dotnet run --urls "http://localhost:5050"
 ```
 Verify in your browser or terminal:
@@ -113,15 +113,15 @@ cd agent-service
 
 # Set local backend URL
 $env:PYTHONPATH="src"
-$env:MEDISTOCK_API_BASE_URL="http://localhost:5050"
-$env:AGENT_SERVICE_TOKEN="medistock-internal-agent-token-2024"
-$env:INTERNAL_TOKEN="medistock-internal-agent-token-2024"
+$env:ASERONA_API_BASE_URL="http://localhost:5050"
+$env:AGENT_SERVICE_TOKEN="aserona-internal-agent-token-2024"
+$env:INTERNAL_TOKEN="aserona-internal-agent-token-2024"
 
 # Start uvicorn
-python -m uvicorn medistock_agents.main:app --host 0.0.0.0 --port 8000
+python -m uvicorn aserona_agents.main:app --host 0.0.0.0 --port 8000
 ```
 Verify health:
-- `http://localhost:8000/health` (Returns `{"status":"healthy","service":"medistock-agent-service","version":"1.0.0"}`)
+- `http://localhost:8000/health` (Returns `{"status":"healthy","service":"aserona-agent-service","version":"1.0.0"}`)
 
 ### Step 4: Start the React Web Portal
 Open Terminal 3:
@@ -150,11 +150,11 @@ The database initializes automatically with deterministic seed users covering al
 
 | Email Address | Password | Assigned System Role | Primary Responsibilities |
 |---|---|---|---|
-| `admin@medistock.com` | `Password123!` | `Administrator`, `ADMIN` | User administration, audit trail, global multi-facility override |
-| `manager@medistock.com` | `Password123!` | `FacilityManager`, `FACILITY_MANAGER` | Coordinator console, PO approval (< $10k), transfer sign-offs |
-| `store@medistock.com` | `Password123!` | `OperationalStaff`, `STORE_OFFICER` | Physical inventory intake, batch scanning, FEFO stock adjustments |
-| `supplier@medistock.com` | `Password123!` | `SupplierOfficer`, `SUPPLIER_OFFICER` | Supplier catalog updates, purchase order fulfillment tracking |
-| `officer@medistock.com` | `Password123!` | `FieldOfficer`, `FIELD_OFFICER` | Mobile delivery tracking, transit dispatch, physical drop-off |
+| `admin@aserona.com` | `Password123!` | `Administrator`, `ADMIN` | User administration, audit trail, global multi-facility override |
+| `manager@aserona.com` | `Password123!` | `FacilityManager`, `FACILITY_MANAGER` | Coordinator console, PO approval (< $10k), transfer sign-offs |
+| `store@aserona.com` | `Password123!` | `OperationalStaff`, `STORE_OFFICER` | Physical inventory intake, batch scanning, FEFO stock adjustments |
+| `supplier@aserona.com` | `Password123!` | `SupplierOfficer`, `SUPPLIER_OFFICER` | Supplier catalog updates, purchase order fulfillment tracking |
+| `officer@aserona.com` | `Password123!` | `FieldOfficer`, `FIELD_OFFICER` | Mobile delivery tracking, transit dispatch, physical drop-off |
 
 ---
 
@@ -164,10 +164,10 @@ The repository contains 1,062 passing automated tests across the four technology
 
 ### 6.1 Backend Tests (.NET xUnit)
 ```powershell
-dotnet test backend/tests/MediStock.UnitTests/MediStock.UnitTests.csproj       # 231 tests
-dotnet test backend/tests/MediStock.ApiTests/MediStock.ApiTests.csproj         # 1 test
-dotnet test backend/tests/MediStock.IntegrationTests/MediStock.IntegrationTests.csproj # 130 tests
-dotnet test backend/tests/MediStock.Api.Tests/MediStock.Api.Tests.csproj       # 168 tests
+dotnet test backend/tests/Aserona.UnitTests/Aserona.UnitTests.csproj       # 231 tests
+dotnet test backend/tests/Aserona.ApiTests/Aserona.ApiTests.csproj         # 1 test
+dotnet test backend/tests/Aserona.IntegrationTests/Aserona.IntegrationTests.csproj # 130 tests
+dotnet test backend/tests/Aserona.Api.Tests/Aserona.Api.Tests.csproj       # 168 tests
 ```
 *Total Backend Tests:* **530 Passed**
 

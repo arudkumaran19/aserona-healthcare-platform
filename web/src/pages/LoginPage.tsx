@@ -384,7 +384,7 @@ export function LoginPage() {
                   }}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@medistock.com"
+                  placeholder="name@aserona.com"
                 />
                 <Mail
                   size={17}

@@ -1,6 +1,6 @@
 /**
  * Presentation helper tests.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  */
 import { describe, expect, it } from 'vitest';
 import { explainRisk, formatDate, formatDaysRemaining, formatNumber, formatPercent } from './format';

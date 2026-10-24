@@ -163,7 +163,7 @@ export function InventoryPage() {
       <header className={styles.header}>
         <div>
           <p className="eyebrow" style={{ color: "var(--color-primary-700, #0f766e)" }}>
-            MEDISTOCK / INVENTORY
+            ASERONA / INVENTORY
           </p>
           <h1 style={{ fontFamily: "var(--font-display)", margin: "4px 0 0" }}>Facility stock control</h1>
           <p className={styles.subtitle}>Medicine balances, batch risks, and stock activity in one place.</p>

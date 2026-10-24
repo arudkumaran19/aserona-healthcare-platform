@@ -40,8 +40,8 @@ interface ProcurementAgentContextType {
   getAgentPhase?: () => AgentPhase;
 }
 
-const STORAGE_RESULT_KEY = "medistock_agent_last_result";
-const STORAGE_PROMPT_KEY = "medistock_agent_last_prompt";
+const STORAGE_RESULT_KEY = "aserona_agent_last_result";
+const STORAGE_PROMPT_KEY = "aserona_agent_last_prompt";
 
 const ProcurementAgentContext = createContext<ProcurementAgentContextType | undefined>(
   undefined

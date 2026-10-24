@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-MediStock requires a deployment approach that supports the React web application, ASP.NET Core API, Agentic AI service, and PostgreSQL database while remaining suitable for the academic project and its free-tier constraints.
+Aserona requires a deployment approach that supports the React web application, ASP.NET Core API, Agentic AI service, and PostgreSQL database while remaining suitable for the academic project and its free-tier constraints.
 
 The deployment architecture must support the following production/demo components:
 
@@ -18,7 +18,7 @@ The deployment architecture must support the following production/demo component
 
 ## Decision
 
-MediStock will use **Render** for application and web deployment and **Neon** for the deployed PostgreSQL database.
+Aserona will use **Render** for application and web deployment and **Neon** for the deployed PostgreSQL database.
 
 The production/demo architecture will be:
 

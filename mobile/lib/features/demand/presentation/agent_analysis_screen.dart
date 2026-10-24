@@ -6,7 +6,7 @@ import '../../inventory/services/inventory_service.dart';
 
 /// One run of the Demand & Shortage specialist agent.
 ///
-/// Sathurstiga S. (IT24103156).
+/// Aserona Demand Service.
 ///
 /// The agent is advisory. Every figure it reports comes from a deterministic
 /// backend tool, its result always carries requiredValidation = true, and it can

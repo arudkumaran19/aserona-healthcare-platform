@@ -1,6 +1,6 @@
 /**
  * Presentation helpers for the Demand & Shortage feature.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  *
  * Formatting only. Every number displayed is produced by the backend.
  */

@@ -129,7 +129,7 @@ export const procurementApi = {
     const payload = {
       name: request.name?.trim() || "",
       contactPerson: (request.contactPerson || "Primary Representative").trim(),
-      email: (request.email || request.contactEmail || "supplier@medistock.com").trim(),
+      email: (request.email || request.contactEmail || "supplier@aserona.com").trim(),
       phone: (request.phone || request.contactPhone || "+1-555-0100").trim(),
       address: (request.address || "Main Medical Distribution Center").trim(),
       leadTimeDays: request.leadTimeDays ?? 5,
@@ -145,7 +145,7 @@ export const procurementApi = {
     const payload = {
       name: request.name?.trim() || "",
       contactPerson: (request.contactPerson || "Primary Representative").trim(),
-      email: (request.email || request.contactEmail || "supplier@medistock.com").trim(),
+      email: (request.email || request.contactEmail || "supplier@aserona.com").trim(),
       phone: (request.phone || request.contactPhone || "+1-555-0100").trim(),
       address: (request.address || "Main Medical Distribution Center").trim(),
       leadTimeDays: request.leadTimeDays ?? 5,

@@ -1,6 +1,6 @@
 /**
  * Test helpers for the Demand & Shortage React feature.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  */
 import type { ReactElement, ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';

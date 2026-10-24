@@ -7,7 +7,7 @@ import '../application/demand_providers.dart';
 import '../domain/demand_models.dart';
 
 /// Consumption history the officer has recorded, with search.
-/// Sathurstiga S. (IT24103156).
+/// Aserona Demand Service.
 class DemandHistoryScreen extends ConsumerStatefulWidget {
   const DemandHistoryScreen({super.key});
 

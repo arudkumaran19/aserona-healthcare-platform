@@ -1,8 +1,8 @@
-# MediStock Database Indexes
+# Aserona Database Indexes
 
 ## Scope
 
-MediStock uses one PostgreSQL database.
+Aserona uses one PostgreSQL database.
 
 The architecture blueprint does not prescribe a comprehensive index strategy. The
 current EF Core model configures these unique indexes for inventory:

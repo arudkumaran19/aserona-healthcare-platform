@@ -2,14 +2,14 @@ from __future__ import annotations
 
 import pytest
 
-from medistock_agents.orchestration.coordinator import CoordinatorAgent
-from medistock_agents.safety.loop_guard import LoopGuard
+from aserona_agents.orchestration.coordinator import CoordinatorAgent
+from aserona_agents.safety.loop_guard import LoopGuard
 
 
 @pytest.fixture(autouse=True)
 def mock_llm_for_coordinator(monkeypatch):
     monkeypatch.setenv("LLM_PROVIDER", "mock")
-    monkeypatch.setenv("MEDISTOCK_API_BASE_URL", "http://127.0.0.1:59999")
+    monkeypatch.setenv("ASERONA_API_BASE_URL", "http://127.0.0.1:59999")
 
 
 @pytest.mark.asyncio
@@ -344,7 +344,7 @@ async def test_coordinator_records_observable_execution_events():
 @pytest.mark.asyncio
 async def test_llm_intent_classifier_unit():
     """Tests the LLMIntentClassifier with mock responses."""
-    from medistock_agents.orchestration.intent_classifier import LLMIntentClassifier
+    from aserona_agents.orchestration.intent_classifier import LLMIntentClassifier
 
     class MockClassifierLLM:
         async def is_available(self):

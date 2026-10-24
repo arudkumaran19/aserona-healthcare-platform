@@ -1,9 +1,9 @@
 /**
  * Medicine and facility reference data for the Demand screens.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  *
  * The Demand API speaks in identifiers only - names belong to the Inventory vertical
- * (Vaisnavi L., IT24102469). Those tables now exist on develop and are served by
+ * (Vaisnavi L., ). Those tables now exist on develop and are served by
  * GET /api/medicines and GET /api/facilities, so this vertical reads them rather
  * than carrying a hard-coded map of seeded identifiers.
  *

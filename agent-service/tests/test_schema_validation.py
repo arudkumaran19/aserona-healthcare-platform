@@ -1,8 +1,8 @@
 """Contract tests for the Demand & Shortage Agent's structured output.
 
-Sathurstiga S. (IT24103156).
+Aserona Demand Service.
 
-The agent-contract owner is ILHAM MM (IT24103530). This vertical implements against
+The agent-contract owner is Aserona Redistribution Service. This vertical implements against
 the frozen schema and supplies these tests, as the ownership model requires.
 
 Blueprint section 73 fixes the wire shape::
@@ -24,12 +24,12 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from medistock_agents.agents.demand_shortage_agent import (
+from aserona_agents.agents.demand_shortage_agent import (
     DemandShortageAgent,
     DemandShortageRequest,
 )
-from medistock_agents.models.demand_models import AgentResult
-from medistock_agents.safety.output_guard import OutputGuard, OutputRejectedError
+from aserona_agents.models.demand_models import AgentResult
+from aserona_agents.safety.output_guard import OutputGuard, OutputRejectedError
 
 from conftest import FACILITY_ID, MEDICINE_ID
 

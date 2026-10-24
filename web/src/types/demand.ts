@@ -1,9 +1,9 @@
 /**
  * Demand & Shortage types, mirroring the frozen API contract.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  */
 
-/** Standard success envelope. Shared contract - owner: ILHAM MM (IT24103530). */
+/** Standard success envelope. Shared contract - owner: Aserona Redistribution Service. */
 export interface ApiResponse<T> {
   success: boolean;
   data: T;
@@ -29,7 +29,7 @@ export function pageCount(paged: { total: number; pageSize: number }): number {
   return Math.max(Math.ceil(paged.total / paged.pageSize), 1);
 }
 
-/** Standard error payload. Shared contract - owner: Arudkumaran V. (IT24103011). */
+/** Standard error payload. Shared contract - owner: Aserona Core Platform. */
 export interface ApiError {
   success: false;
   error: {

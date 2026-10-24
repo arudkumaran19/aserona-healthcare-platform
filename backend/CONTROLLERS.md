@@ -1,13 +1,13 @@
-# MediStock Controller Architecture & Routing Reference
+# Aserona Controller Architecture & Routing Reference
 
 **Last Updated:** 2026-10-14  
-**Architecture Convention:** **Feature-Based Controllers** (`backend/src/MediStock.Api/Features/<FeatureName>/...`) are the standard architectural pattern for all new and modernized modules.
+**Architecture Convention:** **Feature-Based Controllers** (`backend/src/Aserona.Api/Features/<FeatureName>/...`) are the standard architectural pattern for all new and modernized modules.
 
 ---
 
 ## 1. Active Controllers Directory
 
-The table below catalogs every active controller in `MediStock.Api`, its base route, core responsibility, owning feature module, and operational status:
+The table below catalogs every active controller in `Aserona.Api`, its base route, core responsibility, owning feature module, and operational status:
 
 | Controller | Base Route | Purpose | Location / Owner | Status |
 |---|---|---|---|---|
@@ -50,16 +50,16 @@ In addition to controller routes, lightweight operational routes are registered 
 
 During the Phase 2 cleanup, the following 0-byte duplicate/placeholder files in `Controllers/` and `Features/` were audited and removed:
 
-1. **`backend/src/MediStock.Api/Controllers/TransferController.cs`**
+1. **`backend/src/Aserona.Api/Controllers/TransferController.cs`**
    - *Status:* **Deleted** (0-byte duplicate).
-   - *Active Replacement:* [Features/Redistribution/TransferController.cs](file:///d:/Desktop/medistock/backend/src/MediStock.Api/Features/Redistribution/TransferController.cs).
-2. **`backend/src/MediStock.Api/Controllers/WorkflowController.cs`**
+   - *Active Replacement:* [Features/Redistribution/TransferController.cs](file:///d:/Desktop/aserona/backend/src/Aserona.Api/Features/Redistribution/TransferController.cs).
+2. **`backend/src/Aserona.Api/Controllers/WorkflowController.cs`**
    - *Status:* **Deleted** (0-byte duplicate).
-   - *Active Replacement:* [Features/Workflow/WorkflowController.cs](file:///d:/Desktop/medistock/backend/src/MediStock.Api/Features/Workflow/WorkflowController.cs).
-3. **`backend/src/MediStock.Api/Controllers/HealthController.cs`**
+   - *Active Replacement:* [Features/Workflow/WorkflowController.cs](file:///d:/Desktop/aserona/backend/src/Aserona.Api/Features/Workflow/WorkflowController.cs).
+3. **`backend/src/Aserona.Api/Controllers/HealthController.cs`**
    - *Status:* **Deleted** (0-byte placeholder).
-   - *Active Replacement:* Direct Minimal API route `app.MapGet("/api/health", ...)` in [Program.cs](file:///d:/Desktop/medistock/backend/src/MediStock.Api/Program.cs).
-4. **`backend/src/MediStock.Api/Features/Auth/Validators/RegisterValidator.cs`**
+   - *Active Replacement:* Direct Minimal API route `app.MapGet("/api/health", ...)` in [Program.cs](file:///d:/Desktop/aserona/backend/src/Aserona.Api/Program.cs).
+4. **`backend/src/Aserona.Api/Features/Auth/Validators/RegisterValidator.cs`**
    - *Status:* **Deleted** (0-byte placeholder).
 
 ### Result:

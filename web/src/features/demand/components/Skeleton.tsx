@@ -1,6 +1,6 @@
 /**
  * Skeleton loading states.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  *
  * The skeleton mirrors the shape of what is coming, so the layout does not jump when
  * data lands.

@@ -2,18 +2,18 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:medistock_mobile/features/auth/domain/auth_state.dart';
-import 'package:medistock_mobile/features/auth/presentation/auth_controller.dart';
-import 'package:medistock_mobile/features/facility_user/alerts/alerts_provider.dart';
-import 'package:medistock_mobile/features/facility_user/alerts/alerts_screen.dart';
-import 'package:medistock_mobile/features/facility_user/alerts/data/shortage_repository.dart';
-import 'package:medistock_mobile/features/facility_user/alerts/models/shortage_alert_model.dart';
-import 'package:medistock_mobile/features/facility_user/alerts/verify_shortage_screen.dart';
-import 'package:medistock_mobile/features/facility_user/dashboard/user_home_screen.dart';
-import 'package:medistock_mobile/shared/models/user_model.dart';
-import 'package:medistock_mobile/features/facility_user/requests/request_detail_screen.dart';
-import 'package:medistock_mobile/features/facility_user/requests/data/transfer_repository.dart';
-import 'package:medistock_mobile/shared/models/transfer_model.dart';
+import 'package:aserona_mobile/features/auth/domain/auth_state.dart';
+import 'package:aserona_mobile/features/auth/presentation/auth_controller.dart';
+import 'package:aserona_mobile/features/facility_user/alerts/alerts_provider.dart';
+import 'package:aserona_mobile/features/facility_user/alerts/alerts_screen.dart';
+import 'package:aserona_mobile/features/facility_user/alerts/data/shortage_repository.dart';
+import 'package:aserona_mobile/features/facility_user/alerts/models/shortage_alert_model.dart';
+import 'package:aserona_mobile/features/facility_user/alerts/verify_shortage_screen.dart';
+import 'package:aserona_mobile/features/facility_user/dashboard/user_home_screen.dart';
+import 'package:aserona_mobile/shared/models/user_model.dart';
+import 'package:aserona_mobile/features/facility_user/requests/request_detail_screen.dart';
+import 'package:aserona_mobile/features/facility_user/requests/data/transfer_repository.dart';
+import 'package:aserona_mobile/shared/models/transfer_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class FakeShortageRepository implements ShortageRepository {
@@ -127,7 +127,7 @@ void main() {
         authControllerProvider.overrideWith((ref) => FakeAuthController(
               UserModel(
                 id: 'u1',
-                email: 'store@medistock.com',
+                email: 'store@aserona.com',
                 name: 'Store Officer',
                 role: 'STORE_OFFICER',
                 facilityId: testFacilityId,
@@ -176,7 +176,7 @@ void main() {
         authControllerProvider.overrideWith((ref) => FakeAuthController(
               UserModel(
                 id: 'u1',
-                email: 'store@medistock.com',
+                email: 'store@aserona.com',
                 name: 'Store Officer',
                 role: 'STORE_OFFICER',
                 facilityId: testFacilityId,
@@ -222,7 +222,7 @@ void main() {
         authControllerProvider.overrideWith((ref) => FakeAuthController(
               UserModel(
                 id: 'u1',
-                email: 'store@medistock.com',
+                email: 'store@aserona.com',
                 name: 'Store Officer',
                 role: 'STORE_OFFICER',
                 facilityId: testFacilityId,
@@ -262,7 +262,7 @@ void main() {
         authControllerProvider.overrideWith((ref) => FakeAuthController(
               UserModel(
                 id: 'u1',
-                email: 'store@medistock.com',
+                email: 'store@aserona.com',
                 name: 'Store Officer',
                 role: 'STORE_OFFICER',
                 facilityId: testFacilityId,

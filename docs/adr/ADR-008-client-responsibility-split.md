@@ -4,7 +4,7 @@
 Accepted
 
 ## Context
-MediStock serves two distinct user personas with fundamentally different operational environments:
+Aserona serves two distinct user personas with fundamentally different operational environments:
 1. **Facility Managers and Central Supply Directors:** Operating from desktop browser environments, requiring macro visibility, route comparisons, surplus analytics, multi-criteria decision making, and formal approval authority.
 2. **Field Officers, Dispatch Drivers, and Pharmacy Inventory Clerks:** Operating on-site in hospital stockrooms or in transit on mobile devices, requiring rapid scanning, barcode verification, dispatch confirmations, GPS tracking, and delivery receipts.
 

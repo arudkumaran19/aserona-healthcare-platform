@@ -1,5 +1,5 @@
 /**
- * MediStock Video Configuration
+ * Aserona Video Configuration
  *
  * AI Coordinator Demo Video Embed URL
  *
@@ -14,7 +14,7 @@
  * NOTE: Do not paste arbitrary HTML or execute embed scripts.
  * Use only approved embed URLs from trusted video platforms.
  */
-export const MEDISTOCK_AI_DEMO_EMBED_URL = 'https://youtu.be/9JPkDgMWaoo';
+export const ASERONA_AI_DEMO_EMBED_URL = 'https://youtu.be/9JPkDgMWaoo';
 
 /**
  * Validates if a URL is a safe embed URL

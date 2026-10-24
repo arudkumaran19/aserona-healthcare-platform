@@ -17,16 +17,16 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from medistock_agents.api import routes
-from medistock_agents.config import get_settings
-from medistock_agents.main import app
-from medistock_agents.tools.inventory_tools import (
+from aserona_agents.api import routes
+from aserona_agents.config import get_settings
+from aserona_agents.main import app
+from aserona_agents.tools.inventory_tools import (
     BackendAccessDeniedError,
     BackendDataNotFoundError,
     BackendUnavailableError,
 )
 
-from medistock_agents.safety.rbac import create_signed_jwt
+from aserona_agents.safety.rbac import create_signed_jwt
 
 INTERNAL_TOKEN = get_settings().internal_service_token
 
@@ -165,7 +165,7 @@ class TestInventoryAgentBackendErrors:
         monkeypatch.setattr(routes, "InventoryBackend", _UnavailableBackend)
         r = _post(TestClient(app), role="StoreOfficer")
         detail = r.json().get("detail", "")
-        assert "MediStock backend" in detail or "unavailable" in detail.lower()
+        assert "Aserona backend" in detail or "unavailable" in detail.lower()
 
     def test_503_message_never_exposes_internal_detail(self, monkeypatch):
         monkeypatch.setattr(routes, "InventoryBackend", _UnavailableBackend)

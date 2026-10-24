@@ -7,7 +7,7 @@ import '../application/demand_providers.dart';
 import '../domain/demand_models.dart';
 
 /// Read-only view of the demand forecasts for the officer's facility.
-/// Sathurstiga S. (IT24103156).
+/// Aserona Demand Service.
 ///
 /// Generating a forecast is a management action and lives in React. The field app
 /// looks up the current outlook.

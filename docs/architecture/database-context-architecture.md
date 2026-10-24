@@ -8,9 +8,9 @@
 
 ## Executive Summary
 
-The Aserona backend maintains two distinct Entity Framework Core `DbContext` instances within the `MediStock.Api` assembly:
+The Aserona backend maintains two distinct Entity Framework Core `DbContext` instances within the `Aserona.Api` assembly:
 1. `ApplicationDbContext` (under `Infrastructure/Persistence/`)
-2. `MediStockDbContext` (under `Data/`)
+2. `AseronaDbContext` (under `Data/`)
 
 Per the transformation charter (Condition 6), this architecture was audited rather than subjected to high-risk cosmetic migrations. This document details the exact entity responsibilities, database table mapping, migration strategies, and architectural rationale for maintaining this bounded-context separation.
 
@@ -19,7 +19,7 @@ Per the transformation charter (Condition 6), this architecture was audited rath
 ## 1. Context Inventory & Domain Boundaries
 
 ### A. `ApplicationDbContext`
-- **Location:** `backend/src/MediStock.Api/Infrastructure/Persistence/ApplicationDbContext.cs`
+- **Location:** `backend/src/Aserona.Api/Infrastructure/Persistence/ApplicationDbContext.cs`
 - **Base Class:** `IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>`
 - **Domain Responsibilities:**
   - **Identity & Access Control:** Users, Roles, Claims, Logins, Refresh Tokens (`AspNetUsers`, `AspNetRoles`, `RefreshTokens`)
@@ -31,8 +31,8 @@ Per the transformation charter (Condition 6), this architecture was audited rath
   - **Audit Logging:** System-wide immutable security audit trail (`AuditLogs`)
 - **Migration Engine:** Managed through 20 standard EF Core migrations in `Infrastructure/Persistence/Migrations/` targeting PostgreSQL.
 
-### B. `MediStockDbContext`
-- **Location:** `backend/src/MediStock.Api/Data/MediStockDbContext.cs`
+### B. `AseronaDbContext`
+- **Location:** `backend/src/Aserona.Api/Data/AseronaDbContext.cs`
 - **Base Class:** `DbContext`
 - **Domain Responsibilities:**
   - **Stock Redistribution & Transfer Logistics:** Inter-facility transfer requests, item lines, dispatch status (Pending, Reserved, InTransit, Delivered, Rejected), transport modes, ETA tracking (`TransferRequests`, `TransferRequestItems`, `CandidateFacilities`)
@@ -43,7 +43,7 @@ Per the transformation charter (Condition 6), this architecture was audited rath
 
 ## 2. Structural Analysis & Data Integrity
 
-| Dimension | `ApplicationDbContext` | `MediStockDbContext` | Shared / Cross-Boundary |
+| Dimension | `ApplicationDbContext` | `AseronaDbContext` | Shared / Cross-Boundary |
 | :--- | :--- | :--- | :--- |
 | **Primary Keys** | `Guid` (UUIDv4) | `Guid` (UUIDv4) | Compatible UUID format |
 | **Connection String** | `DefaultConnection` | `DefaultConnection` | Same PostgreSQL instance |
@@ -65,7 +65,7 @@ Per the transformation charter (Condition 6), this architecture was audited rath
    - Attempting a mechanical unification into a single context during a rebrand introduces migration collision risks, foreign key circular dependencies, and potential data loss on live production schemas.
 
 3. **Roadmap to Microservices / Modular Monolith:**
-   - Keeping the redistribution and logistics models in `MediStockDbContext` preserves a clean seam if the logistics service is later decoupled into an independent microservice or serverless event worker.
+   - Keeping the redistribution and logistics models in `AseronaDbContext` preserves a clean seam if the logistics service is later decoupled into an independent microservice or serverless event worker.
 
 ---
 

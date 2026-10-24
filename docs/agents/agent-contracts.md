@@ -1,8 +1,8 @@
-# MediStock Agent Contracts
+# Aserona Agent Contracts
 
 ## Agent Output Contract
 
-All MediStock agents must return a schema-validated structured output.
+All Aserona agents must return a schema-validated structured output.
 
 ```json
  {

@@ -30,7 +30,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.initState();
     _emailController = TextEditingController(
       text: kDebugMode
-          ? (isOfficer ? 'officer@medistock.com' : 'user@medistock.com')
+          ? (isOfficer ? 'officer@aserona.com' : 'user@aserona.com')
           : '',
     );
     _passwordController = TextEditingController(
@@ -176,7 +176,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   style: AppTextStyles.bodyLarge,
                   decoration: const InputDecoration(
                     prefixIcon: Icon(Icons.email_outlined),
-                    hintText: 'name@medistock.com',
+                    hintText: 'name@aserona.com',
                   ),
                   validator: (val) {
                     if (val == null || val.trim().isEmpty)
@@ -249,8 +249,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     child: TextButton.icon(
                       onPressed: () {
                         _emailController.text = isOfficer
-                            ? 'officer@medistock.com'
-                            : 'user@medistock.com';
+                            ? 'officer@aserona.com'
+                            : 'user@aserona.com';
                         _passwordController.text = 'Password123!';
                         _submit();
                       },

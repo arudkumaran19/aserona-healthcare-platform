@@ -1,6 +1,6 @@
 /**
  * Shortage detail tests.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  *
  * The detail view must show the derivation, not just the conclusion, and must read
  * the alert id from the route.

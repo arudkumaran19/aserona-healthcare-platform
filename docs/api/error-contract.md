@@ -33,7 +33,7 @@ All API errors use the following structure:
 
 ## Inventory endpoint exceptions
 
-Inventory service exceptions handled by `MediStockExceptionHandler` use the standard
+Inventory service exceptions handled by `AseronaExceptionHandler` use the standard
 `success` / `error` response above, including a trace ID. However, resource-not-found
 results returned directly by the inventory controllers do not use that handler. The
 following lookups return HTTP 404 with a `{ "code": "...", "message": "..." }` body,

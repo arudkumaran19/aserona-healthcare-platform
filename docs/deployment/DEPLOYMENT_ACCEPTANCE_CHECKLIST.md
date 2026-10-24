@@ -1,4 +1,4 @@
-# MediStock Deployment & Operational Acceptance Checklist
+# Aserona Deployment & Operational Acceptance Checklist
 
 **Document Version:** 1.0.0  
 **Verification Scope:** Local Development Rig + Production Cloud Deployment  
@@ -55,5 +55,5 @@ Complete this checklist prior to public evaluator demonstrations:
 Because Render free services spin down after 15 minutes of inactivity:
 - [ ] Send `GET https://<YOUR_RENDER_BACKEND>.onrender.com/health` (Wait 50s for wake-up).
 - [ ] Send `GET https://<YOUR_RENDER_AGENT>.onrender.com/health` (Wait 50s for wake-up).
-- [ ] Open Vercel web URL and test logging in with `admin@medistock.com` / `Password123!`.
+- [ ] Open Vercel web URL and test logging in with `admin@aserona.com` / `Password123!`.
 - [ ] Open Coordinator Console (`/coordinator`) and send test query to confirm agent graph responds.

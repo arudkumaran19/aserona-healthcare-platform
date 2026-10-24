@@ -12,7 +12,7 @@ Tests verify:
 9. Fast deterministic path for greetings and conversational acknowledgements.
 10. Polite refusal for out-of-scope requests (poems, homework, celebrity news, holidays).
 11. Ambiguous requests produce clarification prompt without executing tools.
-12. Mixed greeting + MediStock question handles the question without rejection.
+12. Mixed greeting + Aserona question handles the question without rejection.
 13. Informal queries and typos are supported.
 """
 
@@ -22,14 +22,14 @@ import logging
 import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from medistock_agents.llm.provider import (
+from aserona_agents.llm.provider import (
     GeminiProvider,
     MockLLMProvider,
     get_llm_provider,
 )
-from medistock_agents.config import Settings
-from medistock_agents.orchestration.coordinator import CoordinatorAgent
-from medistock_agents.orchestration.intent_classifier import ALLOWED_INTENTS
+from aserona_agents.config import Settings
+from aserona_agents.orchestration.coordinator import CoordinatorAgent
+from aserona_agents.orchestration.intent_classifier import ALLOWED_INTENTS
 
 
 @pytest.fixture(autouse=True)
@@ -292,7 +292,7 @@ async def test_deterministic_greeting_path():
         assert result["intent"] in ["Greeting", "GeneralInquiry"]
         assert result["requires_approval"] is False
         assert result["sub_agents_involved"] == ["Coordinator Agent"]
-        assert any(b in result["final_recommendation"] for b in ["Aserona", "MediStock"])
+        assert any(b in result["final_recommendation"] for b in ["Aserona", "Aserona"])
 
 
 @pytest.mark.asyncio
@@ -327,12 +327,12 @@ async def test_out_of_scope_polite_refusal():
         assert result["intent"] == "OutOfDomain"
         assert result["requires_approval"] is False
         assert result["sub_agents_involved"] == ["Coordinator Agent"]
-        assert any(b in result["final_recommendation"] for b in ["Aserona inventory", "MediStock inventory"])
+        assert any(b in result["final_recommendation"] for b in ["Aserona inventory", "Aserona inventory"])
         assert "can't assist with unrelated requests" in result["final_recommendation"]
 
 
 @pytest.mark.asyncio
-async def test_mixed_greeting_plus_medistock_question():
+async def test_mixed_greeting_plus_aserona_question():
     """Mixed greeting plus operational question handles the question rather than acting as a greeting."""
     agent = CoordinatorAgent(llm_provider=MockLLMProvider())
 

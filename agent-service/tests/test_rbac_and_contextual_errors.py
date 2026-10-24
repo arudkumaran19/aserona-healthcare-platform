@@ -7,10 +7,10 @@ explanation that never leaks a stack trace or protected data.
 
 from __future__ import annotations
 
-from medistock_agents.api import routes
-from medistock_agents.config import get_settings
-from medistock_agents.main import app
-from medistock_agents.safety.rbac import (
+from aserona_agents.api import routes
+from aserona_agents.config import get_settings
+from aserona_agents.main import app
+from aserona_agents.safety.rbac import (
     COORDINATOR_ALLOWED_ROLES,
     INVENTORY_ALLOWED_ROLES,
     AccessDenied,
@@ -179,8 +179,8 @@ def test_configured_token_is_available_for_the_guard():
 
 def test_coordinator_chat_refuses_invalid_internal_token(monkeypatch):
     """Coordinator HTTP route must refuse calls with invalid internal token."""
-    from medistock_agents.config import Settings
-    import medistock_agents.api.coordinator_routes as coord_routes
+    from aserona_agents.config import Settings
+    import aserona_agents.api.coordinator_routes as coord_routes
     dummy_settings = Settings(internal_service_token="secret-token-123")
     monkeypatch.setattr(routes, "get_settings", lambda: dummy_settings)
     monkeypatch.setattr(coord_routes, "get_settings", lambda: dummy_settings)
@@ -231,7 +231,7 @@ def test_alg_none_token_is_strictly_rejected():
     """Unsigned tokens (alg: none) must be rejected with 401."""
     import base64
     import json
-    from medistock_agents.safety.rbac import AccessDenied, require_role, INVENTORY_ALLOWED_ROLES
+    from aserona_agents.safety.rbac import AccessDenied, require_role, INVENTORY_ALLOWED_ROLES
 
     h = base64.urlsafe_b64encode(json.dumps({"alg": "none"}).encode()).rstrip(b"=").decode()
     p = base64.urlsafe_b64encode(json.dumps({"role": "Administrator"}).encode()).rstrip(b"=").decode()
@@ -245,7 +245,7 @@ def test_alg_none_token_is_strictly_rejected():
 
 def test_tampered_signature_is_rejected():
     """Tokens with altered payloads or invalid HMAC signatures must be rejected with 401."""
-    from medistock_agents.safety.rbac import AccessDenied, create_signed_jwt, require_role, INVENTORY_ALLOWED_ROLES
+    from aserona_agents.safety.rbac import AccessDenied, create_signed_jwt, require_role, INVENTORY_ALLOWED_ROLES
 
     valid_token = create_signed_jwt({"role": "StoreOfficer"})
     parts = valid_token.split(".")
@@ -261,7 +261,7 @@ def test_tampered_signature_is_rejected():
 def test_expired_token_is_rejected():
     """Tokens past their expiration time must be rejected with 401."""
     import time
-    from medistock_agents.safety.rbac import AccessDenied, create_signed_jwt, require_role, INVENTORY_ALLOWED_ROLES
+    from aserona_agents.safety.rbac import AccessDenied, create_signed_jwt, require_role, INVENTORY_ALLOWED_ROLES
 
     expired_token = create_signed_jwt({
         "role": "Administrator",
@@ -276,7 +276,7 @@ def test_expired_token_is_rejected():
 
 def test_invalid_issuer_is_rejected():
     """Tokens with untrusted issuer must be rejected with 401."""
-    from medistock_agents.safety.rbac import AccessDenied, create_signed_jwt, require_role, INVENTORY_ALLOWED_ROLES
+    from aserona_agents.safety.rbac import AccessDenied, create_signed_jwt, require_role, INVENTORY_ALLOWED_ROLES
 
     untrusted_token = create_signed_jwt({
         "role": "Administrator",
@@ -291,7 +291,7 @@ def test_invalid_issuer_is_rejected():
 
 def test_valid_signed_token_succeeds_and_extracts_role():
     """Validly signed JWT passes signature check and grants role capability."""
-    from medistock_agents.safety.rbac import create_signed_jwt, require_role, INVENTORY_ALLOWED_ROLES
+    from aserona_agents.safety.rbac import create_signed_jwt, require_role, INVENTORY_ALLOWED_ROLES
 
     token = create_signed_jwt({
         "sub": "user-123",

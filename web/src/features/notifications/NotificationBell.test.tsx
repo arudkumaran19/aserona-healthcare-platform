@@ -19,7 +19,7 @@ vi.mock('@/features/auth/AuthContext', () => ({
   useAuth: () => ({
     user: {
       userId: 'test-user-id',
-      email: 'manager@medistock.com',
+      email: 'manager@aserona.com',
       roles: ['FacilityManager'],
     },
   }),

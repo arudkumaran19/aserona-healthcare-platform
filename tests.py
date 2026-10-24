@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-MediStock Complete System Test Runner (tests.py)
+Aserona Complete System Test Runner (tests.py)
 
-Executes test suites across all MediStock tiers:
-  1. Backend Unit Tests (MediStock.UnitTests)
-  2. Backend API Tests (MediStock.Api.Tests)
-  3. Backend Integration Tests (MediStock.IntegrationTests)
+Executes test suites across all Aserona tiers:
+  1. Backend Unit Tests (Aserona.UnitTests)
+  2. Backend API Tests (Aserona.Api.Tests)
+  3. Backend Integration Tests (Aserona.IntegrationTests)
   4. Agent Service Pytest Suite (LangGraph & Specialist Agents)
   5. Web Frontend Vitest Suite (React, Components, Pages, Layouts)
   6. Flutter Mobile Analysis & Tests (Mobile Screens, SignalR, State)
@@ -51,7 +51,7 @@ RED = "\033[91m"
 BOLD = "\033[1m"
 RESET = "\033[0m"
 
-ROOT_DIR = Path(__file__).resolve().parent
+ROOT_DIR = Path(__file__).parent.absolute()
 
 class TestResult:
     def __init__(self, name: str, passed: bool, duration: float, output: str = ""):
@@ -127,18 +127,18 @@ def run_command(name: str, cmd: list[str] | str, cwd: Path, env: dict[str, str] 
 
 
 def check_and_resolve_backend_lock() -> None:
-    """Detects and resolves running MediStock.Api instances that lock build output binaries."""
+    """Detects and resolves running Aserona.Api instances that lock build output binaries."""
     if sys.platform == "win32":
         try:
             output = subprocess.check_output(
-                ["tasklist", "/FI", "IMAGENAME eq MediStock.Api.exe", "/FO", "CSV", "/NH"],
+                ["tasklist", "/FI", "IMAGENAME eq Aserona.Api.exe", "/FO", "CSV", "/NH"],
                 text=True,
                 stderr=subprocess.DEVNULL,
             )
-            if "MediStock.Api.exe" in output:
-                print(f"{YELLOW}[NOTICE] Detected running MediStock.Api.exe process locking build binaries.{RESET}")
+            if "Aserona.Api.exe" in output:
+                print(f"{YELLOW}[NOTICE] Detected running Aserona.Api.exe process locking build binaries.{RESET}")
                 print(f"{YELLOW}[NOTICE] Stopping running API process to allow clean test compilation...{RESET}")
-                subprocess.run(["taskkill", "/F", "/IM", "MediStock.Api.exe"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                subprocess.run(["taskkill", "/F", "/IM", "Aserona.Api.exe"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 time.sleep(1)
         except Exception:
             pass
@@ -146,7 +146,7 @@ def check_and_resolve_backend_lock() -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="MediStock Complete System Test Runner",
+        description="Aserona Complete System Test Runner",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("--backend", action="store_true", help="Run only .NET backend tests")
@@ -168,7 +168,7 @@ def main() -> int:
     run_e2e = args.e2e or args.all
 
     print(f"\n{BOLD}{CYAN}========================================================================")
-    print("                    MEDISTOCK SYSTEM TEST RUNNER")
+    print("                    ASERONA SYSTEM TEST RUNNER")
     print(f"========================================================================{RESET}")
 
     results: list[TestResult] = []
@@ -177,9 +177,9 @@ def main() -> int:
     if run_backend:
         check_and_resolve_backend_lock()
         backend_suites = [
-            ("Backend Unit Tests", "dotnet test backend/tests/MediStock.UnitTests/MediStock.UnitTests.csproj", ROOT_DIR),
-            ("Backend API Tests", "dotnet test backend/tests/MediStock.Api.Tests/MediStock.Api.Tests.csproj", ROOT_DIR),
-            ("Backend Integration Tests", "dotnet test backend/tests/MediStock.IntegrationTests/MediStock.IntegrationTests.csproj", ROOT_DIR),
+            ("Backend Unit Tests", "dotnet test backend/tests/Aserona.UnitTests/Aserona.UnitTests.csproj", ROOT_DIR),
+            ("Backend API Tests", "dotnet test backend/tests/Aserona.Api.Tests/Aserona.Api.Tests.csproj", ROOT_DIR),
+            ("Backend Integration Tests", "dotnet test backend/tests/Aserona.IntegrationTests/Aserona.IntegrationTests.csproj", ROOT_DIR),
         ]
         for name, cmd, cwd in backend_suites:
             results.append(run_command(name, cmd, cwd))

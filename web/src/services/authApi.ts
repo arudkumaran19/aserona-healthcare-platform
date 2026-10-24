@@ -43,7 +43,7 @@ export const authApi = {
     });
     setStoredToken(data.accessToken, data.refreshToken);
     localStorage.setItem(
-      "medistock_user",
+      "aserona_user",
       JSON.stringify({
         userId: data.userId,
         email: data.email,
@@ -68,7 +68,7 @@ export const authApi = {
     });
     setStoredToken(data.accessToken, data.refreshToken);
     localStorage.setItem(
-      "medistock_user",
+      "aserona_user",
       JSON.stringify({
         userId: data.userId,
         email: data.email,
@@ -88,7 +88,7 @@ export const authApi = {
   },
 
   async logout(): Promise<void> {
-    const refreshToken = localStorage.getItem("medistock_refresh_token");
+    const refreshToken = localStorage.getItem("aserona_refresh_token");
     try {
       if (refreshToken) {
         await apiRequest("/api/auth/logout", {

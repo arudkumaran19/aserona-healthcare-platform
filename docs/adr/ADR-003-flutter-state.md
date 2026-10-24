@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-09-21
-- Primary owner: Sathurstiga S. (IT24103156)
+- Primary owner: Aserona Demand Service
 - Deciders: all four members (reviewed)
 
 ## Context

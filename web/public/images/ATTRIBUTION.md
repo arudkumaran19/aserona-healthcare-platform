@@ -1,6 +1,6 @@
-# MediStock — Image Asset Attribution
+# Aserona — Image Asset Attribution
 
-All imagery used across the MediStock platform is verified, high-resolution, and adheres to professional licensing standards.
+All imagery used across the Aserona platform is verified, high-resolution, and adheres to professional licensing standards.
 
 | Filename | Description | Usage | Provenance |
 |---|---|---|---|
@@ -17,4 +17,4 @@ All imagery used across the MediStock platform is verified, high-resolution, and
 | `avatars/avatar-6.jpg` | Supply chain operations officer in hospital pharmacy | Hero Social Proof Avatar | Custom Editorial Healthcare Asset |
 
 ## License Terms
-Assets from Unsplash are licensed under the Unsplash License (free for commercial and non-commercial use). Custom assets are generated specifically for the MediStock enterprise platform.
+Assets from Unsplash are licensed under the Unsplash License (free for commercial and non-commercial use). Custom assets are generated specifically for the Aserona enterprise platform.

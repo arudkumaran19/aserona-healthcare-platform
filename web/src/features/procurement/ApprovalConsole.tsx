@@ -68,12 +68,12 @@ export function ApprovalConsole() {
       }
     };
 
-    window.addEventListener("medistock:approval-updated", handleApprovalEvent);
-    window.addEventListener("medistock:workflow-approved", handleApprovalEvent);
+    window.addEventListener("aserona:approval-updated", handleApprovalEvent);
+    window.addEventListener("aserona:workflow-approved", handleApprovalEvent);
 
     return () => {
-      window.removeEventListener("medistock:approval-updated", handleApprovalEvent);
-      window.removeEventListener("medistock:workflow-approved", handleApprovalEvent);
+      window.removeEventListener("aserona:approval-updated", handleApprovalEvent);
+      window.removeEventListener("aserona:workflow-approved", handleApprovalEvent);
     };
   }, [queryClient, refetch]);
 
@@ -119,7 +119,7 @@ export function ApprovalConsole() {
 
       // Broadcast update event so Coordinator chat / other components sync
       window.dispatchEvent(
-        new CustomEvent("medistock:approval-updated", {
+        new CustomEvent("aserona:approval-updated", {
           detail: { decision: activeAction === "reject" ? "Rejected" : "Revision", comments: actionReason.trim() },
         })
       );

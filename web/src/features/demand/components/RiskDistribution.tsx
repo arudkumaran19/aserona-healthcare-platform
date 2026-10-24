@@ -1,6 +1,6 @@
 /**
  * Shortage risk distribution.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  *
  * A proportion split across two known categories, so it is a stacked bar rather than a
  * chart library call: a pie or donut for two values reads worse and costs a render

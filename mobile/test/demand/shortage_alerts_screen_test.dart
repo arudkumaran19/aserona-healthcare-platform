@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:medistock_mobile/features/demand/application/demand_providers.dart';
-import 'package:medistock_mobile/features/demand/domain/demand_models.dart';
-import 'package:medistock_mobile/features/demand/presentation/shortage_alerts_screen.dart';
-import 'package:medistock_mobile/shared/shared.dart';
+import 'package:aserona_mobile/features/demand/application/demand_providers.dart';
+import 'package:aserona_mobile/features/demand/domain/demand_models.dart';
+import 'package:aserona_mobile/features/demand/presentation/shortage_alerts_screen.dart';
+import 'package:aserona_mobile/shared/shared.dart';
 
 import 'fakes.dart';
 
 /// Shortage alerts screen widget tests.
-/// Sathurstiga S. (IT24103156).
+/// Aserona Demand Service.
 void main() {
   Widget wrap(FakeDemandRepository repository) {
     return ProviderScope(

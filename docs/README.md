@@ -7,7 +7,7 @@ Welcome to the internal engineering documentation for **Aserona — Healthcare S
 ## Documentation Index
 
 ### 1. Architecture & Design
-- **[Database Context Architecture](architecture/database-context-architecture.md)**: In-depth audit and justification of the dual Entity Framework Core contexts (`ApplicationDbContext` for Core ERP & `MediStockDbContext` for Logistics/Redistribution).
+- **[Database Context Architecture](architecture/database-context-architecture.md)**: In-depth audit and justification of the dual Entity Framework Core contexts (`ApplicationDbContext` for Core ERP & `AseronaDbContext` for Logistics/Redistribution).
 
 ### 2. Architectural Decision Records (ADRs)
 The `docs/adr/` directory contains key design and technology decisions:

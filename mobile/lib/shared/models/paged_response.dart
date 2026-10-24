@@ -1,6 +1,6 @@
 /// Shared presentation contracts for paged API payloads.
 ///
-/// SHARED FLUTTER DESIGN SYSTEM - primary owner: Sathurstiga S. (IT24103156).
+/// SHARED FLUTTER DESIGN SYSTEM - primary owner: Aserona Demand Service.
 /// Mirrors the frozen API convention: ?page=1&pageSize=20.
 library;
 
@@ -49,7 +49,7 @@ class PagedResponse<T> {
 
 /// Failure carrying the agreed API error contract.
 ///
-/// Shape owned by Arudkumaran V. (IT24103011):
+/// Shape owned by Aserona Core Platform:
 /// { success: false, error: { code, message, traceId } }
 class ApiFailure implements Exception {
   const ApiFailure({required this.code, required this.message, this.traceId});

@@ -29,7 +29,7 @@ the API connection string must use the host-side port.
 From the repository root:
 
 ```bash
-dotnet run --project backend/src/MediStock.Api/MediStock.Api.csproj --launch-profile http
+dotnet run --project backend/src/Aserona.Api/Aserona.Api.csproj --launch-profile http
 ```
 
 The `http` launch profile listens on `http://localhost:5050`. During startup, the API
@@ -45,10 +45,10 @@ Install the agent service dependencies and run its FastAPI app from the
 ```bash
 python -m pip install -r requirements.txt
 python -m pip install -e .
-python -m uvicorn medistock_agents.main:app --reload --port 8000
+python -m uvicorn aserona_agents.main:app --reload --port 8000
 ```
 
-Set `MEDISTOCK_API_BASE_URL` to the API listener. The adapter code fallback is port
+Set `ASERONA_API_BASE_URL` to the API listener. The adapter code fallback is port
 `5182`, while the local API launch profile uses port `5050`.
 
 ## 5. Start a client

@@ -5,11 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:medistock_mobile/core/network/api_client.dart';
-import 'package:medistock_mobile/features/auth/domain/auth_state.dart';
-import 'package:medistock_mobile/features/auth/presentation/auth_controller.dart';
-import 'package:medistock_mobile/features/facility_user/requests/new_request_wizard.dart';
-import 'package:medistock_mobile/shared/models/user_model.dart';
+import 'package:aserona_mobile/core/network/api_client.dart';
+import 'package:aserona_mobile/features/auth/domain/auth_state.dart';
+import 'package:aserona_mobile/features/auth/presentation/auth_controller.dart';
+import 'package:aserona_mobile/features/facility_user/requests/new_request_wizard.dart';
+import 'package:aserona_mobile/shared/models/user_model.dart';
 
 class FakeAuthController extends StateNotifier<AuthState>
     implements AuthController {
@@ -71,7 +71,7 @@ void main() {
 
     final testUser = UserModel(
       id: 'u1',
-      email: 'officer@medistock.com',
+      email: 'officer@aserona.com',
       name: 'Store Officer',
       role: 'FACILITYUSER',
       facilityId: '11111111-1111-1111-1111-111111111111',

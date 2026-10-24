@@ -6,7 +6,7 @@ import '../data/demand_repository.dart';
 import '../domain/demand_models.dart';
 
 /// Riverpod wiring for the Demand & Shortage feature.
-/// Sathurstiga S. (IT24103156).
+/// Aserona Demand Service.
 ///
 /// See docs/adr/ADR-003-flutter-state.md for why Riverpod is used.
 

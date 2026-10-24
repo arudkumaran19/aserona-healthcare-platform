@@ -1,6 +1,6 @@
 /**
  * Reference lists for the Demand dropdowns.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  *
  * Guards a regression that hid for weeks: the medicine list used to be a module-level
  * constant built at import time, before GET /api/medicines had answered, so every

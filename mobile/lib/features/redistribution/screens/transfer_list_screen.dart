@@ -200,7 +200,7 @@ class _TransferListScreenState extends State<TransferListScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text(
-          'MediStock Field Operations',
+          'Aserona Field Operations',
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
         backgroundColor: AppColors.surface,

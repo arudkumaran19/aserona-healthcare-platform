@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:medistock_mobile/features/redistribution/models/transfer_models.dart';
-import 'package:medistock_mobile/features/redistribution/screens/receive_transfer_screen.dart';
-import 'package:medistock_mobile/features/redistribution/screens/transfer_details_screen.dart';
-import 'package:medistock_mobile/features/redistribution/screens/transfer_list_screen.dart';
-import 'package:medistock_mobile/features/redistribution/screens/transfer_tracking_screen.dart';
-import 'package:medistock_mobile/features/redistribution/services/transfer_api_service.dart';
+import 'package:aserona_mobile/features/redistribution/models/transfer_models.dart';
+import 'package:aserona_mobile/features/redistribution/screens/receive_transfer_screen.dart';
+import 'package:aserona_mobile/features/redistribution/screens/transfer_details_screen.dart';
+import 'package:aserona_mobile/features/redistribution/screens/transfer_list_screen.dart';
+import 'package:aserona_mobile/features/redistribution/screens/transfer_tracking_screen.dart';
+import 'package:aserona_mobile/features/redistribution/services/transfer_api_service.dart';
 
 class FakeTransferApiService extends TransferApiService {
   final List<Transfer> transfersList;
@@ -211,7 +211,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Check title and transfer cards
-      expect(find.text('MediStock Field Operations'), findsOneWidget);
+      expect(find.text('Aserona Field Operations'), findsOneWidget);
       expect(find.text('TR-2026-0001'), findsOneWidget);
       expect(find.text('TR-2026-0002'), findsOneWidget);
       expect(find.text('Amoxicillin 500mg'), findsOneWidget);

@@ -1,8 +1,8 @@
 -- ============================================================================
--- MediStock Database Reconciliation Script
+-- Aserona Database Reconciliation Script
 -- Date: 2026-10-14
--- Purpose: Reconcile medicines catalog between ApplicationDbContext ("Medicines")
---          and MediStockDbContext (medicines), ensuring 100% JOIN alignment.
+-- Purpose: Reconcile medicines catalog between AseronaDbContext ("Medicines")
+--          and AseronaDbContext (medicines), ensuring 100% JOIN alignment.
 -- ============================================================================
 
 -- Step 1: Create Point-in-Time Backups

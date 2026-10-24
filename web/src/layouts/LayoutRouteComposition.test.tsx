@@ -15,7 +15,7 @@ vi.mock("@/services/authApi", () => ({
   authApi: {
     getCurrentUser: vi.fn().mockResolvedValue({
       userId: "test-admin-id",
-      email: "admin@medistock.com",
+      email: "admin@aserona.com",
       roles: ["Administrator", "FacilityManager", "SupplierOfficer", "OperationalStaff"],
     }),
     logout: vi.fn().mockResolvedValue(undefined),
@@ -55,17 +55,17 @@ vi.mock("@/services/inventoryApi", () => ({
   },
 }));
 
-describe("MediStock Layout Composition & Single Shell Architecture", () => {
+describe("Aserona Layout Composition & Single Shell Architecture", () => {
   beforeEach(() => {
     localStorage.clear();
     vi.clearAllMocks();
     Object.defineProperty(window, "innerWidth", { writable: true, configurable: true, value: 1280 });
-    localStorage.setItem("medistock_global_sidebar_collapsed", "false");
+    localStorage.setItem("aserona_global_sidebar_collapsed", "false");
     localStorage.setItem(
-      "medistock_user",
+      "aserona_user",
       JSON.stringify({
         userId: "test-admin-id",
-        email: "admin@medistock.com",
+        email: "admin@aserona.com",
         roles: ["Administrator", "FacilityManager", "SupplierOfficer", "OperationalStaff"],
       })
     );

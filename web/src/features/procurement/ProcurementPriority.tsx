@@ -176,7 +176,7 @@ export function ProcurementPriority() {
       void queryClient.invalidateQueries({ queryKey: ["purchase-orders"] });
 
       window.dispatchEvent(
-        new CustomEvent("medistock:approval-updated", {
+        new CustomEvent("aserona:approval-updated", {
           detail: { orderId: order.id, status: "PendingApproval" },
         })
       );

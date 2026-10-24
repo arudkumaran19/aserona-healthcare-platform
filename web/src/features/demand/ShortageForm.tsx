@@ -1,6 +1,6 @@
 /**
  * Shortage create and edit form.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  *
  * React is the management application, so raising, correcting and resolving alerts
  * belongs here rather than in the Flutter field app.

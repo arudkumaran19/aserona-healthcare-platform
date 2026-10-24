@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-MediStock uses React for the web management application.
+Aserona uses React for the web management application.
 
 The React application is responsible for management-oriented workflows including:
 

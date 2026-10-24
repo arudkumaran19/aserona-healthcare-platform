@@ -1,6 +1,6 @@
 /**
  * KPI tile for the Demand & Shortage dashboards.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  *
  * The value animates from its previous figure so a refresh reads as a change rather
  * than a flicker. The count-up is skipped entirely under prefers-reduced-motion, and

@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:medistock_mobile/features/redistribution/models/transfer_models.dart';
-import 'package:medistock_mobile/features/redistribution/screens/notification_inbox_screen.dart';
-import 'package:medistock_mobile/features/redistribution/screens/transfer_list_screen.dart';
-import 'package:medistock_mobile/features/redistribution/services/transfer_api_service.dart';
-import 'package:medistock_mobile/features/redistribution/services/transfer_signalr_service.dart';
+import 'package:aserona_mobile/features/redistribution/models/transfer_models.dart';
+import 'package:aserona_mobile/features/redistribution/screens/notification_inbox_screen.dart';
+import 'package:aserona_mobile/features/redistribution/screens/transfer_list_screen.dart';
+import 'package:aserona_mobile/features/redistribution/services/transfer_api_service.dart';
+import 'package:aserona_mobile/features/redistribution/services/transfer_signalr_service.dart';
 
 class MockNotificationSignalRService implements TransferSignalRService {
   final StreamController<Transfer> _statusController =

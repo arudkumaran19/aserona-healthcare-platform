@@ -1,6 +1,6 @@
 /**
  * Inline icon set for the Demand & Shortage feature.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  *
  * Drawn inline rather than pulling in an icon package: the project has no icon
  * dependency, and a dozen 24px glyphs do not justify adding one to everybody's bundle.

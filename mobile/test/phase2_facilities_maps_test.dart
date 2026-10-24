@@ -6,10 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:medistock_mobile/core/constants/app_constants.dart';
-import 'package:medistock_mobile/features/redistribution/models/transfer_models.dart';
-import 'package:medistock_mobile/features/redistribution/widgets/transfer_live_map_widget.dart';
-import 'package:medistock_mobile/shared/models/facility_model.dart';
+import 'package:aserona_mobile/core/constants/app_constants.dart';
+import 'package:aserona_mobile/features/redistribution/models/transfer_models.dart';
+import 'package:aserona_mobile/features/redistribution/widgets/transfer_live_map_widget.dart';
+import 'package:aserona_mobile/shared/models/facility_model.dart';
 
 const List<int> _kTransparentImage = <int>[
   0x89,

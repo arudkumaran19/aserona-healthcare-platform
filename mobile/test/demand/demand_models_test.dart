@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:medistock_mobile/features/demand/domain/demand_models.dart';
-import 'package:medistock_mobile/shared/models/paged_response.dart';
+import 'package:aserona_mobile/features/demand/domain/demand_models.dart';
+import 'package:aserona_mobile/shared/models/paged_response.dart';
 
 /// Domain model tests for the Demand & Shortage vertical.
-/// Sathurstiga S. (IT24103156).
+/// Aserona Demand Service.
 void main() {
   group('ShortageAlert', () {
     test('parses the blueprint worked example', () {

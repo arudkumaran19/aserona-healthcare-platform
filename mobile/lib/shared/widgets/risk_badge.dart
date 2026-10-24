@@ -4,7 +4,7 @@ import '../theme/app_theme.dart';
 
 /// Shared status badge.
 ///
-/// SHARED FLUTTER DESIGN SYSTEM - primary owner: Sathurstiga S. (IT24103156).
+/// SHARED FLUTTER DESIGN SYSTEM - primary owner: Aserona Demand Service.
 class RiskBadge extends StatelessWidget {
   const RiskBadge({super.key, required this.riskLevel});
 
@@ -37,7 +37,7 @@ class RiskBadge extends StatelessWidget {
 
 /// Shared label/value row used across the operational screens.
 ///
-/// SHARED FLUTTER DESIGN SYSTEM - primary owner: Sathurstiga S. (IT24103156).
+/// SHARED FLUTTER DESIGN SYSTEM - primary owner: Aserona Demand Service.
 class MetricRow extends StatelessWidget {
   const MetricRow({super.key, required this.label, required this.value});
 

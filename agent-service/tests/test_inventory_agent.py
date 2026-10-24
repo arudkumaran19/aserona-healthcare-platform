@@ -3,14 +3,14 @@ import json
 
 import pytest
 from fastapi.testclient import TestClient
-from medistock_agents.api import routes
-from medistock_agents.agents.inventory_agent import InventoryAgent
-from medistock_agents.config import get_settings
-from medistock_agents.models.agent_models import ActionType, InventoryAction
-from medistock_agents.main import app
-from medistock_agents.tools.inventory_tools import BackendUnavailableError, InventoryBackend
+from aserona_agents.api import routes
+from aserona_agents.agents.inventory_agent import InventoryAgent
+from aserona_agents.config import get_settings
+from aserona_agents.models.agent_models import ActionType, InventoryAction
+from aserona_agents.main import app
+from aserona_agents.tools.inventory_tools import BackendUnavailableError, InventoryBackend
 
-from medistock_agents.safety.rbac import create_signed_jwt
+from aserona_agents.safety.rbac import create_signed_jwt
 
 # The route enforces the internal service token when one is configured (as it is in
 # .env), so these tests must present it exactly as the ASP.NET proxy does.
@@ -59,9 +59,9 @@ class FakeBackend:
 		return [{"quantity": -2, "type": "ADJUSTMENT", "reason": "count correction", "balanceAfter": 3, "createdAtUtc": "2026-02-01"}]
 	async def execute(self, action, payload): self.execute_calls.append((action, payload)); return {"action": action, "payload": payload}
 class UnavailableBackend:
-	async def get_inventory(self): raise BackendUnavailableError("MediStock backend is unavailable.")
-	async def get_expiring(self): raise BackendUnavailableError("MediStock backend is unavailable.")
-	async def execute(self, action, payload): raise BackendUnavailableError("MediStock backend is unavailable.")
+	async def get_inventory(self): raise BackendUnavailableError("Aserona backend is unavailable.")
+	async def get_expiring(self): raise BackendUnavailableError("Aserona backend is unavailable.")
+	async def execute(self, action, payload): raise BackendUnavailableError("Aserona backend is unavailable.")
 def test_validation_rejects_missing_scope():
 	assert "medicineId and facilityId are required" in InventoryAgent().validate(InventoryAction(action_type=ActionType.RESERVE, payload={"quantity": 1}))
 	assert "quantity must be an integer" in InventoryAgent().validate(InventoryAction(action_type=ActionType.RESERVE, payload={"medicineId": "m", "facilityId": "f", "quantity": "bad"}))
@@ -114,16 +114,16 @@ async def test_add_request_resolves_base_medicine_name_with_strength_suffix():
 async def test_backend_unavailable_returns_useful_analysis_error_without_500():
 	result = await InventoryAgent().run(InventoryAction(action_type=ActionType.ANALYZE), UnavailableBackend())
 	assert result.executed is False
-	assert "MediStock backend is unavailable" in result.validation_errors[0]
+	assert "Aserona backend is unavailable" in result.validation_errors[0]
 
 @pytest.mark.asyncio
 async def test_backend_url_uses_environment_override(monkeypatch):
-	monkeypatch.setenv("MEDISTOCK_API_BASE_URL", "http://example.test:5999")
+	monkeypatch.setenv("ASERONA_API_BASE_URL", "http://example.test:5999")
 	assert InventoryBackend().base_url == "http://example.test:5999"
 
 @pytest.mark.asyncio
 async def test_backend_connection_failure_is_translated():
-	with pytest.raises(BackendUnavailableError, match="MediStock backend is unavailable"):
+	with pytest.raises(BackendUnavailableError, match="Aserona backend is unavailable"):
 		await InventoryBackend("http://127.0.0.1:1").get_inventory()
 
 @pytest.mark.asyncio

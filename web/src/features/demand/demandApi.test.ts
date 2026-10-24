@@ -1,6 +1,6 @@
 /**
  * Demand API client tests.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  *
  * Checks that the client speaks the frozen contract: the right paths, only real
  * filters on the query string, and the payload returned as-is.

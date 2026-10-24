@@ -1,6 +1,6 @@
 /**
  * Consumption analytics tests.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';

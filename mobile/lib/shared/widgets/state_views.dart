@@ -4,7 +4,7 @@ import '../theme/app_theme.dart';
 
 /// Shared loading, empty and error presentation.
 ///
-/// SHARED FLUTTER DESIGN SYSTEM - primary owner: Sathurstiga S. (IT24103156).
+/// SHARED FLUTTER DESIGN SYSTEM - primary owner: Aserona Demand Service.
 /// Every Flutter vertical renders these three states the same way.
 
 /// Shown while a request is in flight.

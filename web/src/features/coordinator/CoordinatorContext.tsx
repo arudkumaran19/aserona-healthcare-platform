@@ -607,13 +607,13 @@ export function CoordinatorProvider({ children }: { children: ReactNode }) {
         // Broadcast authoritative synchronization event to any active listeners
         try {
           window.dispatchEvent(
-            new CustomEvent("medistock:approval-updated", {
+            new CustomEvent("aserona:approval-updated", {
               detail: { workflowId: currentWf.id, decision, comments },
             })
           );
           if (decision === "Approved") {
             window.dispatchEvent(
-              new CustomEvent("medistock:workflow-approved", {
+              new CustomEvent("aserona:workflow-approved", {
                 detail: { workflowId: currentWf.id },
               })
             );

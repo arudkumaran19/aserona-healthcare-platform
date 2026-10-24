@@ -1,7 +1,7 @@
 import { pageCount } from '@/types/demand';
 /**
  * Forecast page - generate and review demand forecasts.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  *
  * Generating a forecast is the non-CRUD business operation of this component. The
  * calculation itself is deterministic backend code; this page requests it and charts

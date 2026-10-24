@@ -1,5 +1,5 @@
 import React from 'react';
-import { MEDISTOCK_AI_DEMO_EMBED_URL, isValidEmbedUrl, formatEmbedUrl } from '../config/videoConfig';
+import { ASERONA_AI_DEMO_EMBED_URL, isValidEmbedUrl, formatEmbedUrl } from '../config/videoConfig';
 
 interface VideoEmbedProps {
   embedUrl?: string;
@@ -9,7 +9,7 @@ interface VideoEmbedProps {
 }
 
 export function VideoEmbed({
-  embedUrl = MEDISTOCK_AI_DEMO_EMBED_URL,
+  embedUrl = ASERONA_AI_DEMO_EMBED_URL,
   title,
   description,
   className = '',

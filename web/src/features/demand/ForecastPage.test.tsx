@@ -1,6 +1,6 @@
 /**
  * Forecast page tests.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  *
  * Covers form validation, the generate operation, method filtering and the
  * loading, empty and error states.

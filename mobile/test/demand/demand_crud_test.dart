@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:medistock_mobile/features/demand/application/demand_providers.dart';
-import 'package:medistock_mobile/features/demand/domain/demand_models.dart';
-import 'package:medistock_mobile/features/demand/presentation/demand_history_screen.dart';
-import 'package:medistock_mobile/features/demand/presentation/shortage_alerts_screen.dart';
+import 'package:aserona_mobile/features/demand/application/demand_providers.dart';
+import 'package:aserona_mobile/features/demand/domain/demand_models.dart';
+import 'package:aserona_mobile/features/demand/presentation/demand_history_screen.dart';
+import 'package:aserona_mobile/features/demand/presentation/shortage_alerts_screen.dart';
 
 import 'fakes.dart';
 
 /// CRUD tests for the Demand & Shortage field screens.
-/// Sathurstiga S. (IT24103156).
+/// Aserona Demand Service.
 ///
 /// The field app corrects its own consumption entries and acknowledges or resolves
 /// alerts. Raising and deleting alerts is a management action and stays in React, per

@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 class AppConfig {
-  static const String appName = 'MediStock AI';
+  static const String appName = 'Aserona';
   static const String appVersion = '1.0.0';
   static const String env = String.fromEnvironment('ENV', defaultValue: 'dev');
 
@@ -11,9 +11,9 @@ class AppConfig {
 
     switch (env) {
       case 'prod':
-        return 'https://api.medistock.ai';
+        return 'https://api.aserona.health';
       case 'staging':
-        return 'https://staging-api.medistock.ai';
+        return 'https://staging-api.aserona.health';
       default:
         // Android emulator uses 10.0.2.2 instead of localhost
         if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {

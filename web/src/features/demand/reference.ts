@@ -1,9 +1,9 @@
 /**
  * Display names for the seeded demonstration identifiers.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  *
  * The Demand API returns facilities and medicines as bare GUIDs. Their names belong to
- * the Inventory vertical (Vaisnavi L., IT24102469), whose Medicines and Facilities
+ * the Inventory vertical (Vaisnavi L., ), whose Medicines and Facilities
  * tables do not exist yet, so there is nothing to look them up against.
  *
  * The entries below are the fixed identifiers this vertical's own seed data defines in

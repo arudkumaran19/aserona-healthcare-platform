@@ -7,6 +7,7 @@ import { WorkflowTimeline } from "./WorkflowTimeline";
 import { FloatingAIAssistant } from "./FloatingAIAssistant";
 import { GovernanceApprovalCard } from "./GovernanceApprovalCard";
 import { InChatApprovalCard } from "./InChatApprovalCard";
+import { DualSignatureModal } from "./DualSignatureModal";
 import { SessionSidebar } from "./SessionSidebar";
 import { ExecutionDetails } from "./ExecutionDetails";
 import { AuthProvider } from "@/features/auth/AuthContext";
@@ -365,6 +366,60 @@ describe("Coordinator Agent Orchestration Suite", () => {
     const items = screen.queryAllByTestId("msg-item");
     const userBubble = items.find((i) => i.textContent?.includes("user: Procurement"));
     expect(userBubble).toBeUndefined();
+  });
+
+  it("renders DualSignatureModal and enforces separation of duties when signatories match", async () => {
+    const onConfirmMock = vi.fn().mockResolvedValue(undefined);
+    const onCloseMock = vi.fn();
+
+    render(
+      <AuthProvider>
+        <DualSignatureModal
+          isOpen={true}
+          onClose={onCloseMock}
+          onConfirm={onConfirmMock}
+          proposalDetails={{
+            medicineName: "Amoxicillin 500mg",
+            quantity: 25000,
+            sourceFacility: "Central Medical Store",
+            destinationFacility: "Jaffna Teaching Hospital",
+          }}
+        />
+      </AuthProvider>
+    );
+
+    expect(screen.getByText(/Dual-Signature Authorization Required/i)).toBeInTheDocument();
+    expect(screen.getByText(/25,000 units/i)).toBeInTheDocument();
+
+    // Check attestations
+    const checkboxes = screen.getAllByRole("checkbox");
+    fireEvent.click(checkboxes[0]);
+    fireEvent.click(checkboxes[1]);
+
+    // Enter secondary signatory with same email as primary to test dual control violation
+    const secondaryEmailInput = screen.getByPlaceholderText(/k.perera@health.gov.lk/i);
+    const secondaryNameInput = screen.getByPlaceholderText(/Dr. K. Perera/i);
+
+    fireEvent.change(secondaryNameInput, { target: { value: "Officer A" } });
+    fireEvent.change(secondaryEmailInput, { target: { value: "officer@aserona.health" } });
+
+    fireEvent.click(screen.getByRole("button", { name: /Submit Dual-Signature & Dispatch/i }));
+
+    expect(screen.getByText(/Dual Control Violation/i)).toBeInTheDocument();
+    expect(onConfirmMock).not.toHaveBeenCalled();
+
+    // Change secondary email to distinct user
+    fireEvent.change(secondaryEmailInput, { target: { value: "independent.pharmacist@health.gov.lk" } });
+    fireEvent.click(screen.getByRole("button", { name: /Submit Dual-Signature & Dispatch/i }));
+
+    expect(onConfirmMock).toHaveBeenCalledTimes(1);
+    expect(onConfirmMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        secondarySignatory: expect.objectContaining({
+          email: "independent.pharmacist@health.gov.lk",
+        }),
+      })
+    );
   });
 });
 

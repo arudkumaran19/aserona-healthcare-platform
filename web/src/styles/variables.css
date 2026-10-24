@@ -2,8 +2,8 @@
    design system. 21 token names collide with design-system.css; before
    scoping, this file won the cascade on every page in the app. */
 /*
- * SHARED REACT DESIGN SYSTEM - primary owner: Arudkumaran V. (IT24103011).
- * Token set created by the Demand vertical (Sathurstiga S., IT24103156). Replace with
+ * SHARED REACT DESIGN SYSTEM - primary owner: Aserona Core Platform.
+ * Token set created by the Demand vertical (Aserona Demand Service). Replace with
  * the owner's tokens on integration; improvements go through the owner as reviewed
  * changes.
  *

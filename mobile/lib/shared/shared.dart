@@ -1,6 +1,6 @@
-/// Barrel for the shared MediStock mobile design system.
+/// Barrel for the shared Aserona mobile design system.
 ///
-/// SHARED FLUTTER DESIGN SYSTEM - primary owner: Sathurstiga S. (IT24103156).
+/// SHARED FLUTTER DESIGN SYSTEM - primary owner: Aserona Demand Service.
 /// Other Flutter verticals import this file rather than reaching into the
 /// individual shared source files.
 library;

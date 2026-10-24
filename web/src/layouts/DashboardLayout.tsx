@@ -88,7 +88,7 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    // Demand & Shortage vertical - Sathurstiga S. (IT24103156).
+    // Demand & Shortage vertical - Aserona Demand Service.
     // Roles mirror the [Authorize] attributes on DemandController and
     // ShortageController so the sidebar never offers a page the API refuses.
     group: "Demand & Shortage",
@@ -533,7 +533,7 @@ export function DashboardLayout({ children }: { children?: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
     if (typeof window === "undefined") return false;
-    const saved = localStorage.getItem("medistock_global_sidebar_collapsed");
+    const saved = localStorage.getItem("aserona_global_sidebar_collapsed");
     if (saved !== null) return saved === "true";
     return window.innerWidth < 1024;
   });
@@ -559,7 +559,7 @@ export function DashboardLayout({ children }: { children?: React.ReactNode }) {
   function toggleSidebarCollapse() {
     setIsSidebarCollapsed((prev) => {
       const next = !prev;
-      localStorage.setItem("medistock_global_sidebar_collapsed", String(next));
+      localStorage.setItem("aserona_global_sidebar_collapsed", String(next));
       return next;
     });
   }

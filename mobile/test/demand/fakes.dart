@@ -1,9 +1,9 @@
-import 'package:medistock_mobile/features/demand/data/demand_repository.dart';
-import 'package:medistock_mobile/features/demand/domain/demand_models.dart';
-import 'package:medistock_mobile/shared/models/paged_response.dart';
+import 'package:aserona_mobile/features/demand/data/demand_repository.dart';
+import 'package:aserona_mobile/features/demand/domain/demand_models.dart';
+import 'package:aserona_mobile/shared/models/paged_response.dart';
 
 /// Test doubles for the Demand & Shortage widget tests.
-/// Sathurstiga S. (IT24103156).
+/// Aserona Demand Service.
 
 /// A repository whose responses each test controls.
 class FakeDemandRepository implements DemandRepository {

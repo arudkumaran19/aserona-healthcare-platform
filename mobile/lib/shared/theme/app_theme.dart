@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// Shared MediStock mobile theme.
+/// Shared Aserona mobile theme.
 ///
-/// SHARED FLUTTER DESIGN SYSTEM - primary owner: Sathurstiga S. (IT24103156).
+/// SHARED FLUTTER DESIGN SYSTEM - primary owner: Aserona Demand Service.
 /// Every Flutter vertical consumes this theme; no vertical defines its own colours.
 ///
 /// The palette is deliberately calm. This is a clinical tool used under time

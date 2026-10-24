@@ -137,7 +137,7 @@ describe("Procurement Approval & Rejection Synchronization Suite", () => {
     });
   });
 
-  it("reconciles state when a medistock:approval-updated event is dispatched", async () => {
+  it("reconciles state when a aserona:approval-updated event is dispatched", async () => {
     vi.mocked(procurementApi.getPendingApprovals)
       .mockResolvedValueOnce(mockOrders)
       .mockResolvedValueOnce([mockOrders[1]]); // After rejection in chat
@@ -150,7 +150,7 @@ describe("Procurement Approval & Rejection Synchronization Suite", () => {
 
     // Simulate approval event dispatched by CoordinatorContext
     window.dispatchEvent(
-      new CustomEvent("medistock:approval-updated", {
+      new CustomEvent("aserona:approval-updated", {
         detail: { decision: "Rejected", comments: "Rejected via Coordinator AI" },
       })
     );

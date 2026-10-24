@@ -123,6 +123,33 @@ interface SubAgentTelemetryData {
     rules_checked?: string[];
     [key: string]: unknown;
   };
+  confidence_assessment?: {
+    confidence_band?: string;
+    evidence_confidence?: number;
+    data_quality?: number;
+    cross_agent_agreement?: number;
+    policy_validity?: boolean;
+    explanation?: string;
+    [key: string]: unknown;
+  };
+  evidence_records?: Array<{
+    claim_value?: string;
+    source_type?: string;
+    freshness_status?: string;
+    data_quality_score?: number;
+    [key: string]: unknown;
+  }>;
+  task_id?: string;
+  risk_level?: string;
+  fulfilment_status?: string;
+  proposed_action?: {
+    action_type?: string;
+    idempotency_key?: string;
+    target_facility?: string;
+    target_quantity?: number | string;
+    parameters?: Record<string, unknown>;
+    [key: string]: unknown;
+  };
   [key: string]: unknown;
 }
 
@@ -175,6 +202,66 @@ export function SubAgentTelemetry({ workflow }: Props) {
 
       {/* 5-card grid */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 8 }}>
+
+        {/* Confidence & Provenance Card */}
+        {parsed?.confidence_assessment && (
+          <AgentCard
+            icon={<CheckCircle2 size={14} strokeWidth={1.75} color="#059669" />}
+            name="Confidence & Provenance"
+            badge={parsed.confidence_assessment.confidence_band || "HIGH"}
+            badgeColor={{ bg: "#d1fae5", text: "#065f46" }}
+            iconBg="#ecfdf5"
+            iconColor="#059669"
+          >
+            <div>
+              <KV
+                label="Evidence Reliability"
+                value={`${Math.round((parsed.confidence_assessment.evidence_confidence ?? 0.9) * 100)}%`}
+              />
+              <KV
+                label="Data Freshness & Quality"
+                value={`${Math.round((parsed.confidence_assessment.data_quality ?? 0.95) * 100)}%`}
+              />
+              <KV
+                label="Cross-Agent Corroboration"
+                value={`${Math.round((parsed.confidence_assessment.cross_agent_agreement ?? 1.0) * 100)}%`}
+              />
+              {Boolean(parsed.evidence_records && parsed.evidence_records.length > 0) && (
+                <div style={{ marginTop: 6, fontSize: "0.625rem", color: C.slate600 }}>
+                  <span style={{ fontWeight: 700 }}>Audited Records:</span> {parsed.evidence_records?.length ?? 0} authoritative source references
+                </div>
+              )}
+            </div>
+          </AgentCard>
+        )}
+
+        {/* Consequential Proposed Action & Fulfilment State */}
+        {Boolean(parsed && (parsed.proposed_action || parsed.fulfilment_status)) && parsed && (
+          <AgentCard
+            icon={<ShieldCheck size={14} strokeWidth={1.75} color="#0284c7" />}
+            name="Operational Fulfilment"
+            badge={parsed.fulfilment_status || "PROPOSED"}
+            badgeColor={{ bg: "#e0f2fe", text: "#0369a1" }}
+            iconBg="#f0f9ff"
+            iconColor="#0284c7"
+          >
+            <div>
+              {parsed.task_id && (
+                <KV label="Task ID" value={<code style={{ fontSize: "0.625rem" }}>{parsed.task_id}</code>} />
+              )}
+              {parsed.risk_level && (
+                <KV label="Risk Tier" value={<span style={{ fontWeight: 800 }}>{parsed.risk_level}</span>} />
+              )}
+              {parsed.proposed_action?.action_type && (
+                <KV label="Action Type" value={parsed.proposed_action.action_type} />
+              )}
+              {parsed.proposed_action?.idempotency_key && (
+                <KV label="Idempotency Key" value={<code style={{ fontSize: "0.625rem" }}>{parsed.proposed_action.idempotency_key}</code>} />
+              )}
+              <KV label="Fulfilment Stage" value={<span style={{ color: "#0284c7", fontWeight: 700 }}>{parsed.fulfilment_status || "PROPOSED"}</span>} />
+            </div>
+          </AgentCard>
+        )}
 
         {/* Inventory */}
         <AgentCard

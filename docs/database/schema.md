@@ -1,8 +1,8 @@
-# MediStock Database Schema
+# Aserona Database Schema
 
 ## Database
 
-MediStock uses one PostgreSQL database.
+Aserona uses one PostgreSQL database.
 
 ## Identity
 
@@ -20,7 +20,7 @@ Associates users with roles.
 
 ### Facilities
 
-Represents facilities participating in the MediStock system.
+Represents facilities participating in the Aserona system.
 
 ## Inventory
 

@@ -1,4 +1,4 @@
-# MediStock API Contract
+# Aserona API Contract
 
 ## API Conventions
 

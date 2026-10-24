@@ -11,7 +11,9 @@ import {
   Clock,
   Lock,
   FileCheck,
+  Users,
 } from "lucide-react";
+import { DualSignatureModal, type DualSignatureData } from "./DualSignatureModal";
 
 interface InChatApprovalCardProps {
   message: ChatMessage;
@@ -68,6 +70,7 @@ export function InChatApprovalCard({
   const [comments, setComments] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [showDualSigModal, setShowDualSigModal] = useState(false);
 
   // Parse resultJson from workflow
   let result: InChatProposalResult | null = null;
@@ -121,13 +124,49 @@ export function InChatApprovalCard({
   const approvalTier = result?.approval_type || pendingApproval?.approvalType || "Tier 1: Facility Authorization";
   const approvalReason = result?.approval_reason || "Mandatory healthcare human-in-the-loop authorization before state resource commitment.";
 
+  // Dual-control threshold check (>10,000 units)
+  const rawQuantity =
+    result?.redistribution_proposal?.quantity ??
+    result?.procurement_proposal?.order_quantity;
+  const numericQuantity = typeof rawQuantity === "number"
+    ? rawQuantity
+    : typeof rawQuantity === "string"
+    ? parseFloat(rawQuantity.replace(/[^0-9.]/g, "")) || 0
+    : 0;
+  const isCriticalHighVolume = numericQuantity > 10000;
+
   async function handleDecision(decision: "Approved" | "Rejected") {
+    if (decision === "Approved" && isCriticalHighVolume) {
+      setShowDualSigModal(true);
+      return;
+    }
+
     setIsSubmitting(true);
     setSubmitError(null);
     try {
       await onSubmitApproval(decision, comments.trim() || undefined);
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : "Failed to record approval decision.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  async function handleDualSigConfirm(sigData: DualSignatureData) {
+    setIsSubmitting(true);
+    setSubmitError(null);
+    try {
+      const dualComment = [
+        comments.trim(),
+        `[DUAL-SIGNATURE AUTHORIZED]`,
+        `Primary: ${sigData.primarySignatory.name} (${sigData.primarySignatory.email}, ${sigData.primarySignatory.role})`,
+        `Secondary: ${sigData.secondarySignatory.name} (${sigData.secondarySignatory.email}, ${sigData.secondarySignatory.role})`,
+        `Protocol: ${sigData.protocolReference}`,
+      ].filter(Boolean).join(" | ");
+
+      await onSubmitApproval("Approved", dualComment);
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : "Failed to record dual-signature approval.");
     } finally {
       setIsSubmitting(false);
     }
@@ -372,7 +411,7 @@ export function InChatApprovalCard({
                   type="button"
                   disabled={isSubmitting}
                   onClick={() => handleDecision("Approved")}
-                  aria-label="Authorize and dispatch proposal"
+                  aria-label={isCriticalHighVolume ? "Open dual-signature authorization modal" : "Authorize and dispatch proposal"}
                   style={{
                     flex: "1 1 140px",
                     minHeight: 38,
@@ -383,7 +422,7 @@ export function InChatApprovalCard({
                     padding: "8px 14px",
                     borderRadius: 6,
                     border: "none",
-                    background: "#059669",
+                    background: isCriticalHighVolume ? "#b91c1c" : "#059669",
                     color: "#ffffff",
                     fontSize: "0.75rem",
                     fontWeight: 700,
@@ -392,8 +431,17 @@ export function InChatApprovalCard({
                     transition: "background 0.15s ease",
                   }}
                 >
-                  <CheckCircle2 size={14} strokeWidth={2} />
-                  Authorize & Dispatch
+                  {isCriticalHighVolume ? (
+                    <>
+                      <Users size={14} strokeWidth={2.5} />
+                      Dual-Sign & Dispatch ({numericQuantity.toLocaleString()})
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 size={14} strokeWidth={2} />
+                      Authorize & Dispatch
+                    </>
+                  )}
                 </button>
                 <button
                   type="button"
@@ -474,6 +522,21 @@ export function InChatApprovalCard({
           </div>
         )}
       </div>
+      {/* ── Dual-Signature Modal ── */}
+      {showDualSigModal && (
+        <DualSignatureModal
+          isOpen={showDualSigModal}
+          onClose={() => setShowDualSigModal(false)}
+          onConfirm={handleDualSigConfirm}
+          proposalDetails={{
+            medicineName: result?.inventory_data?.medicine as string,
+            sourceFacility: result?.redistribution_proposal?.donor_facility as string,
+            destinationFacility: result?.inventory_data?.facility as string,
+            quantity: numericQuantity,
+            estimatedCost: result?.procurement_proposal?.total_estimated_cost as string | number,
+          }}
+        />
+      )}
     </div>
   );
 }

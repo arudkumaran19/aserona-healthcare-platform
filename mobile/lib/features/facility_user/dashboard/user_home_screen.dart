@@ -117,7 +117,7 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('MediStock AI', style: AppTextStyles.titleMedium),
+                Text('Aserona', style: AppTextStyles.titleMedium),
                 Text(user?.facilityName ?? 'Facility Portal',
                     style: AppTextStyles.bodySmall.copyWith(fontSize: 10)),
               ],

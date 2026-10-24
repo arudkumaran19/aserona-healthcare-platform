@@ -1,6 +1,6 @@
 /**
  * Raise alert form tests.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  *
  * Stock on hand is pre-filled from the Inventory balance but stays editable, and
  * raising an alert that is already active is reported as an update, not a new alert.

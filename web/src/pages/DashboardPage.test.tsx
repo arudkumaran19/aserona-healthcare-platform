@@ -34,7 +34,7 @@ vi.mock("../services/inventoryApi", () => ({
 describe("DashboardPage", () => {
   beforeEach(() => {
     mockUseAuth.mockReturnValue({
-      user: { email: "admin@medistock.com", roles: ["Administrator"] },
+      user: { email: "admin@aserona.com", roles: ["Administrator"] },
       isLoading: false,
     });
   });

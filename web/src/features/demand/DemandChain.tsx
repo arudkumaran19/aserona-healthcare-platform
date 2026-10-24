@@ -1,7 +1,7 @@
 /**
  * The Demand &amp; Shortage chain, shown as a breadcrumb so a manager can see which
  * stage of the derivation a page belongs to.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  *
  *   consumption -> forecast -> projected stockout -> shortage alert
  */

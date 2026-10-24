@@ -74,7 +74,7 @@ class RoleSelectionScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Welcome to MediStock AI — Choose your operational role to enter dispatch network.',
+                      'Welcome to Aserona — Choose your operational role to enter dispatch network.',
                       textAlign: TextAlign.center,
                       style: AppTextStyles.bodyMedium
                           .copyWith(color: AppColors.textSecondary),

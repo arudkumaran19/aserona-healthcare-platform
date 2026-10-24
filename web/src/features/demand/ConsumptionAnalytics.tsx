@@ -1,6 +1,6 @@
 /**
  * Consumption analytics - the management view of recorded usage.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  *
  * Analysis only. Recording consumption is a field operation and belongs to Flutter;
  * this page corrects and interprets what the field recorded.

@@ -1,10 +1,10 @@
 # Deployment evidence
 
-This deployment folder is part of the Demand & Shortage shared responsibility assigned to Sathurstiga S. (IT24103156).
+This deployment folder is part of the Demand & Shortage shared responsibility assigned to Aserona Demand Service.
 
 ## Scope
 
-This folder provides reproducible deployment configuration and evidence for React, ASP.NET Core, Agentic AI and PostgreSQL within the MediStock architecture.
+This folder provides reproducible deployment configuration and evidence for React, ASP.NET Core, Agentic AI and PostgreSQL within the Aserona architecture.
 
 ## Key requirements from the final blueprint
 

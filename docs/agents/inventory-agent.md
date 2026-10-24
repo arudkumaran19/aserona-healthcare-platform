@@ -5,7 +5,7 @@
 The Inventory Intelligence Agent answers inventory questions, reports low-stock and
 expiring-stock insights, and can forward supported stock mutations after approval. It
 does not access PostgreSQL. Its `InventoryBackend` adapter communicates with the
-MediStock API, which remains authoritative for inventory validation and persistence.
+Aserona API, which remains authoritative for inventory validation and persistence.
 
 ## Request and data flow
 
@@ -15,7 +15,7 @@ Supported action types are `analyze`, `ask`, `receive`, `adjust`, and `reserve`.
 
 `InventoryAgent` uses the adapter to read balances, expiring batches, medicines,
 facilities, batches, or stock transaction history as required by the request. The
-adapter uses the corresponding MediStock endpoints, including `/api/inventory`,
+adapter uses the corresponding Aserona endpoints, including `/api/inventory`,
 `/api/inventory/expiring`, `/api/medicine-batches`, and
 `/api/inventory/transactions`. It also reads the medicine and facility catalogs to
 resolve names or codes in questions.
@@ -52,7 +52,7 @@ errors are returned as validation errors rather than a successful execution resu
 
 `InventoryBackend` defaults to `http://localhost:5182`, as do the agent service
 environment examples. The ASP.NET Core `http` and `https` launch profiles in
-`backend/src/MediStock.Api/Properties/launchSettings.json` listen on
+`backend/src/Aserona.Api/Properties/launchSettings.json` listen on
 `http://localhost:5050`. When running the API with those profiles, set
-`MEDISTOCK_API_BASE_URL=http://localhost:5050` in the agent service environment so
+`ASERONA_API_BASE_URL=http://localhost:5050` in the agent service environment so
 the adapter targets the active API listener.

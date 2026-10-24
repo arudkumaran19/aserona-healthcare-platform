@@ -1,8 +1,8 @@
-# MediStock Entity Relationship Diagram
+# Aserona Entity Relationship Diagram
 
 ## Database
 
-MediStock uses one PostgreSQL database.
+Aserona uses one PostgreSQL database.
 
 ## Conceptual Entity Relationships
 

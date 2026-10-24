@@ -21,7 +21,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(() => {
-    const saved = localStorage.getItem("medistock_user");
+    const saved = localStorage.getItem("aserona_user");
     if (saved) {
       try {
         return JSON.parse(saved);
@@ -41,7 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         try {
           const currentUser = await authApi.getCurrentUser();
           setUser(currentUser);
-          localStorage.setItem("medistock_user", JSON.stringify(currentUser));
+          localStorage.setItem("aserona_user", JSON.stringify(currentUser));
         } catch {
           // If token expired or invalid, clear stored auth
           clearStoredAuth();
@@ -62,7 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const currentUser = await authApi.getCurrentUser();
         setUser(currentUser);
-        localStorage.setItem("medistock_user", JSON.stringify(currentUser));
+        localStorage.setItem("aserona_user", JSON.stringify(currentUser));
       } catch {
         const authUser: AuthUser = {
           userId: response.userId,
@@ -71,7 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           facilities: [],
         };
         setUser(authUser);
-        localStorage.setItem("medistock_user", JSON.stringify(authUser));
+        localStorage.setItem("aserona_user", JSON.stringify(authUser));
       }
     } finally {
       setIsLoading(false);
@@ -86,7 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const currentUser = await authApi.getCurrentUser();
         setUser(currentUser);
-        localStorage.setItem("medistock_user", JSON.stringify(currentUser));
+        localStorage.setItem("aserona_user", JSON.stringify(currentUser));
       } catch {
         const authUser: AuthUser = {
           userId: response.userId,
@@ -95,7 +95,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           facilities: [],
         };
         setUser(authUser);
-        localStorage.setItem("medistock_user", JSON.stringify(authUser));
+        localStorage.setItem("aserona_user", JSON.stringify(authUser));
       }
     } finally {
       setIsLoading(false);
@@ -186,7 +186,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 const defaultAuthContext: AuthContextType = {
   user: {
     userId: "demo-manager",
-    email: "manager@medistock.com",
+    email: "manager@aserona.com",
     roles: ["FacilityManager", "OperationalStaff", "SupplierOfficer", "Administrator"],
   },
   token: "demo-token",

@@ -3,7 +3,7 @@ import '../../../shared/models/paged_response.dart';
 import '../domain/demand_models.dart';
 
 /// Demand & Shortage API access for the operational application.
-/// Sathurstiga S. (IT24103156).
+/// Aserona Demand Service.
 ///
 /// Follows the frozen Demand contract. Flutter never calls the agent service.
 ///

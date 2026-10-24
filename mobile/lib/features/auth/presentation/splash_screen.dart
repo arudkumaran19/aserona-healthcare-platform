@@ -138,7 +138,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'MediStock AI',
+                    'Aserona',
                     style: AppTextStyles.displayLarge
                         .copyWith(color: AppColors.primaryDark),
                   ),

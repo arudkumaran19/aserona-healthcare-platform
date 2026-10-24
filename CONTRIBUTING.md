@@ -48,7 +48,7 @@ Every change must pass the automated test suites of the affected subsystems:
 
 ```bash
 # 1. Backend tests
-dotnet test backend/MediStock.sln
+dotnet test backend/Aserona.sln
 
 # 2. Web tests & build
 cd web && npm test && npm run build

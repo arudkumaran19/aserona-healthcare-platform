@@ -1,5 +1,5 @@
 -- ============================================================================
--- MediStock Database Restore Script (Rollback)
+-- Aserona Database Restore Script (Rollback)
 -- Date: 2026-10-14
 -- Purpose: Restores medicines and InventoryBalances tables from 20261014 backups.
 -- ============================================================================

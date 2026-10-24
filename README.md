@@ -77,18 +77,18 @@ graph TD
 ```
 aserona/
 ├── backend/                         # ASP.NET Core 8 Web API
-│   ├── src/MediStock.Api/           # Core API implementation
+│   ├── src/Aserona.Api/           # Core API implementation
 │   │   ├── Controllers/             # REST API Controllers
 │   │   ├── Features/                # Vertical Slices (Auth, Demand, Inventory, Procurement, Redistribution, Validation, Workflow)
 │   │   ├── Domain/                  # Entities, Enums, Rules
 │   │   ├── Data/                    # Redistribution context & DbInitializer
 │   │   └── Infrastructure/          # ApplicationDbContext, Identity, SignalR, Routing
 │   └── tests/                       # Automated Test Suites (531 passing tests)
-│       ├── MediStock.Api.Tests/     # API slice and feature tests
-│       ├── MediStock.UnitTests/     # Domain and business logic unit tests
-│       └── MediStock.IntegrationTests/ # In-memory API integration tests
+│       ├── Aserona.Api.Tests/     # API slice and feature tests
+│       ├── Aserona.UnitTests/     # Domain and business logic unit tests
+│       └── Aserona.IntegrationTests/ # In-memory API integration tests
 ├── agent-service/                   # Autonomous Multi-Agent AI Service (Python 3.12 / LangGraph)
-│   ├── src/medistock_agents/        # Agents, orchestration graph, tools, guards, safety
+│   ├── src/aserona_agents/        # Agents, orchestration graph, tools, guards, safety
 │   ├── tests/                       # Pytest test suite (247 passing tests)
 │   ├── demonstration_runner.py      # Operational verification runner
 │   └── e2e_verification.py          # End-to-end integration verification suite
@@ -142,7 +142,7 @@ Services will be accessible at:
 ```bash
 cd backend
 dotnet restore
-dotnet run --project src/MediStock.Api
+dotnet run --project src/Aserona.Api
 ```
 
 #### Agent Service (Python)
@@ -151,7 +151,7 @@ cd agent-service
 python -m venv .venv
 source .venv/bin/activate  # Or .venv\Scripts\activate on Windows
 pip install -e .
-uvicorn medistock_agents.main:app --host 127.0.0.1 --port 8000 --reload
+uvicorn aserona_agents.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
 #### Web Application (React + Vite)
@@ -185,7 +185,7 @@ All test suites across the entire monorepo pass without errors:
 To run all automated test suites:
 ```bash
 # Backend
-dotnet test backend/MediStock.sln
+dotnet test backend/Aserona.sln
 
 # Web
 cd web && npm test && npm run build
@@ -218,7 +218,7 @@ For ongoing maintenance and feature development in Aserona:
 
 ## 9. Provenance, Licensing & Attribution
 
-Aserona was originally established as a collaborative university project under the working title *MediStock* by a student engineering team (Arudkumaran V., Sathurstiga S., ILHAM MM, Vaisnavi L.). 
+Aserona was originally established as a collaborative university project under the working title *Aserona* by a student engineering team (Arudkumaran V., Sathurstiga S., ILHAM MM, Vaisnavi L.). 
 
 This repository represents the independent, audited, professionally rebranded, and hardened production edition of the platform maintained by Arudkumaran Vengadeswaran. The original shared development history is preserved privately for provenance, academic verification, and historical audit.
 

@@ -1,6 +1,6 @@
 /**
  * Section container.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  *
  * One container primitive rather than a scattering of ad-hoc cards, so every section
  * on every demand page shares the same header rhythm, border and padding.

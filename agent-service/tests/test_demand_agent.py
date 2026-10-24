@@ -1,6 +1,6 @@
 """Demand & Shortage Agent tests.
 
-Sathurstiga S. (IT24103156).
+Aserona Demand Service.
 
 Covers the blueprint worked example, the golden cases the specification requires
 (safe failure, prompt-injection resistance) and the agent's behavioural boundaries.
@@ -11,13 +11,13 @@ from __future__ import annotations
 import httpx
 import pytest
 
-from medistock_agents.agents.demand_shortage_agent import (
+from aserona_agents.agents.demand_shortage_agent import (
     AGENT_NAME,
     DemandShortageAgent,
     DemandShortageRequest,
     demand_shortage_node,
 )
-from medistock_agents.tools.demand_tools import MAX_RETRIES_PER_TOOL
+from aserona_agents.tools.demand_tools import MAX_RETRIES_PER_TOOL
 
 from conftest import FACILITY_ID, MEDICINE_ID, FakeBackend, build_client
 

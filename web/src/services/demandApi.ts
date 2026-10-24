@@ -1,6 +1,6 @@
 /**
  * Demand & Shortage API client.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  *
  * Follows the frozen Demand contract:
  *

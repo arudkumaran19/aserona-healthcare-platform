@@ -1,6 +1,6 @@
 /**
  * Shortage detail - the full derivation behind one alert.
- * Sathurstiga S. (IT24103156).
+ * Aserona Demand Service.
  *
  * Shows every input the deterministic calculation used, so a manager can see why the
  * alert was raised rather than being handed a bare conclusion. The reasoning strip

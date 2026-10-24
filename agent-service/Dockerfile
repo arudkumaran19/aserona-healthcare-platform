@@ -2,7 +2,7 @@
 # Build context: the agent-service/ folder.
 #
 # Configuration comes only from environment variables set on the host:
-#   MEDISTOCK_API_BASE_URL, AGENT_SERVICE_TOKEN, GEMINI_API_KEY, GEMINI_MODEL,
+#   ASERONA_API_BASE_URL, AGENT_SERVICE_TOKEN, GEMINI_API_KEY, GEMINI_MODEL,
 #   CORS_ALLOWED_ORIGINS.
 # No .env file is copied into the image.
 
@@ -22,4 +22,4 @@ COPY src/ src/
 EXPOSE 8000
 
 # Render supplies the port in $PORT; 8000 is the local default.
-CMD ["sh", "-c", "uvicorn medistock_agents.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["sh", "-c", "uvicorn aserona_agents.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

@@ -2,14 +2,14 @@
 
 - Status: Accepted
 - Date: 2026-09-21
-- Primary owner: Sathurstiga S. (IT24103156)
+- Primary owner: Aserona Demand Service
 - Deciders: all four members (reviewed)
 
 ## Context
 
 The blueprint fixes PostgreSQL as the single source of truth and EF Core + Npgsql as the
 ORM. It assigns primary ownership of
-`backend/src/MediStock.Api/Infrastructure/Persistence/` to this vertical, with every
+`backend/src/Aserona.Api/Infrastructure/Persistence/` to this vertical, with every
 other vertical supplying its entity requirements through that boundary.
 
 Four members develop four verticals in parallel against one schema. The blueprint's own
@@ -109,7 +109,7 @@ Negative:
 
 - ADR-003: Flutter state management
 - ADR-007: deployment (owner: Arudkumaran V.)
-- `backend/src/MediStock.Api/Infrastructure/Persistence/`
+- `backend/src/Aserona.Api/Infrastructure/Persistence/`
 - `docs/testing/README.md` — database testing plan
 
 ## Not specified in the final blueprint

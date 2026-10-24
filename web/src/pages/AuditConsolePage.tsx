@@ -73,7 +73,7 @@ export function AuditConsolePage() {
       const url = window.URL.createObjectURL(blob);
       const anchor = document.createElement('a');
       anchor.href = url;
-      anchor.download = `medistock-audit-log-${new Date().toISOString().slice(0, 10)}.csv`;
+      anchor.download = `aserona-audit-log-${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(anchor);
       anchor.click();
       window.URL.revokeObjectURL(url);

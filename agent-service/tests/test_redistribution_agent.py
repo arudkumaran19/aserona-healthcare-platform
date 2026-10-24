@@ -12,10 +12,10 @@ import json
 import httpx
 import pytest
 
-from medistock_agents.agents.redistribution_agent import RedistributionPlanningAgent
-from medistock_agents.llm.provider import MockLLMProvider
-from medistock_agents.safety.tool_guard import ToolNotAllowedError
-from medistock_agents.tools.redistribution_tools import RedistributionToolClient
+from aserona_agents.agents.redistribution_agent import RedistributionPlanningAgent
+from aserona_agents.llm.provider import MockLLMProvider
+from aserona_agents.safety.tool_guard import ToolNotAllowedError
+from aserona_agents.tools.redistribution_tools import RedistributionToolClient
 
 TRANSFER = {
     "id": "t1",

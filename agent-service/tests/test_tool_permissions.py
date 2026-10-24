@@ -1,6 +1,6 @@
 """Tool allow-list tests for the Demand & Shortage Agent.
 
-Sathurstiga S. (IT24103156).
+Aserona Demand Service.
 
 Blueprint section 23 requires every agent to hold an allow-list and to be refused any
 tool outside it. Other agents' entries are added here by their owners.
@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from medistock_agents.safety.tool_guard import (
+from aserona_agents.safety.tool_guard import (
     DEMAND_SHORTAGE_TOOLS,
     ToolGuard,
     ToolNotAllowedError,

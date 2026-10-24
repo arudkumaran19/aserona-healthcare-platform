@@ -14,7 +14,7 @@ vi.mock("@/services/authApi", () => ({
   authApi: {
     getCurrentUser: vi.fn().mockResolvedValue({
       userId: "test-user-id",
-      email: "manager@medistock.com",
+      email: "manager@aserona.com",
       roles: ["FacilityManager", "Administrator"],
     }),
     logout: vi.fn().mockResolvedValue(undefined),
@@ -33,12 +33,12 @@ describe("DashboardLayout Global Navigation Sidebar", () => {
     localStorage.clear();
     vi.clearAllMocks();
     Object.defineProperty(window, "innerWidth", { writable: true, configurable: true, value: 1280 });
-    localStorage.setItem("medistock_global_sidebar_collapsed", "false");
+    localStorage.setItem("aserona_global_sidebar_collapsed", "false");
     localStorage.setItem(
-      "medistock_user",
+      "aserona_user",
       JSON.stringify({
         userId: "test-user-id",
-        email: "manager@medistock.com",
+        email: "manager@aserona.com",
         roles: ["FacilityManager", "Administrator"],
       })
     );
@@ -194,10 +194,10 @@ describe("DashboardLayout Global Navigation Sidebar", () => {
 
   it("renders single-facility user with clear email, role, and facility", async () => {
     localStorage.setItem(
-      "medistock_user",
+      "aserona_user",
       JSON.stringify({
         userId: "manager-id",
-        email: "manager@medistock.com",
+        email: "manager@aserona.com",
         roles: ["FacilityManager"],
         facilities: [{ id: "f1", name: "Central Facility" }],
       })
@@ -222,7 +222,7 @@ describe("DashboardLayout Global Navigation Sidebar", () => {
 
     const menu = screen.getByRole("menu");
     expect(menu).toBeInTheDocument();
-    expect(within(menu).getByText("manager@medistock.com")).toBeInTheDocument();
+    expect(within(menu).getByText("manager@aserona.com")).toBeInTheDocument();
     expect(within(menu).getByText("Facility Manager")).toBeInTheDocument();
     expect(within(menu).getByText("Assigned Facility:")).toBeInTheDocument();
     expect(within(menu).getByText("Central Facility")).toBeInTheDocument();
@@ -230,10 +230,10 @@ describe("DashboardLayout Global Navigation Sidebar", () => {
 
   it("distinguishes administrator scope from personal unassigned facility", async () => {
     localStorage.setItem(
-      "medistock_user",
+      "aserona_user",
       JSON.stringify({
         userId: "admin-id",
-        email: "admin@medistock.com",
+        email: "admin@aserona.com",
         roles: ["Administrator", "ADMIN"],
         facilities: [],
       })
@@ -258,7 +258,7 @@ describe("DashboardLayout Global Navigation Sidebar", () => {
 
     const menu = screen.getByRole("menu");
     expect(menu).toBeInTheDocument();
-    expect(within(menu).getByText("admin@medistock.com")).toBeInTheDocument();
+    expect(within(menu).getByText("admin@aserona.com")).toBeInTheDocument();
     expect(within(menu).getByText("Administrator")).toBeInTheDocument();
     expect(within(menu).getByText("System-wide (All Facilities)")).toBeInTheDocument();
     expect(within(menu).getByText("Personal Facility:")).toBeInTheDocument();
@@ -267,10 +267,10 @@ describe("DashboardLayout Global Navigation Sidebar", () => {
 
   it("displays multiple facilities as separate readable entries without concatenation", async () => {
     localStorage.setItem(
-      "medistock_user",
+      "aserona_user",
       JSON.stringify({
         userId: "multi-id",
-        email: "user@medistock.com",
+        email: "user@aserona.com",
         roles: ["FacilityManager"],
         facilities: [
           { id: "f1", name: "Central Facility" },
@@ -298,7 +298,7 @@ describe("DashboardLayout Global Navigation Sidebar", () => {
 
     const menu = screen.getByRole("menu");
     expect(menu).toBeInTheDocument();
-    expect(within(menu).getByText("user@medistock.com")).toBeInTheDocument();
+    expect(within(menu).getByText("user@aserona.com")).toBeInTheDocument();
     expect(within(menu).getByText("2 assigned")).toBeInTheDocument();
     expect(within(menu).getByText("Central Facility")).toBeInTheDocument();
     expect(within(menu).getByText("Northside Community Clinic")).toBeInTheDocument();

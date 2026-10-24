@@ -144,7 +144,7 @@ class DashboardScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: const Color(0xFF0D4A38),
         foregroundColor: Colors.white,
-        title: const Text('MediStock',
+        title: const Text('Aserona',
             style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: -0.3)),
         actions: [
           Chip(
@@ -276,7 +276,7 @@ class _ManagerPanel extends StatelessWidget {
             onTap: () => onAction(AppRouter.expiryMonitor),
           ),
           const SizedBox(height: 24),
-          // Demand & Shortage - Sathurstiga S. (IT24103156).
+          // Demand & Shortage - Aserona Demand Service.
           const Text('Demand & Shortage',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
           const SizedBox(height: 12),
@@ -292,7 +292,7 @@ class _ManagerPanel extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────────────
-// Demand & Shortage quick actions - Sathurstiga S. (IT24103156).
+// Demand & Shortage quick actions - Aserona Demand Service.
 //
 // Shown per role, matching the backend's [Authorize] rules in DemandController.
 // Every action used to be offered to every role, so a manager could open Record
@@ -527,7 +527,7 @@ class _StaffPanel extends StatelessWidget {
             onTap: () => onAction(AppRouter.procurement),
           ),
           const SizedBox(height: 24),
-          // Demand & Shortage - Sathurstiga S. (IT24103156). Store keepers are
+          // Demand & Shortage - Aserona Demand Service. Store keepers are
           // the ones recording what was dispensed; the agent is a manager tool.
           const Text('Demand & Shortage',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),

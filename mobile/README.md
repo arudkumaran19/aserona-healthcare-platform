@@ -1,17 +1,29 @@
-# medistock
+# Aserona Mobile Application
 
-A new Flutter project.
+Operational field application for the Aserona healthcare supply coordination platform.
+
+**Tagline**: Essential supplies. Connected care.
+
+## Overview
+
+The Aserona Mobile application enables healthcare facility staff, dispatchers, and field officers to:
+- Monitor essential medicine inventory and stock alerts in real time.
+- Request, track, and verify inter-facility medicine transfers.
+- Scan barcodes and log pharmaceutical consumption entries.
+- Receive live updates on redistributions and shortages via SignalR.
 
 ## Getting Started
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+1. Ensure Flutter 3.24+ is installed.
+2. Fetch dependencies:
+   ```bash
+   flutter pub get
+   ```
+3. Run tests:
+   ```bash
+   flutter test
+   ```
+4. Run the app:
+   ```bash
+   flutter run
+   ```

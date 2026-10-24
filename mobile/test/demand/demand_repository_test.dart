@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:medistock_mobile/features/demand/data/demand_repository.dart';
-import 'package:medistock_mobile/features/demand/domain/demand_models.dart';
-import 'package:medistock_mobile/shared/models/paged_response.dart';
+import 'package:aserona_mobile/features/demand/data/demand_repository.dart';
+import 'package:aserona_mobile/features/demand/domain/demand_models.dart';
+import 'package:aserona_mobile/shared/models/paged_response.dart';
 
 /// Repository tests: the frozen contract paths, query building and error mapping.
-/// Sathurstiga S. (IT24103156).
+/// Aserona Demand Service.
 ///
 /// The shared core ApiClient calls the package-level `http` functions directly, so it
 /// cannot be faked. The repository therefore depends on [DemandTransport], and these

@@ -1,6 +1,6 @@
 /**
- * SHARED REACT DESIGN SYSTEM - primary owner: Arudkumaran V. (IT24103011).
- * Placeholder created by the Demand vertical (Sathurstiga S., IT24103156).
+ * SHARED REACT DESIGN SYSTEM - primary owner: Aserona Core Platform.
+ * Placeholder created by the Demand vertical (Aserona Demand Service).
  *
  * The heading explains the failure in plain language; the raw message is kept
  * underneath as supporting detail, so a reader gets the meaning first and the

@@ -11,7 +11,7 @@ class UserManagementScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = currentUser ??
         const AuthUser(
-            userId: '', email: 'admin@medistock.com', roles: ['Administrator']);
+            userId: '', email: 'admin@aserona.com', roles: ['Administrator']);
 
     return Scaffold(
       appBar: AppBar(
