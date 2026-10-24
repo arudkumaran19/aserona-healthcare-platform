@@ -421,5 +421,55 @@ describe("Coordinator Agent Orchestration Suite", () => {
       })
     );
   });
+
+  it("submits custom signatory roles and audit notes in DualSignatureModal", async () => {
+    const onConfirmMock = vi.fn().mockResolvedValue(undefined);
+    render(
+      <AuthProvider>
+        <DualSignatureModal
+          isOpen={true}
+          onClose={vi.fn()}
+          onConfirm={onConfirmMock}
+          proposalDetails={{
+            medicineName: "Amoxicillin 500mg",
+            quantity: 15000,
+          }}
+        />
+      </AuthProvider>
+    );
+
+    const checkboxes = screen.getAllByRole("checkbox");
+    fireEvent.click(checkboxes[0]);
+    fireEvent.click(checkboxes[1]);
+
+    const primaryRoleInput = screen.getByPlaceholderText(/FacilityManager/i);
+    const secondaryRoleInput = screen.getByPlaceholderText(/ChiefPharmacist/i);
+    const secondaryEmailInput = screen.getByPlaceholderText(/k.perera@health.gov.lk/i);
+    const secondaryNameInput = screen.getByPlaceholderText(/Dr. K. Perera/i);
+    const notesInput = screen.getByPlaceholderText(/clinical justification/i);
+
+    fireEvent.change(primaryRoleInput, { target: { value: "RegionalDirector" } });
+    fireEvent.change(secondaryNameInput, { target: { value: "Dr. N. Fernando" } });
+    fireEvent.change(secondaryEmailInput, { target: { value: "n.fernando@health.gov.lk" } });
+    fireEvent.change(secondaryRoleInput, { target: { value: "SupervisingPharmacist" } });
+    fireEvent.change(notesInput, { target: { value: "Emergency stock dispatch approved per provincial disaster SOP." } });
+
+    fireEvent.click(screen.getByRole("button", { name: /Submit Dual-Signature & Dispatch/i }));
+
+    expect(onConfirmMock).toHaveBeenCalledTimes(1);
+    expect(onConfirmMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        primarySignatory: expect.objectContaining({
+          role: "RegionalDirector",
+        }),
+        secondarySignatory: expect.objectContaining({
+          name: "Dr. N. Fernando",
+          email: "n.fernando@health.gov.lk",
+          role: "SupervisingPharmacist",
+        }),
+        notes: "Emergency stock dispatch approved per provincial disaster SOP.",
+      })
+    );
+  });
 });
 

@@ -6,7 +6,6 @@ import {
   Users,
   Key,
   AlertTriangle,
-  Lock,
 } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthContext";
 
@@ -52,7 +51,7 @@ export function DualSignatureModal({
   const { user } = useAuth();
 
   // Primary Signatory (Defaults to authenticated user)
-  const [primaryName, setPrimaryName] = useState((user as any)?.fullName || user?.email?.split('@')[0] || "Primary Operational Officer");
+  const [primaryName, setPrimaryName] = useState(user?.email ? user.email.split('@')[0] : "Primary Operational Officer");
   const [primaryEmail, setPrimaryEmail] = useState(user?.email || "officer@aserona.health");
   const [primaryRole, setPrimaryRole] = useState(user?.roles?.[0] || "FacilityManager");
   const [primaryAttestation, setPrimaryAttestation] = useState(false);
@@ -351,6 +350,26 @@ export function DualSignatureModal({
               </div>
             </div>
             <div style={{ marginTop: 8 }}>
+              <label style={{ display: "block", fontSize: "0.6875rem", color: "#64748b", marginBottom: 3 }}>
+                Authorizer Designation / Role
+              </label>
+              <input
+                type="text"
+                value={primaryRole}
+                onChange={(e) => setPrimaryRole(e.target.value)}
+                placeholder="FacilityManager"
+                required
+                style={{
+                  width: "100%",
+                  fontSize: "0.75rem",
+                  padding: "6px 8px",
+                  borderRadius: 6,
+                  border: "1px solid #cbd5e1",
+                  boxSizing: "border-box",
+                }}
+              />
+            </div>
+            <div style={{ marginTop: 8 }}>
               <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.75rem", color: "#334155", cursor: "pointer" }}>
                 <input
                   type="checkbox"
@@ -421,6 +440,26 @@ export function DualSignatureModal({
               </div>
             </div>
             <div style={{ marginTop: 8 }}>
+              <label style={{ display: "block", fontSize: "0.6875rem", color: "#64748b", marginBottom: 3 }}>
+                Independent Officer Designation / Role
+              </label>
+              <input
+                type="text"
+                value={secondaryRole}
+                onChange={(e) => setSecondaryRole(e.target.value)}
+                placeholder="ChiefPharmacist"
+                required
+                style={{
+                  width: "100%",
+                  fontSize: "0.75rem",
+                  padding: "6px 8px",
+                  borderRadius: 6,
+                  border: "1px solid #cbd5e1",
+                  boxSizing: "border-box",
+                }}
+              />
+            </div>
+            <div style={{ marginTop: 8 }}>
               <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.75rem", color: "#7c2d12", cursor: "pointer" }}>
                 <input
                   type="checkbox"
@@ -448,6 +487,25 @@ export function DualSignatureModal({
                 borderRadius: 6,
                 border: "1px solid #cbd5e1",
                 boxSizing: "border-box",
+                marginBottom: 8,
+              }}
+            />
+            <label style={{ display: "block", fontSize: "0.6875rem", color: "#64748b", marginBottom: 3 }}>
+              Review / Audit Notes
+            </label>
+            <textarea
+              value={reviewNotes}
+              onChange={(e) => setReviewNotes(e.target.value)}
+              placeholder="Optional clinical justification, cold-chain verification, or transfer rationale..."
+              rows={2}
+              style={{
+                width: "100%",
+                fontSize: "0.75rem",
+                padding: "6px 8px",
+                borderRadius: 6,
+                border: "1px solid #cbd5e1",
+                boxSizing: "border-box",
+                resize: "vertical",
               }}
             />
           </div>
