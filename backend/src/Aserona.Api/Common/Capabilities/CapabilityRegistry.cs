@@ -288,8 +288,8 @@ public sealed class CapabilityRegistry : ICapabilityRegistry
             Dependencies: new[] { "Aserona.Api/ReportsController" },
             TimeoutSeconds: 60.0,
             MaxRetries: 1,
-            Status: CapabilityStatus.PartiallyImplemented,
-            Version: "0.5.0"));
+            Status: CapabilityStatus.Operational,
+            Version: "1.0.0"));
 
         // 13. Adaptive Boundary Handling
         Register(new CapabilityDefinition(

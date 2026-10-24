@@ -73,18 +73,32 @@ public class CapabilityRegistryTests
         Assert.True(_registry.IsOperational("procurement.supplier_risk"));
         Assert.True(_registry.IsOperational("logistics.route_optimization"));
 
-        // Partially implemented capabilities
-        Assert.False(_registry.IsOperational("reporting.insights"));
+        // Operational capabilities promoted in Phase 5
+        Assert.True(_registry.IsOperational("reporting.insights"));
 
         var operational = _registry.ListOperational();
-        Assert.Equal(12, operational.Count);
+        Assert.Equal(13, operational.Count);
     }
 
     [Fact]
     public void ValidateExecution_RejectsNonOperationalCapability()
     {
+        var partialCap = new CapabilityDefinition(
+            Id: "experimental.synthetic_preview",
+            Name: "Experimental Synthetic Preview",
+            Description: "Partially implemented test capability",
+            Owner: "TestingService",
+            SupportedIntents: Array.Empty<string>(),
+            RequiredFields: Array.Empty<string>(),
+            RequiredPermissions: new[] { "Admin" },
+            Classification: CapabilityClassification.ReadOnly,
+            RiskTier: CapabilityRiskTier.LowReadOnly,
+            Dependencies: Array.Empty<string>(),
+            Status: CapabilityStatus.PartiallyImplemented);
+        _registry.Register(partialCap);
+
         var ex = Assert.Throws<InvalidOperationException>(() =>
-            _registry.ValidateExecution("reporting.insights"));
+            _registry.ValidateExecution("experimental.synthetic_preview"));
 
         Assert.Contains("cannot be executed because its status is 'PartiallyImplemented'", ex.Message);
     }

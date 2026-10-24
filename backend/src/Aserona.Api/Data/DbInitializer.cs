@@ -65,6 +65,21 @@ public static class DbInitializer
                     ALTER TABLE transfer_requests ADD COLUMN IF NOT EXISTS ""LastLocationAt"" timestamp with time zone;
                     ALTER TABLE transfer_requests ADD COLUMN IF NOT EXISTS ""AssignedOfficerId"" uuid;
                     ALTER TABLE transfer_requests ADD COLUMN IF NOT EXISTS ""AssignedAt"" timestamp with time zone;
+                    ALTER TABLE ""TransferRequests"" ADD COLUMN IF NOT EXISTS ""LastLatitude"" double precision;
+                    ALTER TABLE ""TransferRequests"" ADD COLUMN IF NOT EXISTS ""LastLongitude"" double precision;
+                    ALTER TABLE ""TransferRequests"" ADD COLUMN IF NOT EXISTS ""LastLocationAt"" timestamp with time zone;
+                    ALTER TABLE ""TransferRequests"" ADD COLUMN IF NOT EXISTS ""AssignedOfficerId"" uuid;
+                    ALTER TABLE ""TransferRequests"" ADD COLUMN IF NOT EXISTS ""AssignedAt"" timestamp with time zone;
+                    ALTER TABLE ""TransferRequests"" ADD COLUMN IF NOT EXISTS ""RoutePolyline"" text;
+                    ALTER TABLE ""TransferRequests"" ADD COLUMN IF NOT EXISTS ""WorkflowRunId"" uuid;
+                    ALTER TABLE ""TransferRequests"" ADD COLUMN IF NOT EXISTS ""CreatedAt"" timestamp with time zone DEFAULT NOW();
+                    ALTER TABLE ""TransferRequests"" ADD COLUMN IF NOT EXISTS ""UpdatedAt"" timestamp with time zone DEFAULT NOW();
+                    ALTER TABLE ""TransferRequests"" ADD COLUMN IF NOT EXISTS ""DispatchedAt"" timestamp with time zone;
+                    ALTER TABLE ""TransferRequests"" ADD COLUMN IF NOT EXISTS ""ReceivedAt"" timestamp with time zone;
+                    UPDATE ""TransferRequests"" SET ""CreatedAt"" = ""CreatedAtUtc"" WHERE ""CreatedAt"" IS NULL AND ""CreatedAtUtc"" IS NOT NULL;
+                    UPDATE ""TransferRequests"" SET ""UpdatedAt"" = ""UpdatedAtUtc"" WHERE ""UpdatedAt"" IS NULL AND ""UpdatedAtUtc"" IS NOT NULL;
+                    UPDATE ""TransferRequests"" SET ""DispatchedAt"" = ""DispatchedAtUtc"" WHERE ""DispatchedAt"" IS NULL AND ""DispatchedAtUtc"" IS NOT NULL;
+                    UPDATE ""TransferRequests"" SET ""ReceivedAt"" = ""DeliveredAtUtc"" WHERE ""ReceivedAt"" IS NULL AND ""DeliveredAtUtc"" IS NOT NULL;
 
                     ALTER TABLE transfer_notifications ALTER COLUMN ""TransferId"" DROP NOT NULL;
 

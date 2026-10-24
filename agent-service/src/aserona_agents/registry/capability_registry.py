@@ -337,8 +337,8 @@ class CapabilityRegistry:
                 dependencies=["Aserona.Api/ReportsController"],
                 timeout_seconds=60.0,
                 max_retries=1,
-                status=CapabilityStatus.PARTIALLY_IMPLEMENTED,
-                version="0.5.0",
+                status=CapabilityStatus.OPERATIONAL,
+                version="1.0.0",
             )
         )
 

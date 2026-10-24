@@ -15,13 +15,37 @@ def test_tool_guard_validates_operational_capability():
     """Verify ToolGuard rejects execution of non-operational capabilities."""
     guard = ToolGuard(agent="demand_shortage")
 
-    # Operational capability validates cleanly
+    # Operational capabilities validate cleanly
     cap = guard.validate_capability("demand.shortage_analysis", is_write=False)
     assert cap.id == "demand.shortage_analysis"
+    assert guard.validate_capability("reporting.insights", is_write=False).id == "reporting.insights"
 
     # Non-operational capability is rejected fail-closed
+    from aserona_agents.registry import get_capability_registry
+    from aserona_agents.registry.capability_models import (
+        CapabilityClassification,
+        CapabilityDefinition,
+        CapabilityRiskTier,
+        CapabilityStatus,
+    )
+    reg = get_capability_registry()
+    partial_cap = CapabilityDefinition(
+        id="experimental.preview_module",
+        name="Experimental Preview",
+        description="Partially implemented module",
+        owner="TestingAgent",
+        supported_intents=["TestIntent"],
+        required_fields=[],
+        required_permissions=["Admin"],
+        classification=CapabilityClassification.READ_ONLY,
+        risk_tier=CapabilityRiskTier.LOW_READ_ONLY,
+        dependencies=[],
+        status=CapabilityStatus.PARTIALLY_IMPLEMENTED,
+        version="0.1.0",
+    )
+    reg.register(partial_cap)
     with pytest.raises(CapabilityNotOperationalError):
-        guard.validate_capability("reporting.insights", is_write=False)
+        guard.validate_capability("experimental.preview_module", is_write=False)
 
 
 def test_tool_guard_enforces_read_only_boundary():

@@ -89,11 +89,11 @@ def test_operational_status_grading():
     assert registry.is_operational("procurement.supplier_risk") is True
     assert registry.is_operational("logistics.route_optimization") is True
 
-    # Partially implemented capabilities (cannot execute as operational)
-    assert registry.is_operational("reporting.insights") is False
+    # Operational capabilities promoted in Phase 5
+    assert registry.is_operational("reporting.insights") is True
 
     operational_caps = registry.list_operational()
-    assert len(operational_caps) == 12
+    assert len(operational_caps) == 13
 
 
 def test_missing_capability_fails_safely():
@@ -108,10 +108,31 @@ def test_missing_capability_fails_safely():
 def test_non_operational_capability_execution_rejected():
     """Verify attempting to execute a partially implemented capability fails closed."""
     registry = get_capability_registry()
+    from aserona_agents.registry.capability_models import (
+        CapabilityClassification,
+        CapabilityDefinition,
+        CapabilityRiskTier,
+        CapabilityStatus,
+    )
+    partial_cap = CapabilityDefinition(
+        id="experimental.synthetic_trial",
+        name="Experimental Synthetic Trial",
+        description="Non-operational preview capability.",
+        owner="TestingAgent",
+        supported_intents=["TestIntent"],
+        required_fields=[],
+        required_permissions=["Admin"],
+        classification=CapabilityClassification.READ_ONLY,
+        risk_tier=CapabilityRiskTier.LOW_READ_ONLY,
+        dependencies=[],
+        status=CapabilityStatus.PARTIALLY_IMPLEMENTED,
+        version="0.1.0",
+    )
+    registry.register(partial_cap)
     with pytest.raises(CapabilityNotOperationalError) as exc_info:
-        registry.validate_capability_execution("reporting.insights")
+        registry.validate_capability_execution("experimental.synthetic_trial")
     assert exc_info.value.code == "CAPABILITY_NOT_OPERATIONAL"
-    assert "reporting.insights" in str(exc_info.value)
+    assert "experimental.synthetic_trial" in str(exc_info.value)
 
 
 def test_read_only_capability_boundary_enforced():

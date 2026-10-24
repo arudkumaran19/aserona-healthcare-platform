@@ -298,6 +298,7 @@ builder.Services.AddScoped<InventoryService>();
 builder.Services.AddScoped<BatchService>();
 builder.Services.AddScoped<StockTransactionService>();
 builder.Services.AddScoped<MedicineService>();
+builder.Services.AddScoped<Aserona.Api.Features.Reporting.Services.ReportingService>();
 
 // Demand & Shortage Vertical Slice
 builder.Services.AddScoped<ConsumptionService>();
@@ -487,7 +488,6 @@ app.MapHub<Aserona.Api.Features.Redistribution.Hubs.TransferHub>("/hubs/transfer
 
 app.MapGet("/", () => Results.Redirect("/swagger"));
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
-app.MapGet("/api/health", () => Results.Ok(new { status = "ok" }));
 
 app.Run();
 

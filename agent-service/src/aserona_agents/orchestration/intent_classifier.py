@@ -45,6 +45,7 @@ ALLOWED_INTENTS: frozenset[str] = frozenset([
     "GeneralInquiry",
     "OutOfDomain",
     "InsufficientData",
+    "AuditTrailQuery",
 ])
 
 # ---------------------------------------------------------------------------
@@ -89,6 +90,7 @@ ALLOWED_TOOLS: frozenset[str] = frozenset([
     "find_donor_candidates",
     "score_suppliers",
     "validate_policy",
+    "get_audit_stats",
 ])
 
 _MAX_OBJECTIVE_CHARS = 500

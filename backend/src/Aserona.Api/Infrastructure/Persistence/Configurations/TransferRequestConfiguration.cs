@@ -36,8 +36,8 @@ public class TransferRequestConfiguration : IEntityTypeConfiguration<TransferReq
         // Restrict, not cascade: deleting a medicine or facility must never take the
         // transfer history with it.
         builder.HasOne<Medicine>().WithMany().HasForeignKey(x => x.MedicineId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne<Facility>().WithMany().HasForeignKey(x => x.DestinationFacilityId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne<Facility>().WithMany().HasForeignKey(x => x.SourceFacilityId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(x => x.DestinationFacility).WithMany().HasForeignKey(x => x.DestinationFacilityId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(x => x.SourceFacility).WithMany().HasForeignKey(x => x.SourceFacilityId).OnDelete(DeleteBehavior.Restrict);
 
         builder.HasMany(x => x.StatusHistory)
             .WithOne(x => x.TransferRequest)

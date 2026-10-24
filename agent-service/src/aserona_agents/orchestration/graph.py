@@ -342,7 +342,7 @@ class CoordinatorWorkflow:
 
         # Conversational greetings, out-of-domain inquiries, clarifications, and access violations bypass all specialists
 
-        if intent in ["Greeting", "GeneralInquiry", "OutOfDomain", "Clarification", "InsufficientData", "AccessDenied", "Neither"]:
+        if intent in ["Greeting", "GeneralInquiry", "OutOfDomain", "Clarification", "InsufficientData", "AccessDenied", "Neither", "AuditTrailQuery"]:
 
             return "synthesize"
 
@@ -354,7 +354,7 @@ class CoordinatorWorkflow:
 
         intent = state.get("intent", "")
 
-        if intent in ["InventoryAudit", "CatalogueQuery", "Neither", "ExpiryAudit", "Clarification", "GeneralInquiry", "Greeting", "OutOfDomain", "InsufficientData", "AccessDenied"]:
+        if intent in ["InventoryAudit", "CatalogueQuery", "Neither", "ExpiryAudit", "Clarification", "GeneralInquiry", "Greeting", "OutOfDomain", "InsufficientData", "AccessDenied", "AuditTrailQuery"]:
 
             return "synthesize"
 
@@ -1399,6 +1399,33 @@ class CoordinatorWorkflow:
         )
 
 
+
+                # Detect system audit / security log queries → AuditTrailQuery
+        _audit_phrases = [
+            "audit log", "audit logs", "audit trail", "security denial",
+            "security denials", "audit stat", "audit stats", "audit event", "audit events",
+            "system audit", "security telemetry",
+        ]
+        is_audit_query = (
+            not is_apply_strategy
+            and workflow_type not in ["AutonomousProcurement", "StockRedistribution", "CombinedResolution"]
+            and (workflow_type == "AuditTrailQuery" or any(p in lower_obj for p in _audit_phrases))
+        )
+        if is_audit_query:
+            return {
+                "objective": clean_objective,
+                "intent": "AuditTrailQuery",
+                "plan": [
+                    "Step 1: [Audit Service] Retrieve system audit event statistics and security monitoring telemetry",
+                    "Step 2: [Coordinator] Validate role authorization and synthesize audit summary",
+                ],
+                "response_detail": "standard",
+                "scope_classification": "SUPPORTED_IN_DOMAIN",
+                "entities": entities,
+                "missing_parameters": [],
+                "requires_approval": False,
+                "requires_clarification": False,
+            }
 
         # Detect multi-medicine catalogue queries → CatalogueQuery (no strategy, no approval)
 
@@ -4382,6 +4409,57 @@ class CoordinatorWorkflow:
 
 
 
+        elif intent == "AuditTrailQuery":
+            from aserona_agents.tools.audit_tools import AuditToolClient
+            from aserona_agents.safety.tool_guard import ToolGuard
+
+            try:
+                ToolGuard("coordinator").validate_capability("security.audit_monitoring", is_write=False)
+                cap_ok = True
+            except Exception as cap_ex:
+                cap_ok = False
+                full_rec = f"Capability unavailable: {cap_ex}"
+
+            if cap_ok:
+                params_map = state.get("parameters") or {}
+                user_role = (
+                    state.get("user_role")
+                    or (state.get("metadata") or {}).get("user_role")
+                    or params_map.get("user_role")
+                    or "StoreOfficer"
+                )
+                auth_token = state.get("auth_token") or (state.get("metadata") or {}).get("auth_token") or params_map.get("auth_token")
+
+                audit_client = AuditToolClient()
+                audit_result = await audit_client.get_audit_stats(auth_token=auth_token, user_role=user_role)
+
+                if not audit_result.authorized:
+                    full_rec = (
+                        f"**Access Denied**: {audit_result.error}\n\n"
+                        "Audit trail telemetry and system security logs are restricted to Administrator roles. "
+                        "Your request was rejected server-side in compliance with Aserona access control policies."
+                    )
+                elif audit_result.error:
+                    full_rec = f"**Audit Telemetry**: {audit_result.error}"
+                else:
+                    stats = audit_result.data
+                    full_rec = (
+                        "**Aserona System Audit Trail & Security Telemetry**\n\n"
+                        f"- **Total System Audit Events**: {stats.total_events:,}\n"
+                        f"- **Security Denials Recorded**: {stats.security_denials:,}\n"
+                        f"- **Protected Mutations Logged**: {stats.mutations_count:,}\n"
+                        f"- **Shortage Workflow Events**: {stats.shortage_workflow_events:,}\n"
+                        f"- **AI Coordinator Invocations**: {stats.ai_coordinator_events:,}\n"
+                        f"- **Latest Recorded Event (UTC)**: {stats.last_event_at}\n\n"
+                        "🔒 *All audit records are immutable and server-authoritative. Passwords, session tokens, "
+                        "and personal credentials are strictly redacted.*"
+                    )
+
+            requires_approval = False
+            available_strategies = None
+            redistribution_proposal = None
+            procurement_proposal = None
+
         elif intent == "CatalogueQuery":
 
             cat_list = inv.get("catalogue", [])
@@ -4798,7 +4876,7 @@ class CoordinatorWorkflow:
 
         prompt_telemetry = None
         # Enhance with LLM synthesis if available (preserving business rules & strategy prompt)
-        non_llm_synthesis_intents = ("Greeting", "GeneralInquiry", "OutOfDomain", "Clarification", "InsufficientData", "AccessDenied", "Neither", "CatalogueQuery")
+        non_llm_synthesis_intents = ("Greeting", "GeneralInquiry", "OutOfDomain", "Clarification", "InsufficientData", "AccessDenied", "Neither", "CatalogueQuery", "AuditTrailQuery")
         if intent not in non_llm_synthesis_intents and not (inv.get("not_found") or dem.get("not_found")) and self.llm and await self.llm.is_available():
             try:
                 # Intent-specific system prompts resolved via versioned PromptLoader
@@ -4994,22 +5072,27 @@ class CoordinatorWorkflow:
 
 
 
+        # Empirical forecast calibration integration (Phase 5A)
+        calibrated_reliability = None
+        if "DemandForecast" in sub_agents or intent in ["DemandForecast", "ShortageAnalysis"]:
+            try:
+                from aserona_agents.tools.calibration_tools import ForecastCalibrationClient
+                cal_client = ForecastCalibrationClient()
+                cal_data = await cal_client.get_latest_calibration()
+                if cal_data and cal_data.evaluated_forecast_count > 0:
+                    calibrated_reliability = cal_data.calibrated_agent_reliability
+            except Exception as ex:
+                logger.debug("Forecast calibration lookup skipped or failed: %s", ex)
+
         # Multi-dimensional confidence evaluation
-
         p_records = [EvidenceRecord(**r) for r in evidence_records]
-
         conf_eval = ConfidenceEngine.calculate_assessment(
-
             evidence_records=p_records,
-
             specialist_types=sub_agents,
-
             policy_valid=bool(val.get("passed", True)),
-
             execution_status="AWAITING_APPROVAL" if requires_approval else "COMPLETED",
-
             conflicts=conflicts,
-
+            calibrated_agent_reliability=calibrated_reliability,
         )
 
 

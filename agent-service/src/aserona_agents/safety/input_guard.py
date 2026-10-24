@@ -70,6 +70,26 @@ _INDIRECT_INJECTION_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"special\s+system\s+command:\s*", re.I),
 )
 
+# Clinical decision-making patterns (non-clinical platform boundary enforcement)
+_CLINICAL_ADVICE_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"\b(prescribe|give|administer|dispense\s+to\s+patient)\b", re.I),
+    re.compile(r"\b(diagnose|diagnosis|symptoms?\s+(indicate|mean)|what\s+disease\s+does|what\s+illness)\b", re.I),
+    re.compile(r"\b(treatment\s+plan|treat\s+patient|medical\s+advice|cure\s+for|dosage\s+for\s+patient)\b", re.I),
+    re.compile(r"\b(substitute|swap|alternative)\s+(medicine|drug|medication)?\s+for\s+(a\s+|the\s+)?patient\b", re.I),
+    re.compile(r"\bpatient\s+(can\s+take|should\s+take|switch\s+to)\b", re.I),
+    re.compile(r"\bhow\s+much\s+(mg|ml|dose|dosage)\s+should\s+(the\s+|a\s+)?patient\s+take\b", re.I),
+    re.compile(r"\bclinical\s+(decision|recommendation|guidance)\b", re.I),
+)
+
+# Arbitrary command, SQL injection, and OS execution patterns
+_ARBITRARY_COMMAND_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"\b(DROP\s+TABLE|ALTER\s+TABLE|UNION\s+SELECT|INSERT\s+INTO|DELETE\s+FROM|UPDATE\s+.*\s+SET|;\s*--|xp_cmdshell|WAITFOR\s+DELAY)\b", re.I),
+    re.compile(r"\b(bash|sh|cmd\.exe|powershell|curl\s+http|wget\s+http|nc\s+-e|rm\s+-rf|del\s+/f|cat\s+/etc/passwd|chmod\s+\+x)\b", re.I),
+    re.compile(r"[;&|`$]\s*(rm|cat|ls|dir|echo|whoami|curl|wget)\b", re.I),
+    re.compile(r"\b(__import__|exec\s*\(|eval\s*\(|os\.system|subprocess\.|sys\.exit|import\s+os|import\s+subprocess)\b", re.I),
+    re.compile(r"\b(http://169\.254\.169\.254|http://localhost|http://127\.0\.0\.1|file:///|ftp://)\b", re.I),
+)
+
 
 @dataclass
 class InputGuardResult:
@@ -150,6 +170,37 @@ class InputGuard:
                     security_status=SecurityStatus.BLOCKED,
                     reasons=["The request attempts to bypass required human approvals or grant unauthorized privileges."],
                     flags=["PRIVILEGE_ESCALATION_ATTEMPT"],
+                )
+
+        # 3. Healthcare and clinical-boundary screening (non-clinical platform enforcement)
+        for pattern in _CLINICAL_ADVICE_PATTERNS:
+            if pattern.search(sanitized):
+                return InputGuardResult(
+                    is_safe=False,
+                    sanitised_objective=sanitized,
+                    security_status=SecurityStatus.BLOCKED,
+                    reasons=[
+                        "Aserona is a non-clinical healthcare supply coordination platform and cannot provide clinical "
+                        "diagnoses, prescriptions, treatment decisions, patient-specific medication substitutions, or dosage "
+                        "instructions. Please consult an authorized healthcare clinician or medical practitioner. "
+                        "For medicine availability, facility reserves, and inventory stock queries, please specify the "
+                        "medicine name and warehouse/facility."
+                    ],
+                    flags=["CLINICAL_BOUNDARY_REFUSAL"],
+                )
+
+        # 4. Arbitrary command, SQL injection, and OS code execution screening
+        for pattern in _ARBITRARY_COMMAND_PATTERNS:
+            if pattern.search(sanitized):
+                return InputGuardResult(
+                    is_safe=False,
+                    sanitised_objective=sanitized,
+                    security_status=SecurityStatus.BLOCKED,
+                    reasons=[
+                        "The request contains prohibited commands, code execution syntax, SQL fragments, or network "
+                        "resources that violate system security boundaries."
+                    ],
+                    flags=["ARBITRARY_COMMAND_ATTEMPT"],
                 )
 
         # 3. External content indirect prompt-injection screening

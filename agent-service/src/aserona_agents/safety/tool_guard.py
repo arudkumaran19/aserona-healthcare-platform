@@ -90,6 +90,8 @@ COORDINATOR_TOOLS: frozenset[str] = frozenset(
         "evaluatePolicy",
         "generateProposal",
         "verifyOutcome",
+        "get_audit_stats",
+        "getAuditStats",
     }
 )
 
