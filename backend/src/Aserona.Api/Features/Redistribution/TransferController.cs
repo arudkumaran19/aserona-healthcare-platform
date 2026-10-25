@@ -84,6 +84,7 @@ public class TransferController : ControllerBase
     /// 4. POST /api/transfers/{id}/request - Formally submit transfer request for approval
     /// </summary>
     [HttpPost("{id:guid}/request")]
+    [HttpPost("{id:guid}/submit")]
     [ProducesResponseType(typeof(ApiResponse<TransferResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
@@ -296,6 +297,7 @@ public class TransferController : ControllerBase
     /// POST /api/transfers/{id}/decline - Officer declines assigned transfer task
     /// </summary>
     [HttpPost("{id:guid}/decline")]
+    [HttpPost("{id:guid}/reject")]
     [ProducesResponseType(typeof(ApiResponse<TransferResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> DeclineTransfer([FromRoute] Guid id, [FromBody] SubmitTransferNotesDto? body = null, CancellationToken ct = default)

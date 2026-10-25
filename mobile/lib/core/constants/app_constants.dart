@@ -16,6 +16,12 @@ class AppConstants {
   static const double sriLankaCenterLatitude = 7.8731;
   static const double sriLankaCenterLongitude = 80.7718;
   static const double sriLankaDefaultZoom = 7.0;
+
+  // OpenRouteService API Key for client-side routing & maps
+  static const String openRouteServiceApiKey = String.fromEnvironment(
+    'OPENROUTESERVICE_API_KEY',
+    defaultValue: 'eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjM1NmNjNjY1NGFiOTRlMjM5MDgzNTc2YTY2Nzg2MDlhIiwiaCI6Im11cm11cjY0In0=',
+  );
 }
 
 class AppColors {

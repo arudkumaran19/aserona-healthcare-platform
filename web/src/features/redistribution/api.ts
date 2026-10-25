@@ -63,6 +63,9 @@ export interface Transfer {
   updatedAtUtc: string;
   dispatchedAtUtc: string | null;
   deliveredAtUtc: string | null;
+  lastLatitude?: number | null;
+  lastLongitude?: number | null;
+  lastLocationAt?: string | null;
   allowedNextStatuses: TransferStatus[];
   history: TransferHistory[];
 }
@@ -100,6 +103,8 @@ export interface TransferRoute {
   distanceKm: number;
   durationMinutes: number;
   provider: string;
+  isFallback?: boolean;
+  waypoints?: Array<{ latitude: number; longitude: number; label: string }>;
 }
 
 export interface Paged<T> {

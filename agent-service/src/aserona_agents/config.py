@@ -72,6 +72,14 @@ class Settings:
         or os.getenv("Jwt__Audience", "Aserona.Client")
     )
 
+    # OpenRouteService (Routing and Logistics)
+    openrouteservice_api_key: str = (
+        os.getenv("OPENROUTESERVICE_API_KEY")
+        or os.getenv("OpenRouteService__ApiKey")
+        or "eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjM1NmNjNjY1NGFiOTRlMjM5MDgzNTc2YTY2Nzg2MDlhIiwiaCI6Im11cm11cjY0In0="
+    )
+    openrouteservice_base_url: str = os.getenv("OPENROUTESERVICE_BASE_URL", "https://api.openrouteservice.org").rstrip("/")
+
     # Timeouts
     agent_timeout_seconds: float = float(os.getenv("AGENT_TIMEOUT_SECONDS", "30"))
     llm_timeout_seconds: float = float(os.getenv("LLM_TIMEOUT_SECONDS", "30"))

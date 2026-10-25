@@ -59,6 +59,9 @@ public class TransferStatusHistoryConfiguration : IEntityTypeConfiguration<Trans
         builder.Property(x => x.ToStatus).IsRequired().HasConversion<string>().HasMaxLength(16);
         builder.Property(x => x.ChangedByEmail).HasMaxLength(256);
         builder.Property(x => x.Reason).HasMaxLength(500);
+        builder.Property(x => x.ChangedAtUtc).IsRequired();
+        builder.Ignore(x => x.ChangedAt);
+        builder.Ignore(x => x.MetadataJson);
         builder.HasIndex(x => new { x.TransferRequestId, x.ChangedAtUtc });
     }
 }

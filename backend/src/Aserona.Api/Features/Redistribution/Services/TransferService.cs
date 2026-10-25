@@ -125,6 +125,125 @@ public class TransferService : ITransferService
         return new PagedResponse<TransferResponse>(items, totalCount, page, pageSize);
     }
 
+    public async Task<TransferSummaryResponse> GetTransferSummaryAsync(Guid? facilityId = null, CancellationToken ct = default)
+    {
+        var query = _dbContext.TransferRequests.AsNoTracking();
+        if (facilityId.HasValue)
+        {
+            query = query.Where(t => t.DestinationFacilityId == facilityId.Value || t.SourceFacilityId == facilityId.Value);
+        }
+
+        var transfers = await query
+            .Select(t => t.Status)
+            .ToListAsync(ct);
+
+        return new TransferSummaryResponse
+        {
+            PendingApproval = transfers.Count(s => s == TransferStatus.Proposed || s == TransferStatus.Requested),
+            ApprovedOrReserved = transfers.Count(s => s == TransferStatus.Approved || s == TransferStatus.Reserved),
+            InTransit = transfers.Count(s => s == TransferStatus.Dispatched),
+            Delivered = transfers.Count(s => s == TransferStatus.Received),
+            TotalTransfers = transfers.Count
+        };
+    }
+
+    public async Task<ApiResponse<TransferResponse>> UpdateTransferAsync(
+        Guid id,
+        UpdateTransferRequest request,
+        Guid userId,
+        CancellationToken ct = default)
+    {
+        var transfer = await _dbContext.TransferRequests
+            .Include(t => t.SourceFacility)
+            .Include(t => t.DestinationFacility)
+            .Include(t => t.Items)
+            .Include(t => t.StatusHistory)
+            .FirstOrDefaultAsync(t => t.Id == id, ct);
+
+        if (transfer == null)
+        {
+            return ApiResponse<TransferResponse>.Fail($"Transfer request with ID {id} not found.");
+        }
+
+        if (transfer.Status != TransferStatus.Draft && transfer.Status != TransferStatus.Requested)
+        {
+            return ApiResponse<TransferResponse>.Fail($"Transfers in status '{transfer.Status}' cannot be updated.");
+        }
+
+        if (request.Priority.HasValue)
+        {
+            transfer.Priority = request.Priority.Value;
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.Notes))
+        {
+            transfer.Notes = request.Notes;
+        }
+
+        if (request.Quantity.HasValue && request.Quantity.Value > 0 && transfer.Items.Any())
+        {
+            var primaryItem = transfer.Items.First();
+            primaryItem.RequestedQuantity = request.Quantity.Value;
+        }
+
+        transfer.UpdatedAt = DateTime.UtcNow;
+        await _dbContext.SaveChangesAsync(ct);
+
+        return ApiResponse<TransferResponse>.Ok(MapToResponse(transfer), "Transfer updated successfully.");
+    }
+
+    public async Task<ApiResponse<TransferResponse>> CancelTransferAsync(
+        Guid id,
+        Guid userId,
+        string? reason = null,
+        CancellationToken ct = default)
+    {
+        var transfer = await _dbContext.TransferRequests
+            .Include(t => t.SourceFacility)
+            .Include(t => t.DestinationFacility)
+            .Include(t => t.Items)
+            .Include(t => t.StatusHistory)
+            .FirstOrDefaultAsync(t => t.Id == id, ct);
+
+        if (transfer == null)
+        {
+            return ApiResponse<TransferResponse>.Fail($"Transfer request with ID {id} not found.");
+        }
+
+        if (transfer.Status == TransferStatus.Received || transfer.Status == TransferStatus.Cancelled)
+        {
+            return ApiResponse<TransferResponse>.Fail($"Cannot cancel transfer already in status '{transfer.Status}'.");
+        }
+
+        var oldStatus = transfer.Status;
+
+        // If inventory was reserved, release reservation
+        if (oldStatus == TransferStatus.Reserved && transfer.SourceFacilityId.HasValue && _appDbContext != null)
+        {
+            foreach (var item in transfer.Items)
+            {
+                var alloc = item.AllocatedQuantity > 0 ? item.AllocatedQuantity : item.RequestedQuantity;
+                var balance = await _appDbContext.InventoryBalances
+                    .FirstOrDefaultAsync(b => b.FacilityId == transfer.SourceFacilityId.Value && b.MedicineId == item.MedicineId, ct);
+                if (balance != null)
+                {
+                    balance.QuantityReserved = Math.Max(0, balance.QuantityReserved - alloc);
+                    balance.UpdatedAtUtc = DateTime.UtcNow;
+                }
+            }
+        }
+
+        transfer.Status = TransferStatus.Cancelled;
+        transfer.UpdatedAt = DateTime.UtcNow;
+
+        AddStatusHistory(transfer, oldStatus, TransferStatus.Cancelled, userId, string.IsNullOrWhiteSpace(reason) ? "Transfer cancelled by user." : reason);
+
+        await _dbContext.SaveChangesAsync(ct);
+        if (_notificationService != null) await _notificationService.BroadcastStatusChangedAsync(MapToResponse(transfer), ct);
+
+        return ApiResponse<TransferResponse>.Ok(MapToResponse(transfer), "Transfer cancelled successfully.");
+    }
+
     public async Task<TransferResponse?> GetTransferByIdAsync(Guid id, CancellationToken ct = default)
     {
         var transfer = await _dbContext.TransferRequests
@@ -132,7 +251,7 @@ public class TransferService : ITransferService
             .Include(t => t.SourceFacility)
             .Include(t => t.DestinationFacility)
             .Include(t => t.Items)
-            .Include(t => t.StatusHistory.OrderByDescending(h => h.ChangedAt))
+            .Include(t => t.StatusHistory.OrderByDescending(h => h.ChangedAtUtc))
             .FirstOrDefaultAsync(t => t.Id == id, ct);
 
         return transfer == null ? null : MapToResponse(transfer);
@@ -214,18 +333,27 @@ public class TransferService : ITransferService
                     CreatedAt = DateTime.UtcNow
                 });
             }
+
+            var primaryItem = transfer.Items.First();
+            transfer.MedicineId = primaryItem.MedicineId;
+            transfer.Quantity = transfer.Items.Sum(i => i.RequestedQuantity);
         }
         else if (request.MedicineId.HasValue && request.MedicineId.Value != Guid.Empty)
         {
             var med = await _dbContext.Medicines.FindAsync(new object[] { request.MedicineId.Value }, ct);
+            var medId = med?.Id ?? request.MedicineId.Value;
+            var qty = request.RequestedQuantity ?? 1;
+
+            transfer.MedicineId = medId;
+            transfer.Quantity = qty;
 
             transfer.Items.Add(new TransferItem
             {
                 Id = Guid.NewGuid(),
                 TransferRequestId = transfer.Id,
-                MedicineId = med?.Id ?? request.MedicineId.Value,
+                MedicineId = medId,
                 MedicineName = !string.IsNullOrWhiteSpace(request.MedicineName) ? request.MedicineName : (med?.Name ?? "Medicine"),
-                RequestedQuantity = request.RequestedQuantity ?? 1,
+                RequestedQuantity = qty,
                 AllocatedQuantity = 0,
                 UnitOfMeasure = string.IsNullOrWhiteSpace(request.UnitOfMeasure) ? (med?.UnitOfMeasure ?? "units") : request.UnitOfMeasure,
                 CreatedAt = DateTime.UtcNow
@@ -310,7 +438,7 @@ public class TransferService : ITransferService
         // Broadcast Requested status immediately
         if (_notificationService != null)
         {
-            await _notificationService.BroadcastStatusChangedAsync(MapToResponse(transfer), ct);
+            if (_notificationService != null) await _notificationService.BroadcastStatusChangedAsync(MapToResponse(transfer), ct);
         }
 
         // Auto-trigger the AI planning workflow (calling real Python LangGraph agent via AgentGateway)
@@ -580,7 +708,7 @@ public class TransferService : ITransferService
 
                 if (_notificationService != null)
                 {
-                    await _notificationService.BroadcastStatusChangedAsync(MapToResponse(transfer), ct);
+                    if (_notificationService != null) await _notificationService.BroadcastStatusChangedAsync(MapToResponse(transfer), ct);
                 }
 
                 _logger.LogInformation("Transfer {TransferNumber} rejected: no facility has surplus stock. Purchase request created.", transfer.TransferNumber);
@@ -1614,7 +1742,9 @@ public class TransferService : ITransferService
                 FromStatus = h.FromStatus,
                 ToStatus = h.ToStatus,
                 ChangedByUserId = h.ChangedByUserId,
-                ChangedAt = h.ChangedAt,
+                ChangedByEmail = h.ChangedByEmail,
+                ChangedAt = h.ChangedAtUtc,
+                ChangedAtUtc = h.ChangedAtUtc,
                 Reason = h.Reason,
                 MetadataJson = h.MetadataJson
             }).ToList()

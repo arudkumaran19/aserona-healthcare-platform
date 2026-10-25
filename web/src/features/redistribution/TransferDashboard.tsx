@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   CheckCircle2,
@@ -25,23 +25,24 @@ export const TransferDashboard: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
 
-  const fetchTransfers = async (silent = false) => {
+  const fetchTransfers = useCallback(async (silent = false) => {
     try {
       if (!silent) setLoading(true);
       setError(null);
       const params = statusFilter !== 'ALL' ? { status: statusFilter } : undefined;
       const data = await redistributionApi.getTransfers(params);
       setTransfers(data);
-    } catch (err: any) {
-      if (!silent) setError(err.message || 'Failed to fetch transfers from backend.');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to fetch transfers from backend.';
+      if (!silent) setError(msg);
     } finally {
       if (!silent) setLoading(false);
     }
-  };
+  }, [statusFilter]);
 
   useEffect(() => {
     fetchTransfers();
-  }, [statusFilter]);
+  }, [fetchTransfers]);
 
   // Real-time Push via SignalR for Manager Dashboard
   const { isConnected } = useTransferSignalR({
@@ -67,7 +68,7 @@ export const TransferDashboard: React.FC = () => {
       fetchTransfers(true);
     }, 5000);
     return () => clearInterval(interval);
-  }, [statusFilter, isConnected]);
+  }, [fetchTransfers, isConnected]);
 
   const filteredTransfers = transfers.filter((t) => {
     const query = searchQuery.toLowerCase();

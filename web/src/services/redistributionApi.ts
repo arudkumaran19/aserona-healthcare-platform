@@ -48,6 +48,9 @@ function normalizeTransfer(t: any): TransferDto {
     purchaseOrderId: t.purchaseOrderId ?? (t.notes ? (t.notes.match(/\[PO:([0-9a-fA-F-]+)\]/)?.[1] ?? null) : null),
     routingProvider: t.routingProvider ?? null,
     routePolyline: t.routePolyline ?? null,
+    lastLatitude: t.lastLatitude ?? null,
+    lastLongitude: t.lastLongitude ?? null,
+    lastLocationAt: t.lastLocationAt ?? null,
     items: t.items || [],
     statusHistories: t.statusHistories || t.statusHistory || [],
   };
@@ -228,6 +231,24 @@ export const redistributionApi = {
   markNotificationAsRead: async (id: string): Promise<TransferNotificationDto> => {
     const res = await apiClient.post<any>(`/api/redistribution/notifications/${id}/read`, {});
     return res?.data ?? res;
+  },
+
+  // 11. POST /api/transfers/{id}/location (Uber / PickMe Live GPS Telemetry)
+  updateLocation: async (
+    id: string,
+    latitude: number,
+    longitude: number,
+    speed?: number,
+    heading?: number
+  ): Promise<TransferDto> => {
+    const res = await apiClient.post<any>(`/api/transfers/${id}/location`, {
+      latitude,
+      longitude,
+      speed,
+      heading,
+    });
+    const raw = res?.data || res;
+    return normalizeTransfer(raw);
   },
 
   // 11. POST /api/redistribution/notifications/read-all

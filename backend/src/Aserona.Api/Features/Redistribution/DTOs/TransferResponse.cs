@@ -64,7 +64,9 @@ public class TransferStatusHistoryDto
     public TransferStatus? FromStatus { get; set; }
     public TransferStatus ToStatus { get; set; }
     public Guid ChangedByUserId { get; set; }
+    public string? ChangedByEmail { get; set; }
     public DateTime ChangedAt { get; set; }
+    public DateTime ChangedAtUtc { get => ChangedAt; set => ChangedAt = value; }
     public string? Reason { get; set; }
     public string? MetadataJson { get; set; }
 }

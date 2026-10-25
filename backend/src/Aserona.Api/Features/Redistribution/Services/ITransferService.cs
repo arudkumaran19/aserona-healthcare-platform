@@ -21,6 +21,12 @@ public interface ITransferService
         TransferStatus? status,
         CancellationToken ct = default);
 
+    Task<TransferSummaryResponse> GetTransferSummaryAsync(Guid? facilityId = null, CancellationToken ct = default);
+
+    Task<ApiResponse<TransferResponse>> UpdateTransferAsync(Guid id, UpdateTransferRequest request, Guid userId, CancellationToken ct = default);
+
+    Task<ApiResponse<TransferResponse>> CancelTransferAsync(Guid id, Guid userId, string? reason = null, CancellationToken ct = default);
+
     Task<TransferResponse?> GetTransferByIdAsync(Guid id, CancellationToken ct = default);
 
     Task<ApiResponse<TransferResponse>> CreateTransferAsync(CreateTransferRequest request, Guid userId, CancellationToken ct = default);

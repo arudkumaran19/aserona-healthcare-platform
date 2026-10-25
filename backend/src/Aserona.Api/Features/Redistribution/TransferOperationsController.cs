@@ -91,6 +91,58 @@ public class TransferOperationsController : ControllerBase
     }
 
     /// <summary>
+    /// GET /api/transfers/summary - Aggregate metrics for redistribution dashboard
+    /// </summary>
+    [HttpGet("summary")]
+    [ProducesResponseType(typeof(TransferSummaryResponse), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetTransferSummary([FromQuery] Guid? facilityId = null, CancellationToken ct = default)
+    {
+        var summary = await _transferService.GetTransferSummaryAsync(facilityId, ct);
+        return Ok(summary);
+    }
+
+    /// <summary>
+    /// PUT /api/transfers/{id} - Update draft transfer details
+    /// </summary>
+    [HttpPut("{id:guid}")]
+    [Consumes(MediaTypeNames.Application.Json)]
+    [ProducesResponseType(typeof(ApiResponse<TransferResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> UpdateTransfer(
+        [FromRoute] Guid id,
+        [FromBody] UpdateTransferRequest request,
+        CancellationToken ct = default)
+    {
+        var userId = GetCurrentUserId();
+        var result = await _transferService.UpdateTransferAsync(id, request, userId, ct);
+        if (!result.Success)
+        {
+            return BadRequest(new ErrorResponse(result.Message, "UPDATE_FAILED", result.Errors));
+        }
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// DELETE /api/transfers/{id} - Cancel a transfer
+    /// </summary>
+    [HttpDelete("{id:guid}")]
+    [ProducesResponseType(typeof(ApiResponse<TransferResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> CancelTransfer(
+        [FromRoute] Guid id,
+        [FromQuery] string? reason = null,
+        CancellationToken ct = default)
+    {
+        var userId = GetCurrentUserId();
+        var result = await _transferService.CancelTransferAsync(id, userId, reason, ct);
+        if (!result.Success)
+        {
+            return BadRequest(new ErrorResponse(result.Message, "CANCEL_FAILED", result.Errors));
+        }
+        return Ok(result);
+    }
+
+    /// <summary>
     /// GET /api/transfers/route-preview - Calculate route and road distance between any two facilities
     /// </summary>
     [HttpGet("route-preview")]

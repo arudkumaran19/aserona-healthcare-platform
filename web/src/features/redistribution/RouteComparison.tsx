@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -12,6 +12,7 @@ import { redistributionApi } from '../../services/redistributionApi';
 import { RouteDetailsDto, TransferDto } from '../../types/redistribution';
 import { LoadingState } from '../../components/LoadingState';
 import { ErrorState } from '../../components/ErrorState';
+import { TransferLiveMap } from './TransferLiveMap';
 
 export const RouteComparison: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -23,7 +24,7 @@ export const RouteComparison: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [selectedRouteType, setSelectedRouteType] = useState<'fastest' | 'shortest'>('fastest');
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     if (!id) return;
     try {
       setLoading(true);
@@ -37,16 +38,17 @@ export const RouteComparison: React.FC = () => {
       } else {
         setRoute(null);
       }
-    } catch (err: any) {
-      setError(err.message || 'Failed to compute route details.');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to compute route details.';
+      setError(msg);
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
 
   useEffect(() => {
     fetchData();
-  }, [id]);
+  }, [fetchData]);
 
   if (loading) return <LoadingState message="Calculating road transit distance & geo-routes..." />;
   if (error || !transfer) return <ErrorState message={error || 'Route not found.'} onRetry={fetchData} />;
@@ -288,6 +290,30 @@ export const RouteComparison: React.FC = () => {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Live Road Route Leaflet Map */}
+      <div className="glass-panel" style={{ padding: '24px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <Compass size={20} color="var(--color-primary)" />
+            <h3 style={{ fontSize: '1.1rem' }}>Interactive Road Network & Corridors</h3>
+          </div>
+          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+            Routing Engine: <strong style={{ color: 'var(--color-primary)' }}>{route?.provider || 'OpenRouteService'}</strong>
+          </span>
+        </div>
+        <TransferLiveMap
+          sourceFacilityName={transfer.sourceFacilityName || 'Origin Depot'}
+          sourceCoords={[route?.sourceLatitude ?? 0, route?.sourceLongitude ?? 0]}
+          destinationFacilityName={transfer.destinationFacilityName || 'Destination Hospital'}
+          destinationCoords={[route?.destinationLatitude ?? 0, route?.destinationLongitude ?? 0]}
+          vehicleCoords={transfer.lastLatitude != null && transfer.lastLongitude != null ? [transfer.lastLatitude, transfer.lastLongitude] : null}
+          waypoints={route?.waypoints || []}
+          distanceKm={selectedRouteType === 'fastest' ? fastestRoute.distanceKm : shortestRoute.distanceKm}
+          durationMinutes={selectedRouteType === 'fastest' ? fastestRoute.durationMinutes : shortestRoute.durationMinutes}
+          status={transfer.status}
+        />
       </div>
 
       {/* Interactive Road Waypoints Visualizer */}

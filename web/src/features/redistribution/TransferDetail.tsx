@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -66,7 +66,7 @@ export const TransferDetail: React.FC = () => {
     action: async () => {},
   });
 
-  const fetchTransfer = async (silent = false) => {
+  const fetchTransfer = useCallback(async (silent = false) => {
     if (!id) return;
     try {
       if (!silent) setLoading(true);
@@ -92,16 +92,17 @@ export const TransferDetail: React.FC = () => {
           console.warn('Could not fetch route details:', e);
         }
       }
-    } catch (err: any) {
-      if (!silent) setError(err.message || 'Failed to fetch transfer details.');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to fetch transfer details.';
+      if (!silent) setError(msg);
     } finally {
       if (!silent) setLoading(false);
     }
-  };
+  }, [id]);
 
   useEffect(() => {
     fetchTransfer();
-  }, [id]);
+  }, [fetchTransfer]);
 
   // Real-time Push via SignalR with polling fallback
   const { isConnected } = useTransferSignalR({
@@ -130,7 +131,7 @@ export const TransferDetail: React.FC = () => {
       fetchTransfer(true);
     }, 5000);
     return () => clearInterval(interval);
-  }, [id, isConnected]);
+  }, [fetchTransfer, isConnected]);
 
   const handleReserveStock = () => {
     if (!transfer) return;
@@ -823,6 +824,16 @@ export const TransferDetail: React.FC = () => {
             distanceKm={transfer.distanceKm || routeData?.distanceKm}
             durationMinutes={transfer.estimatedDurationMinutes || routeData?.durationMinutes}
             status={transfer.status}
+            onLocationUpdate={async (lat, lng) => {
+              if (transfer.id && (transfer.status === 'InTransit' || transfer.status === 'Dispatched')) {
+                try {
+                  const updated = await redistributionApi.updateLocation(transfer.id, lat, lng);
+                  setTransfer(updated);
+                } catch {
+                  // silent update fallback
+                }
+              }
+            }}
           />
         </div>
       )}

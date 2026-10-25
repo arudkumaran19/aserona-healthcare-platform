@@ -225,7 +225,7 @@ export function useTransferSignalR({
       setIsConnected(false);
       setConnectionState('Disconnected');
     };
-  }, [transferId, isManager, enabled, currentToken]);
+  }, [transferId, isManager, enabled, currentToken, queryClient]);
 
   return { isConnected, connectionState };
 }

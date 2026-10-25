@@ -12,6 +12,8 @@ import {
 import { useAuth } from '../features/auth/AuthContext';
 import { BRAND } from '../constants/branding';
 import { RouteMap } from '../features/redistribution/RouteMap';
+import { TransferLiveMap } from '../features/redistribution/TransferLiveMap';
+import { Map as MapIcon, Layers } from 'lucide-react';
 import { transferApi, type Transfer, type TransferRoute } from '../features/redistribution/api';
 import { procurementApi, type PurchaseOrder, type Delivery } from '../services/procurementApi';
 import { apiRequest } from '../services/apiClient';
@@ -39,6 +41,7 @@ export function TrackingPage() {
   const [transfers, setTransfers] = useState<Transfer[]>([]);
   const [selectedTransfer, setSelectedTransfer] = useState<Transfer | null>(null);
   const [transferRoute, setTransferRoute] = useState<TransferRoute | null>(null);
+  const [mapView, setMapView] = useState<'interactive' | 'schematic'>('interactive');
   const [isLoadingTransfers, setIsLoadingTransfers] = useState(true);
 
   // Procurement state
@@ -383,10 +386,100 @@ export function TrackingPage() {
                   </div>
                 </div>
 
-                {/* Route Map Projection */}
+                {/* Route Map Projection with Interactive Toggle */}
                 {transferRoute ? (
-                  <div className={styles.mapWrapper}>
-                    <RouteMap route={transferRoute} />
+                  <div style={{ marginBottom: '1.5rem' }}>
+                    <div style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      marginBottom: '10px',
+                    }}>
+                      <div style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-secondary, #64748b)' }}>
+                        Transit Route Visualization
+                      </div>
+                      <div style={{ display: 'inline-flex', borderRadius: '8px', padding: '2px', background: '#f1f5f9', border: '1px solid #cbd5e1' }}>
+                        <button
+                          type="button"
+                          onClick={() => setMapView('interactive')}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '5px',
+                            padding: '4px 10px',
+                            fontSize: '0.75rem',
+                            fontWeight: 600,
+                            borderRadius: '6px',
+                            border: 'none',
+                            background: mapView === 'interactive' ? '#ffffff' : 'transparent',
+                            color: mapView === 'interactive' ? '#0284c7' : '#64748b',
+                            boxShadow: mapView === 'interactive' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <MapIcon size={14} />
+                          Live Map
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setMapView('schematic')}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '5px',
+                            padding: '4px 10px',
+                            fontSize: '0.75rem',
+                            fontWeight: 600,
+                            borderRadius: '6px',
+                            border: 'none',
+                            background: mapView === 'schematic' ? '#ffffff' : 'transparent',
+                            color: mapView === 'schematic' ? '#0284c7' : '#64748b',
+                            boxShadow: mapView === 'schematic' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <Layers size={14} />
+                          Schematic (SVG)
+                        </button>
+                      </div>
+                    </div>
+
+                    {mapView === 'interactive' ? (
+                      <div style={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid #cbd5e1' }}>
+                        <TransferLiveMap
+                          sourceFacilityName={selectedTransfer.sourceFacilityName || transferRoute.sourceFacilityName || 'Source Facility'}
+                          sourceCoords={[transferRoute.sourceLatitude ?? 0, transferRoute.sourceLongitude ?? 0]}
+                          destinationFacilityName={selectedTransfer.destinationFacilityName || transferRoute.destinationFacilityName || 'Destination Hospital'}
+                          destinationCoords={[transferRoute.destinationLatitude ?? 0, transferRoute.destinationLongitude ?? 0]}
+                          vehicleCoords={
+                            selectedTransfer.lastLatitude != null && selectedTransfer.lastLongitude != null
+                              ? [selectedTransfer.lastLatitude, selectedTransfer.lastLongitude]
+                              : null
+                          }
+                          waypoints={transferRoute.waypoints || []}
+                          distanceKm={transferRoute.distanceKm}
+                          durationMinutes={transferRoute.durationMinutes}
+                          status={selectedTransfer.status}
+                          onLocationUpdate={async (lat, lng) => {
+                            if (selectedTransfer?.id && selectedTransfer.status === 'InTransit') {
+                              try {
+                                await apiRequest(`/api/transfers/${selectedTransfer.id}/location`, {
+                                  method: 'POST',
+                                  body: JSON.stringify({ latitude: lat, longitude: lng }),
+                                });
+                                setSelectedTransfer((prev) => (prev ? { ...prev, lastLatitude: lat, lastLongitude: lng } : null));
+                              } catch {
+                                setSelectedTransfer((prev) => (prev ? { ...prev, lastLatitude: lat, lastLongitude: lng } : null));
+                              }
+                            }
+                          }}
+                        />
+                      </div>
+                    ) : (
+                      <div className={styles.mapWrapper}>
+                        <RouteMap route={transferRoute} />
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <div style={{

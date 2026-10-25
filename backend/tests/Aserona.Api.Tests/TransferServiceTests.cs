@@ -22,6 +22,7 @@ using Aserona.Api.Features.Procurement.Models;
 using Aserona.Api.Features.Demand.Models;
 using Aserona.Api.Infrastructure.Persistence;
 using Medicine = Aserona.Api.Features.Inventory.Models.Medicine;
+using InventoryBalance = Aserona.Api.Features.Inventory.Models.InventoryBalance;
 
 namespace Aserona.Api.Tests;
 
@@ -560,7 +561,7 @@ public class TransferServiceTests
         var result = await service.ReceiveTransferAsync(transfer.Id, receiveRequest);
 
         // Assert: Source inventory must be decremented by RequestedQuantity (150)
-        result.Success.Should().BeTrue();
+        result.Success.Should().BeTrue(result.Message);
         var updatedSourceInv = await db.FacilityInventories.FirstAsync(fi => fi.Id == sourceInventory.Id);
         updatedSourceInv.StockOnHand.Should().Be(450, "StockOnHand should decrement by RequestedQuantity (600 - 150 = 450) when AllocatedQuantity was 0");
 
@@ -684,7 +685,7 @@ public class TransferServiceTests
 
         var result = await service.SubmitTransferRequestAsync(transfer.Id, userId);
 
-        result.Success.Should().BeTrue();
+        result.Success.Should().BeTrue(result.Message);
         workflowMock.Verify(w => w.StartPlanningWorkflowAsync(It.IsAny<StartWorkflowRequest>(), default), Times.Once);
         result.Data!.WorkflowRunId.Should().Be(runId);
     }
@@ -873,7 +874,7 @@ public class TransferServiceTests
         var result = await service.SubmitTransferRequestAsync(transfer.Id, userId);
 
         // Assert
-        result.Success.Should().BeTrue();
+        result.Success.Should().BeTrue(result.Message);
         result.Data.Should().NotBeNull();
         result.Data!.Status.Should().Be(TransferStatus.Rejected);
         result.Data.RejectionReason.Should().Be("No facility has surplus stock for this medicine");
@@ -969,7 +970,7 @@ public class TransferServiceTests
         var result = await service.SubmitTransferRequestAsync(transfer.Id, userId);
 
         // Assert
-        result.Success.Should().BeTrue();
+        result.Success.Should().BeTrue(result.Message);
         result.Data!.PurchaseOrderId.Should().Be(existingPoId);
 
         // Must still be exactly 1 PO in database
@@ -1025,7 +1026,7 @@ public class TransferServiceTests
         var result = await service.SubmitTransferRequestAsync(transfer.Id, userId);
 
         // Assert
-        result.Success.Should().BeTrue();
+        result.Success.Should().BeTrue(result.Message);
         result.Data!.Status.Should().Be(TransferStatus.Requested);
         result.Data.PurchaseOrderId.Should().BeNull();
         result.Message.Should().Contain("retry");
@@ -1106,7 +1107,7 @@ public class TransferServiceTests
         var result = await service.SubmitTransferRequestAsync(transfer.Id, userId);
 
         // Assert
-        result.Success.Should().BeTrue();
+        result.Success.Should().BeTrue(result.Message);
         result.Data!.Status.Should().Be(TransferStatus.Proposed);
         result.Data.Items.First().AllocatedQuantity.Should().Be(200);
         result.Data.SourceFacilityId.Should().Be(sourceFacilityId);
@@ -1116,7 +1117,208 @@ public class TransferServiceTests
         var poCount = await appDb.PurchaseOrders.CountAsync();
         poCount.Should().Be(0);
     }
+    [Fact]
+    public async Task GetTransferSummary_ReturnsAccurateMetricsAcrossStatuses()
+    {
+        // Arrange
+        using var db = CreateInMemoryDbContext();
+        var destId = Guid.NewGuid();
+
+        db.TransferRequests.AddRange(new[]
+        {
+            new TransferRequest { Id = Guid.NewGuid(), DestinationFacilityId = destId, Status = TransferStatus.Requested, TransferNumber = "TR-001" },
+            new TransferRequest { Id = Guid.NewGuid(), DestinationFacilityId = destId, Status = TransferStatus.Proposed, TransferNumber = "TR-002" },
+            new TransferRequest { Id = Guid.NewGuid(), DestinationFacilityId = destId, Status = TransferStatus.Approved, TransferNumber = "TR-003" },
+            new TransferRequest { Id = Guid.NewGuid(), DestinationFacilityId = destId, Status = TransferStatus.Reserved, TransferNumber = "TR-004" },
+            new TransferRequest { Id = Guid.NewGuid(), DestinationFacilityId = destId, Status = TransferStatus.Dispatched, TransferNumber = "TR-005" },
+            new TransferRequest { Id = Guid.NewGuid(), DestinationFacilityId = destId, Status = TransferStatus.Received, TransferNumber = "TR-006" }
+        });
+        await db.SaveChangesAsync();
+
+        var service = new TransferService(
+            db,
+            new Mock<IRoutingService>().Object,
+            new Mock<ICandidateFacilityService>().Object,
+            new TransferValidator(),
+            new Mock<ILogger<TransferService>>().Object,
+            appDbContext: db);
+
+        // Act
+        var summary = await service.GetTransferSummaryAsync(destId);
+
+        // Assert
+        summary.PendingApproval.Should().Be(2);     // Requested + Proposed
+        summary.ApprovedOrReserved.Should().Be(2);  // Approved + Reserved
+        summary.InTransit.Should().Be(1);           // Dispatched
+        summary.Delivered.Should().Be(1);           // Received
+        summary.TotalTransfers.Should().Be(6);
+    }
+
+        [Fact]
+    public async Task UpdateTransfer_WhenDraftOrRequested_UpdatesDetails()
+    {
+        // Arrange
+        using var db = CreateInMemoryDbContext();
+        var destFacilityId = Guid.NewGuid();
+        var medicineId = Guid.NewGuid();
+        var userId = Guid.NewGuid();
+
+        db.Facilities.Add(new Facility
+        {
+            Id = destFacilityId,
+            Name = "Karapitiya Teaching Hospital",
+            FacilityCode = "FAC-GAL",
+            Latitude = 6.06,
+            Longitude = 80.22,
+            IsActive = true
+        });
+
+        db.Medicines.Add(new Medicine
+        {
+            Id = medicineId,
+            Name = "Paracetamol 500mg",
+            GenericName = "Paracetamol",
+            Sku = "MED-PCM-01",
+            UnitOfMeasure = "tablets",
+            IsActive = true
+        });
+        await db.SaveChangesAsync();
+
+        var service = new TransferService(
+            db,
+            new Mock<IRoutingService>().Object,
+            new Mock<ICandidateFacilityService>().Object,
+            new TransferValidator(),
+            new Mock<ILogger<TransferService>>().Object,
+            appDbContext: db);
+
+        var createRes = await service.CreateTransferAsync(new CreateTransferRequest
+        {
+            DestinationFacilityId = destFacilityId,
+            MedicineId = medicineId,
+            RequestedQuantity = 50,
+            Priority = TransferPriority.Low,
+            Notes = "Initial draft"
+        }, userId);
+        createRes.Success.Should().BeTrue();
+        var transferId = createRes.Data!.Id;
+
+        // Act
+        var updateReq = new UpdateTransferRequest
+        {
+            Quantity = 120,
+            Priority = TransferPriority.Critical,
+            Notes = "Updated priority and quantity"
+        };
+        var result = await service.UpdateTransferAsync(transferId, updateReq, userId);
+
+        // Assert
+        result.Success.Should().BeTrue(result.Message);
+        result.Data!.Priority.Should().Be(TransferPriority.Critical);
+        result.Data.Notes.Should().Be("Updated priority and quantity");
+        result.Data.Items.First().RequestedQuantity.Should().Be(120);
+    }
+
+        [Fact]
+    public async Task CancelTransfer_WhenDraftOrReserved_ReleasesReservationAndAppendsAudit()
+    {
+        // Arrange
+        var dbName = Guid.NewGuid().ToString();
+        var options = new Microsoft.EntityFrameworkCore.DbContextOptionsBuilder<Aserona.Api.Infrastructure.Persistence.AseronaDbContext>()
+            .UseInMemoryDatabase(databaseName: dbName)
+            .ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.InMemoryEventId.TransactionIgnoredWarning))
+            .Options;
+
+        using (var setupDb = new Aserona.Api.Infrastructure.Persistence.AseronaDbContext(options))
+        {
+            var destFacilityId = Guid.NewGuid();
+            var sourceFacilityId = Guid.NewGuid();
+            var medicineId = Guid.NewGuid();
+            var userId = Guid.NewGuid();
+
+            setupDb.Facilities.AddRange(new[]
+            {
+                new Facility { Id = destFacilityId, Name = "Dest Hospital", FacilityCode = "FAC-DST", Latitude = 6.06, Longitude = 80.22, IsActive = true },
+                new Facility { Id = sourceFacilityId, Name = "Source Hospital", FacilityCode = "FAC-SRC", Latitude = 6.91, Longitude = 79.86, IsActive = true }
+            });
+
+            setupDb.Medicines.Add(new Medicine
+            {
+                Id = medicineId,
+                Name = "Amoxicillin",
+                GenericName = "Amoxicillin",
+                Sku = "MED-AMX-01",
+                UnitOfMeasure = "capsules",
+                IsActive = true
+            });
+
+            var balance = new InventoryBalance
+            {
+                Id = Guid.NewGuid(),
+                FacilityId = sourceFacilityId,
+                MedicineId = medicineId,
+                QuantityOnHand = 500,
+                QuantityReserved = 200,
+                UpdatedAtUtc = DateTime.UtcNow
+            };
+            setupDb.InventoryBalances.Add(balance);
+
+            var transferId = Guid.NewGuid();
+            var transfer = new TransferRequest
+            {
+                Id = transferId,
+                DestinationFacilityId = destFacilityId,
+                SourceFacilityId = sourceFacilityId,
+                TransferNumber = "TR-CAN-1",
+                Status = TransferStatus.Reserved,
+                Priority = TransferPriority.Medium,
+                Notes = "Test transfer",
+                RequestedByUserId = userId,
+                Items = new List<TransferItem>
+                {
+                    new TransferItem
+                    {
+                        Id = Guid.NewGuid(),
+                        TransferRequestId = transferId,
+                        MedicineId = medicineId,
+                        MedicineName = "Amoxicillin",
+                        RequestedQuantity = 200,
+                        AllocatedQuantity = 200
+                    }
+                }
+            };
+            setupDb.TransferRequests.Add(transfer);
+            await setupDb.SaveChangesAsync();
+        }
+
+        // Fresh context for service execution
+        using (var serviceDb = new Aserona.Api.Infrastructure.Persistence.AseronaDbContext(options))
+        {
+            var service = new TransferService(
+                serviceDb,
+                new Mock<IRoutingService>().Object,
+                new Mock<ICandidateFacilityService>().Object,
+                new TransferValidator(),
+                new Mock<ILogger<TransferService>>().Object,
+                notificationService: new Mock<ITransferNotificationService>().Object,
+                appDbContext: serviceDb);
+
+            var transferToCancel = await serviceDb.TransferRequests.FirstAsync();
+
+            // Act
+            var result = await service.CancelTransferAsync(transferToCancel.Id, Guid.NewGuid(), "Clinical shortage resolved locally");
+
+            // Assert
+            result.Success.Should().BeTrue(result.Message);
+            result.Data!.Status.Should().Be(TransferStatus.Cancelled);
+
+            // Reserved quantity in InventoryBalance was released
+            var updatedBalance = await serviceDb.InventoryBalances.FirstAsync();
+            updatedBalance.QuantityReserved.Should().Be(0);
+
+            // Status history appended
+            var updatedTransfer = await serviceDb.TransferRequests.Include(t => t.StatusHistory).FirstAsync();
+            updatedTransfer.StatusHistory.Should().Contain(h => h.ToStatus == TransferStatus.Cancelled && h.Reason == "Clinical shortage resolved locally");
+        }
+    }
 }
-
-
-

@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -127,6 +128,33 @@ class TransferLiveMapWidget extends StatefulWidget {
 class _TransferLiveMapWidgetState extends State<TransferLiveMapWidget> {
   final MapController _mapController = MapController();
 
+  int _findClosestWaypointIndex(LatLng vehicle, List<LatLng> pts) {
+    if (pts.isEmpty) return 0;
+    int bestIdx = 0;
+    double bestDist = double.infinity;
+    for (int i = 0; i < pts.length; i++) {
+      final p = pts[i];
+      final d = (p.latitude - vehicle.latitude) * (p.latitude - vehicle.latitude) +
+          (p.longitude - vehicle.longitude) * (p.longitude - vehicle.longitude);
+      if (d < bestDist) {
+        bestDist = d;
+        bestIdx = i;
+      }
+    }
+    return bestIdx;
+  }
+
+  double _calculateHeading(LatLng from, LatLng to) {
+    final dLon = (to.longitude - from.longitude) * (math.pi / 180.0);
+    final lat1 = from.latitude * (math.pi / 180.0);
+    final lat2 = to.latitude * (math.pi / 180.0);
+    final y = math.sin(dLon) * math.cos(lat2);
+    final x = math.cos(lat1) * math.sin(lat2) -
+        math.sin(lat1) * math.cos(lat2) * math.cos(dLon);
+    final brng = ((math.atan2(y, x) * 180.0) / math.pi + 360.0) % 360.0;
+    return brng;
+  }
+
   bool get _hasValidCoords =>
       widget.sourceCoords.latitude != 0 &&
       widget.sourceCoords.longitude != 0 &&
@@ -230,6 +258,83 @@ class _TransferLiveMapWidgetState extends State<TransferLiveMapWidget> {
         };
   }
 
+  Marker _buildVehicleMarker(List<LatLng> polylines) {
+    final idx = _findClosestWaypointIndex(widget.vehicleCoords!, polylines);
+    final nextPt = idx < polylines.length - 1
+        ? polylines[idx + 1]
+        : widget.destinationCoords;
+    final headingDeg = _calculateHeading(widget.vehicleCoords!, nextPt);
+    final headingRad = headingDeg * (math.pi / 180.0);
+
+    return Marker(
+      point: widget.vehicleCoords!,
+      width: 56,
+      height: 56,
+      child: Tooltip(
+        message:
+            'Field Officer Courier (Live GPS • Bearing ${headingDeg.round()}°)',
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            // Pulsing radar wave ring
+            Container(
+              width: 54,
+              height: 54,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.secondary.withOpacity(0.28),
+              ),
+            ),
+            // Heading Directional Arrow Pointer (PickMe/Uber)
+            Transform.rotate(
+              angle: headingRad,
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: Container(
+                  width: 0,
+                  height: 0,
+                  margin: const EdgeInsets.only(top: 2),
+                  decoration: const BoxDecoration(
+                    border: Border(
+                      left: BorderSide(color: Colors.transparent, width: 5),
+                      right: BorderSide(color: Colors.transparent, width: 5),
+                      bottom: BorderSide(color: AppColors.primary, width: 8),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            // Vehicle Badge
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [AppColors.primary, AppColors.secondary],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 2),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.secondary.withOpacity(0.6),
+                    blurRadius: 10,
+                  ),
+                ],
+              ),
+              child: const Icon(
+                Icons.local_shipping_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final polylines = _polylinePoints;
@@ -285,16 +390,63 @@ class _TransferLiveMapWidgetState extends State<TransferLiveMapWidget> {
                 },
               ),
 
-              // Route Polyline
+              // PickMe/Uber Style Dual-Corridor Polyline Layer
               PolylineLayer(
-                polylines: [
-                  Polyline(
-                    points: polylines,
-                    strokeWidth: 4.5,
-                    color: isTransit ? AppColors.secondary : AppColors.primary,
-                    borderColor: Colors.black.withOpacity(0.2),
-                    borderStrokeWidth: 1.5,
-                  ),
+                polylines: <Polyline>[
+                  if (widget.vehicleCoords != null && polylines.length >= 2) ...[
+                    // 1. Completed Traveled Path (dimmed subtle road)
+                    Polyline(
+                      points: <LatLng>[
+                        ...polylines.sublist(
+                            0,
+                            math.min(
+                                polylines.length,
+                                _findClosestWaypointIndex(
+                                        widget.vehicleCoords!, polylines) +
+                                    1)),
+                        widget.vehicleCoords!,
+                      ],
+                      strokeWidth: 4.0,
+                      color: AppColors.textMuted.withOpacity(0.45),
+                    ),
+                    // 2. Remaining Corridor Outer Halo (glowing transit path)
+                    Polyline(
+                      points: <LatLng>[
+                        widget.vehicleCoords!,
+                        ...polylines.sublist(
+                            math.min(
+                                polylines.length - 1,
+                                _findClosestWaypointIndex(
+                                    widget.vehicleCoords!, polylines))),
+                      ],
+                      strokeWidth: 9.0,
+                      color: AppColors.secondary.withOpacity(0.3),
+                    ),
+                    // 3. Remaining Corridor Vibrant Road Line
+                    Polyline(
+                      points: <LatLng>[
+                        widget.vehicleCoords!,
+                        ...polylines.sublist(
+                            math.min(
+                                polylines.length - 1,
+                                _findClosestWaypointIndex(
+                                    widget.vehicleCoords!, polylines))),
+                      ],
+                      strokeWidth: 5.0,
+                      color: isTransit ? AppColors.secondary : AppColors.primary,
+                      borderColor: Colors.black.withOpacity(0.35),
+                      borderStrokeWidth: 1.2,
+                    ),
+                  ] else ...[
+                    // Full Route Polyline with subtle border
+                    Polyline(
+                      points: polylines,
+                      strokeWidth: 4.5,
+                      color: isTransit ? AppColors.secondary : AppColors.primary,
+                      borderColor: Colors.black.withOpacity(0.25),
+                      borderStrokeWidth: 1.5,
+                    ),
+                  ],
                 ],
               ),
 
@@ -357,51 +509,9 @@ class _TransferLiveMapWidgetState extends State<TransferLiveMapWidget> {
                     ),
                   ),
 
-                  // 3. Moving Field Officer Vehicle Marker
+                  // 3. Moving Field Officer Vehicle Marker (Uber/PickMe style heading)
                   if (widget.vehicleCoords != null)
-                    Marker(
-                      point: widget.vehicleCoords!,
-                      width: 52,
-                      height: 52,
-                      child: Tooltip(
-                        message: 'Field Officer Courier (Live GPS)',
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            // Pulsing radar wave
-                            Container(
-                              width: 50,
-                              height: 50,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: AppColors.secondary.withOpacity(0.3),
-                              ),
-                            ),
-                            Container(
-                              width: 36,
-                              height: 36,
-                              decoration: BoxDecoration(
-                                color: AppColors.secondary,
-                                shape: BoxShape.circle,
-                                border:
-                                    Border.all(color: Colors.white, width: 2),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppColors.secondary.withOpacity(0.6),
-                                    blurRadius: 10,
-                                  ),
-                                ],
-                              ),
-                              child: const Icon(
-                                Icons.delivery_dining_rounded,
-                                color: Colors.white,
-                                size: 22,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                    _buildVehicleMarker(polylines),
                 ],
               ),
             ],
@@ -501,6 +611,49 @@ class _TransferLiveMapWidgetState extends State<TransferLiveMapWidget> {
               ),
             ),
           ),
+
+          // Floating Camera Recenter & Fit Controls (Uber / PickMe style)
+          if (_hasValidCoords)
+            Positioned(
+              top: 70,
+              right: 12,
+              child: Column(
+                children: [
+                  if (widget.vehicleCoords != null)
+                    Material(
+                      color: AppColors.surface.withOpacity(0.9),
+                      shape: const CircleBorder(),
+                      elevation: 4,
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () {
+                          _mapController.move(widget.vehicleCoords!, 14.5);
+                        },
+                        child: const Padding(
+                          padding: EdgeInsets.all(8),
+                          child: Icon(Icons.my_location_rounded,
+                              color: AppColors.secondary, size: 20),
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 8),
+                  Material(
+                    color: AppColors.surface.withOpacity(0.9),
+                    shape: const CircleBorder(),
+                    elevation: 4,
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: _fitBounds,
+                      child: const Padding(
+                        padding: EdgeInsets.all(8),
+                        child: Icon(Icons.crop_free_rounded,
+                            color: AppColors.textPrimary, size: 20),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
 
           // Location unavailable overlay when coordinates are (0,0) or missing
           if (!_hasValidCoords)

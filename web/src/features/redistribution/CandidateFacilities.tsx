@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -26,7 +26,7 @@ export const CandidateFacilities: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [selectingId, setSelectingId] = useState<string | null>(null);
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     if (!id) return;
     try {
       setLoading(true);
@@ -37,12 +37,13 @@ export const CandidateFacilities: React.FC = () => {
       ]);
       setTransfer(transferData);
       setCandidates(candidateList);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load candidate source facilities.');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to load candidate source facilities.';
+      setError(msg);
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
 
   const handleSelectCandidate = async (cand: CandidateFacilityDto) => {
     if (!transfer) return;
@@ -50,8 +51,9 @@ export const CandidateFacilities: React.FC = () => {
       setSelectingId(cand.facilityId);
       await redistributionApi.proposeCandidate(transfer.id, cand.facilityId, `Selected ${cand.facilityName} as supplying facility.`);
       await fetchData();
-    } catch (err: any) {
-      alert(err.message || 'Failed to select candidate facility.');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to select candidate facility.';
+      alert(msg);
     } finally {
       setSelectingId(null);
     }
@@ -59,7 +61,7 @@ export const CandidateFacilities: React.FC = () => {
 
   useEffect(() => {
     fetchData();
-  }, [id]);
+  }, [fetchData]);
 
   if (loading) return <LoadingState message="Discovering candidate source facilities & computing surplus..." />;
   if (error || !transfer) return <ErrorState message={error || 'Transfer not found.'} onRetry={fetchData} />;
