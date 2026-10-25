@@ -19,6 +19,13 @@ import '../../features/field_officer/profile/officer_profile_screen.dart';
 import '../../features/field_officer/tasks/active_delivery_screen.dart';
 import '../../features/field_officer/tasks/task_history_screen.dart';
 import '../../features/inventory/screens/scan_batch_screen.dart';
+import '../../features/coordinator/screens/coordinator_assistant_screen.dart';
+import '../../features/redistribution/models/transfer_models.dart';
+import '../../features/redistribution/screens/notification_inbox_screen.dart';
+import '../../features/redistribution/screens/receive_transfer_screen.dart';
+import '../../features/redistribution/screens/transfer_details_screen.dart';
+import '../../features/redistribution/screens/transfer_list_screen.dart';
+import '../../features/redistribution/screens/transfer_tracking_screen.dart';
 import 'route_guards.dart';
 
 final GoRouter appRouter = GoRouter(
@@ -115,6 +122,52 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/officer/profile',
       builder: (context, state) => const OfficerProfileScreen(),
+    ),
+
+    // REDISTRIBUTION & TRANSFER ROUTES
+    GoRoute(
+      path: '/transfers',
+      builder: (context, state) => const TransferListScreen(),
+    ),
+    GoRoute(
+      path: '/transfers/:id',
+      builder: (context, state) {
+        final id = state.pathParameters['id'] ?? '';
+        return TransferDetailsScreen(transferId: id);
+      },
+    ),
+    GoRoute(
+      path: '/transfers/:id/tracking',
+      builder: (context, state) {
+        final id = state.pathParameters['id'] ?? '';
+        final transfer = state.extra as Transfer?;
+        return TransferTrackingScreen(transfer: transfer, transferId: id);
+      },
+    ),
+    GoRoute(
+      path: '/transfers/:id/receive',
+      builder: (context, state) {
+        final id = state.pathParameters['id'] ?? '';
+        final transfer = state.extra as Transfer?;
+        return ReceiveTransferScreen(transfer: transfer, transferId: id);
+      },
+    ),
+    GoRoute(
+      path: '/notifications',
+      builder: (context, state) => const NotificationInboxScreen(),
+    ),
+
+    // COORDINATOR AI ASSISTANT ROUTE
+    GoRoute(
+      path: '/coordinator',
+      builder: (context, state) {
+        final prompt = state.uri.queryParameters['prompt'];
+        final facilityId = state.uri.queryParameters['facilityId'];
+        return CoordinatorAssistantScreen(
+          initialPrompt: prompt,
+          facilityId: facilityId,
+        );
+      },
     ),
   ],
 );

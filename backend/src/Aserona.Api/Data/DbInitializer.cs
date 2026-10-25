@@ -143,6 +143,47 @@ public static class DbInitializer
                     ALTER TABLE transfer_requests 
                         ADD CONSTRAINT ""FK_transfer_requests_Facilities_SourceFacilityId"" 
                         FOREIGN KEY (""SourceFacilityId"") REFERENCES ""Facilities""(""Id"") ON DELETE SET NULL;
+
+                    -- Deliveries unified schema, indexes and invariants
+                    ALTER TABLE ""Deliveries"" ADD COLUMN IF NOT EXISTS ""SourceType"" integer NOT NULL DEFAULT 1;
+                    ALTER TABLE ""Deliveries"" ADD COLUMN IF NOT EXISTS ""TransferRequestId"" uuid NULL;
+                    ALTER TABLE ""Deliveries"" ADD COLUMN IF NOT EXISTS ""OriginFacilityId"" uuid NULL;
+                    ALTER TABLE ""Deliveries"" ADD COLUMN IF NOT EXISTS ""DestinationFacilityId"" uuid NULL;
+                    ALTER TABLE ""Deliveries"" ADD COLUMN IF NOT EXISTS ""RouteDistanceKm"" double precision;
+                    ALTER TABLE ""Deliveries"" ADD COLUMN IF NOT EXISTS ""RouteDurationMinutes"" double precision;
+                    ALTER TABLE ""Deliveries"" ADD COLUMN IF NOT EXISTS ""RoutePolyline"" text;
+                    ALTER TABLE ""Deliveries"" ADD COLUMN IF NOT EXISTS ""IsSimulated"" boolean NOT NULL DEFAULT false;
+                    ALTER TABLE ""Deliveries"" ADD COLUMN IF NOT EXISTS ""IsStale"" boolean NOT NULL DEFAULT false;
+                    ALTER TABLE ""Deliveries"" ADD COLUMN IF NOT EXISTS ""LastTelemetryUpdate"" timestamp with time zone;
+                    ALTER TABLE ""Deliveries"" ADD COLUMN IF NOT EXISTS ""DispatchedAt"" timestamp with time zone;
+                    ALTER TABLE ""Deliveries"" ADD COLUMN IF NOT EXISTS ""DeliveredAt"" timestamp with time zone;
+                    ALTER TABLE ""Deliveries"" ADD COLUMN IF NOT EXISTS ""CurrentSpeedKph"" double precision;
+                    ALTER TABLE ""Deliveries"" ADD COLUMN IF NOT EXISTS ""CurrentHeadingDegrees"" double precision;
+                    ALTER TABLE ""Deliveries"" ADD COLUMN IF NOT EXISTS ""RoutingMethod"" text;
+                    ALTER TABLE ""Deliveries"" ADD COLUMN IF NOT EXISTS ""AssignedOfficerName"" text;
+                    ALTER TABLE ""Deliveries"" ADD COLUMN IF NOT EXISTS ""EstimatedDeliveryTime"" timestamp with time zone;
+                    ALTER TABLE ""Deliveries"" ADD COLUMN IF NOT EXISTS ""ActualDeliveryTime"" timestamp with time zone;
+
+                    CREATE UNIQUE INDEX IF NOT EXISTS ""IX_Deliveries_PurchaseOrderId_Active""
+                    ON ""Deliveries"" (""PurchaseOrderId"")
+                    WHERE ""PurchaseOrderId"" IS NOT NULL AND ""Status"" <> 'Cancelled';
+
+                    CREATE UNIQUE INDEX IF NOT EXISTS ""IX_Deliveries_TransferRequestId_Active""
+                    ON ""Deliveries"" (""TransferRequestId"")
+                    WHERE ""TransferRequestId"" IS NOT NULL AND ""Status"" <> 'Cancelled';
+
+                    DO $$
+                    BEGIN
+                        IF NOT EXISTS (
+                            SELECT 1 FROM pg_constraint WHERE conname = 'CK_Deliveries_ValidSource'
+                        ) THEN
+                            ALTER TABLE ""Deliveries"" ADD CONSTRAINT ""CK_Deliveries_ValidSource""
+                            CHECK (
+                              (""PurchaseOrderId"" IS NOT NULL AND ""TransferRequestId"" IS NULL AND ""SourceType"" = 1) OR
+                              (""TransferRequestId"" IS NOT NULL AND ""PurchaseOrderId"" IS NULL AND ""SourceType"" = 2)
+                            );
+                        END IF;
+                    END $$;
                 ");
 
                 var shouldSeedDemo = configuration?.GetValue<bool>("Seed:DemoData", false)

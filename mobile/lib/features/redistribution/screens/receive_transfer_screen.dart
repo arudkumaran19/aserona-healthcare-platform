@@ -4,12 +4,14 @@ import '../models/transfer_models.dart';
 import '../services/transfer_api_service.dart';
 
 class ReceiveTransferScreen extends StatefulWidget {
-  final Transfer transfer;
+  final Transfer? transfer;
+  final String? transferId;
   final TransferApiService? apiService;
 
   const ReceiveTransferScreen({
     super.key,
-    required this.transfer,
+    this.transfer,
+    this.transferId,
     this.apiService,
   });
 
@@ -25,6 +27,10 @@ class _ReceiveTransferScreenState extends State<ReceiveTransferScreen> {
   late final TextEditingController _batchController;
   final _discrepancyController = TextEditingController();
   final _notesController = TextEditingController();
+
+  Transfer? _fetchedTransfer;
+  bool _fetchingTransfer = false;
+  Transfer? get _effectiveTransfer => widget.transfer ?? _fetchedTransfer;
 
   bool _isLoading = false;
   String? _errorMessage;
@@ -42,15 +48,42 @@ class _ReceiveTransferScreenState extends State<ReceiveTransferScreen> {
   void initState() {
     super.initState();
     _apiService = widget.apiService ?? TransferApiService();
-    final initialQty = widget.transfer.totalAllocatedQuantity > 0
-        ? widget.transfer.totalAllocatedQuantity
-        : widget.transfer.totalRequestedQuantity;
+    _quantityController = TextEditingController();
+    _batchController = TextEditingController();
 
-    _quantityController = TextEditingController(text: initialQty.toString());
-    _batchController = TextEditingController(
-      text: widget.transfer.primaryBatchNumber ??
-          'BAT-${DateTime.now().year}-ALLOC',
-    );
+    if (widget.transfer != null) {
+      _initControllers(widget.transfer!);
+    } else if (widget.transferId != null) {
+      _fetchTransfer(widget.transferId!);
+    }
+  }
+
+  void _initControllers(Transfer t) {
+    final initialQty = t.totalAllocatedQuantity > 0
+        ? t.totalAllocatedQuantity
+        : t.totalRequestedQuantity;
+    _quantityController.text = initialQty.toString();
+    _batchController.text =
+        t.primaryBatchNumber ?? 'BAT-${DateTime.now().year}-ALLOC';
+  }
+
+  Future<void> _fetchTransfer(String id) async {
+    setState(() => _fetchingTransfer = true);
+    try {
+      final t = await _apiService.getTransferById(id);
+      if (!mounted) return;
+      setState(() {
+        _fetchedTransfer = t;
+        _fetchingTransfer = false;
+      });
+      _initControllers(t);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _fetchingTransfer = false;
+        _errorMessage = 'Failed to load transfer: $e';
+      });
+    }
   }
 
   @override
@@ -63,20 +96,24 @@ class _ReceiveTransferScreenState extends State<ReceiveTransferScreen> {
   }
 
   bool get _hasDiscrepancy {
-    final expected = widget.transfer.totalAllocatedQuantity > 0
-        ? widget.transfer.totalAllocatedQuantity
-        : widget.transfer.totalRequestedQuantity;
+    final transfer = _effectiveTransfer;
+    if (transfer == null) return false;
+    final expected = transfer.totalAllocatedQuantity > 0
+        ? transfer.totalAllocatedQuantity
+        : transfer.totalRequestedQuantity;
     final entered = int.tryParse(_quantityController.text.trim()) ?? expected;
     return entered != expected || _selectedDiscrepancyType != null;
   }
 
   Future<void> _handleConfirmReceipt() async {
     if (!_formKey.currentState!.validate()) return;
+    final transfer = _effectiveTransfer;
+    if (transfer == null) return;
 
     final receivedQty = int.parse(_quantityController.text.trim());
-    final expectedQty = widget.transfer.totalAllocatedQuantity > 0
-        ? widget.transfer.totalAllocatedQuantity
-        : widget.transfer.totalRequestedQuantity;
+    final expectedQty = transfer.totalAllocatedQuantity > 0
+        ? transfer.totalAllocatedQuantity
+        : transfer.totalRequestedQuantity;
 
     if (receivedQty != expectedQty && _selectedDiscrepancyType == null) {
       setState(() {
@@ -99,10 +136,10 @@ class _ReceiveTransferScreenState extends State<ReceiveTransferScreen> {
           : null;
 
       await _apiService.receiveTransfer(
-        transferId: widget.transfer.id,
+        transferId: transfer.id,
         receivedQuantity: receivedQty,
         batchNumber: _batchController.text.trim(),
-        destinationFacilityId: widget.transfer.destinationFacilityId,
+        destinationFacilityId: transfer.destinationFacilityId,
         discrepancyReason: reason,
         notes: _notesController.text.trim().isNotEmpty
             ? _notesController.text.trim()
@@ -136,9 +173,30 @@ class _ReceiveTransferScreenState extends State<ReceiveTransferScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final expectedQuantity = widget.transfer.totalAllocatedQuantity > 0
-        ? widget.transfer.totalAllocatedQuantity
-        : widget.transfer.totalRequestedQuantity;
+    final transfer = _effectiveTransfer;
+    if (_fetchingTransfer || transfer == null) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          title: const Text(
+            'Confirm Delivery & Verification',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+          ),
+          backgroundColor: AppColors.surface,
+          elevation: 0,
+        ),
+        body: Center(
+          child: _errorMessage != null
+              ? Text(_errorMessage!,
+                  style: const TextStyle(color: AppColors.statusRejected))
+              : const CircularProgressIndicator(),
+        ),
+      );
+    }
+
+    final expectedQuantity = transfer.totalAllocatedQuantity > 0
+        ? transfer.totalAllocatedQuantity
+        : transfer.totalRequestedQuantity;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -173,7 +231,7 @@ class _ReceiveTransferScreenState extends State<ReceiveTransferScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          widget.transfer.transferNumber,
+                          transfer.transferNumber,
                           style: const TextStyle(
                             color: AppColors.secondary,
                             fontWeight: FontWeight.bold,
@@ -201,7 +259,7 @@ class _ReceiveTransferScreenState extends State<ReceiveTransferScreen> {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      widget.transfer.primaryMedicineName,
+                      transfer.primaryMedicineName,
                       style: const TextStyle(
                         color: AppColors.textPrimary,
                         fontSize: 15,
@@ -210,7 +268,7 @@ class _ReceiveTransferScreenState extends State<ReceiveTransferScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Dispatch Consignment: $expectedQuantity units from ${widget.transfer.sourceFacilityName ?? "Central"}',
+                      'Dispatch Consignment: $expectedQuantity units from ${transfer.sourceFacilityName ?? "Central"}',
                       style: const TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 12,

@@ -11,7 +11,8 @@ import '../widgets/transfer_live_map_widget.dart';
 import 'notification_inbox_screen.dart';
 
 class TransferTrackingScreen extends StatefulWidget {
-  final Transfer transfer;
+  final Transfer? transfer;
+  final String? transferId;
   final TransferApiService? apiService;
   final TransferSignalRService? signalRService;
   final TransferLocationService? locationService;
@@ -20,7 +21,8 @@ class TransferTrackingScreen extends StatefulWidget {
 
   const TransferTrackingScreen({
     super.key,
-    required this.transfer,
+    this.transfer,
+    this.transferId,
     this.apiService,
     this.signalRService,
     this.locationService,
@@ -56,19 +58,47 @@ class _TransferTrackingScreenState extends State<TransferTrackingScreen> {
 
   double? _dynamicDistanceKm;
   double? _dynamicDurationMinutes;
+  bool _isSimulatingDrive = false;
 
   @override
   void initState() {
     super.initState();
-    _transfer = widget.transfer;
-    _lastLatitude = _transfer.lastLatitude;
-    _lastLongitude = _transfer.lastLongitude;
-    _lastLocationTime = _transfer.lastLocationAt;
-
     _apiService = widget.apiService ?? TransferApiService();
     _locationService = widget.locationService ??
         TransferLocationService(apiService: _apiService);
 
+    if (widget.transfer != null) {
+      _transfer = widget.transfer!;
+      _lastLatitude = _transfer.lastLatitude;
+      _lastLongitude = _transfer.lastLongitude;
+      _lastLocationTime = _transfer.lastLocationAt;
+      _startTrackingFlow();
+    } else if (widget.transferId != null) {
+      _loadTransferAndStart(widget.transferId!);
+    }
+  }
+
+  Future<void> _loadTransferAndStart(String id) async {
+    try {
+      final t = await _apiService.getTransferById(id);
+      if (!mounted) return;
+      setState(() {
+        _transfer = t;
+        _lastLatitude = t.lastLatitude;
+        _lastLongitude = t.lastLongitude;
+        _lastLocationTime = t.lastLocationAt;
+      });
+      _startTrackingFlow();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _errorMessage = 'Failed to load transfer: $e';
+      });
+    }
+  }
+
+  void _startTrackingFlow() {
     if (widget.initialRoute != null) {
       _route = widget.initialRoute;
       _isLoading = false;
@@ -687,6 +717,8 @@ class _TransferTrackingScreenState extends State<TransferTrackingScreen> {
                         distanceKm: distance,
                         durationMinutes: duration,
                         status: _transfer.status,
+                        isSimulated: _isSimulatingDrive,
+                        lastLocationAt: _lastLocationTime,
                       ),
 
                       const SizedBox(height: 18),

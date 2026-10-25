@@ -153,3 +153,12 @@ export interface TransferNotificationDto {
   isRead: boolean;
   createdAt: string;
 }
+
+export interface TransferSummaryDto {
+  totalRequested: number;
+  totalApproved: number;
+  totalInTransit: number;
+  totalDelivered: number;
+  totalCancelled: number;
+  activeTransfersCount: number;
+}

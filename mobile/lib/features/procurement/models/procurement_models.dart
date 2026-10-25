@@ -139,27 +139,59 @@ class MobilePolicyValidationResult {
 
 class MobileDelivery {
   final String id;
-  final String purchaseOrderId;
+  final String? purchaseOrderId;
+  final String? transferRequestId;
+  final String sourceType;
   final String status;
   final DateTime? expectedAt;
   final DateTime? deliveredAt;
+  final DateTime? dispatchedAt;
   final String? trackingNumber;
   final String? notes;
+  final String? originFacilityId;
+  final String? originFacilityName;
+  final String? destinationFacilityId;
+  final String? destinationFacilityName;
+  final double? estimatedDistanceKm;
+  final double? estimatedDurationMinutes;
+  final String? routingProvider;
+  final String? routePolyline;
+  final double? lastLatitude;
+  final double? lastLongitude;
+  final DateTime? lastLocationAt;
+  final String? assignedCourierId;
 
   MobileDelivery({
     required this.id,
-    required this.purchaseOrderId,
+    this.purchaseOrderId,
+    this.transferRequestId,
+    this.sourceType = 'Procurement',
     required this.status,
     this.expectedAt,
     this.deliveredAt,
+    this.dispatchedAt,
     this.trackingNumber,
     this.notes,
+    this.originFacilityId,
+    this.originFacilityName,
+    this.destinationFacilityId,
+    this.destinationFacilityName,
+    this.estimatedDistanceKm,
+    this.estimatedDurationMinutes,
+    this.routingProvider,
+    this.routePolyline,
+    this.lastLatitude,
+    this.lastLongitude,
+    this.lastLocationAt,
+    this.assignedCourierId,
   });
 
   factory MobileDelivery.fromJson(Map<String, dynamic> json) {
     return MobileDelivery(
       id: json['id'] as String? ?? '',
-      purchaseOrderId: json['purchaseOrderId'] as String? ?? '',
+      purchaseOrderId: json['purchaseOrderId'] as String?,
+      transferRequestId: json['transferRequestId'] as String?,
+      sourceType: json['sourceType'] as String? ?? 'Procurement',
       status: json['status'] as String? ?? 'Pending',
       expectedAt: json['expectedAt'] != null
           ? DateTime.tryParse(json['expectedAt'] as String)
@@ -167,8 +199,26 @@ class MobileDelivery {
       deliveredAt: json['deliveredAt'] != null
           ? DateTime.tryParse(json['deliveredAt'] as String)
           : null,
+      dispatchedAt: json['dispatchedAt'] != null
+          ? DateTime.tryParse(json['dispatchedAt'] as String)
+          : null,
       trackingNumber: json['trackingNumber'] as String?,
       notes: json['notes'] as String?,
+      originFacilityId: json['originFacilityId'] as String?,
+      originFacilityName: json['originFacilityName'] as String?,
+      destinationFacilityId: json['destinationFacilityId'] as String?,
+      destinationFacilityName: json['destinationFacilityName'] as String?,
+      estimatedDistanceKm: (json['estimatedDistanceKm'] as num?)?.toDouble(),
+      estimatedDurationMinutes:
+          (json['estimatedDurationMinutes'] as num?)?.toDouble(),
+      routingProvider: json['routingProvider'] as String?,
+      routePolyline: json['routePolyline'] as String?,
+      lastLatitude: (json['lastLatitude'] as num?)?.toDouble(),
+      lastLongitude: (json['lastLongitude'] as num?)?.toDouble(),
+      lastLocationAt: json['lastLocationAt'] != null
+          ? DateTime.tryParse(json['lastLocationAt'] as String)
+          : null,
+      assignedCourierId: json['assignedCourierId'] as String?,
     );
   }
 }

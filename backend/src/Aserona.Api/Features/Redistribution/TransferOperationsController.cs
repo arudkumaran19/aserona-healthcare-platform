@@ -102,6 +102,23 @@ public class TransferOperationsController : ControllerBase
     }
 
     /// <summary>
+    /// GET /api/transfers/{id}/history - Explicit audit and status transition history
+    /// </summary>
+    [HttpGet("{id:guid}/history")]
+    [ProducesResponseType(typeof(ApiResponse<List<TransferStatusHistoryDto>>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetTransferHistory([FromRoute] Guid id, CancellationToken ct = default)
+    {
+        var transfer = await _transferService.GetTransferByIdAsync(id, ct);
+        if (transfer == null)
+        {
+            return NotFound(new ErrorResponse($"Transfer request with ID {id} not found.", "NOT_FOUND"));
+        }
+
+        return Ok(ApiResponse<List<TransferStatusHistoryDto>>.Ok(transfer.StatusHistory));
+    }
+
+    /// <summary>
     /// PUT /api/transfers/{id} - Update draft transfer details
     /// </summary>
     [HttpPut("{id:guid}")]

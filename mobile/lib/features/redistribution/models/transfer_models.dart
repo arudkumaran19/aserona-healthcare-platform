@@ -417,3 +417,85 @@ class TransferNotificationItem {
     );
   }
 }
+
+class TransferSummary {
+  final int pendingApproval;
+  final int approvedOrReserved;
+  final int inTransit;
+  final int delivered;
+  final int totalTransfers;
+
+  TransferSummary({
+    required this.pendingApproval,
+    required this.approvedOrReserved,
+    required this.inTransit,
+    required this.delivered,
+    required this.totalTransfers,
+  });
+
+  factory TransferSummary.fromJson(Map<String, dynamic> json) {
+    return TransferSummary(
+      pendingApproval: (json['pendingApproval'] as num?)?.toInt() ?? 0,
+      approvedOrReserved: (json['approvedOrReserved'] as num?)?.toInt() ?? 0,
+      inTransit: (json['inTransit'] as num?)?.toInt() ?? 0,
+      delivered: (json['delivered'] as num?)?.toInt() ?? 0,
+      totalTransfers: (json['totalTransfers'] as num?)?.toInt() ?? 0,
+    );
+  }
+}
+
+class CandidateFacility {
+  final String facilityId;
+  final String facilityName;
+  final String facilityCode;
+  final String facilityType;
+  final String city;
+  final double latitude;
+  final double longitude;
+  final int availableSurplus;
+  final int stockOnHand;
+  final int safetyStockThreshold;
+  final double distanceKm;
+  final double estimatedDurationMinutes;
+  final String routingProvider;
+  final int recommendedQuantity;
+  final double score;
+
+  CandidateFacility({
+    required this.facilityId,
+    required this.facilityName,
+    required this.facilityCode,
+    this.facilityType = '',
+    this.city = '',
+    required this.latitude,
+    required this.longitude,
+    required this.availableSurplus,
+    required this.stockOnHand,
+    required this.safetyStockThreshold,
+    required this.distanceKm,
+    required this.estimatedDurationMinutes,
+    this.routingProvider = '',
+    required this.recommendedQuantity,
+    required this.score,
+  });
+
+  factory CandidateFacility.fromJson(Map<String, dynamic> json) {
+    return CandidateFacility(
+      facilityId: json['facilityId']?.toString() ?? '',
+      facilityName: json['facilityName']?.toString() ?? 'Facility',
+      facilityCode: json['facilityCode']?.toString() ?? '',
+      facilityType: json['facilityType']?.toString() ?? '',
+      city: json['city']?.toString() ?? '',
+      latitude: (json['latitude'] as num?)?.toDouble() ?? 0.0,
+      longitude: (json['longitude'] as num?)?.toDouble() ?? 0.0,
+      availableSurplus: (json['availableSurplus'] as num?)?.toInt() ?? 0,
+      stockOnHand: (json['stockOnHand'] as num?)?.toInt() ?? 0,
+      safetyStockThreshold: (json['safetyStockThreshold'] as num?)?.toInt() ?? 0,
+      distanceKm: (json['distanceKm'] as num?)?.toDouble() ?? 0.0,
+      estimatedDurationMinutes: (json['estimatedDurationMinutes'] as num?)?.toDouble() ?? 0.0,
+      routingProvider: json['routingProvider']?.toString() ?? '',
+      recommendedQuantity: (json['recommendedQuantity'] as num?)?.toInt() ?? 0,
+      score: (json['score'] as num?)?.toDouble() ?? 0.0,
+    );
+  }
+}

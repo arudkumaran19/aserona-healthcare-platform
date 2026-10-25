@@ -6,6 +6,7 @@ import {
   Package,
   Plus,
   RefreshCw,
+  Sparkles,
   Truck,
 } from 'lucide-react';
 import { redistributionApi } from '../../services/redistributionApi';
@@ -136,6 +137,22 @@ export const TransferDashboard: React.FC = () => {
           >
             <RefreshCw size={16} />
             Refresh
+          </button>
+          <button
+            onClick={() => navigate('/coordinator')}
+            className="btn btn-secondary"
+            style={{
+              height: '40px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              borderColor: 'var(--color-primary, #0d9488)',
+              color: 'var(--color-primary, #0d9488)',
+            }}
+            title="Coordinate redistribution via AI Agent"
+          >
+            <Sparkles size={16} />
+            AI Coordinator
           </button>
           <button
             onClick={() => navigate('/transfers/new')}

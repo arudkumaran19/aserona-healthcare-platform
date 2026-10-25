@@ -102,4 +102,48 @@ public class TransferNotificationService : ITransferNotificationService
             _logger.LogError(ex, "Failed to broadcast TaskAssigned to officer {OfficerId} over SignalR", officerId);
         }
     }
+
+    public async Task BroadcastDeliveryStatusChangedAsync(Aserona.Api.Features.Procurement.DTOs.DeliveryResponse delivery, CancellationToken ct = default)
+    {
+        if (delivery == null) return;
+
+        var deliveryGroupName = TransferHub.GetDeliveryGroupName(delivery.Id.ToString());
+
+        try
+        {
+            _logger.LogInformation("Broadcasting DeliveryStatusChanged for delivery {DeliveryId} ({TrackingNumber}) -> Status: {Status}",
+                delivery.Id, delivery.TrackingNumber, delivery.Status);
+
+            // Send to delivery group, managers group, and if applicable the transfer group
+            await _hubContext.Clients.Group(deliveryGroupName).DeliveryStatusChanged(delivery);
+            await _hubContext.Clients.Group("managers").DeliveryStatusChanged(delivery);
+
+            if (delivery.TransferRequestId.HasValue)
+            {
+                var transferGroup = TransferHub.GetTransferGroupName(delivery.TransferRequestId.Value.ToString());
+                await _hubContext.Clients.Group(transferGroup).DeliveryStatusChanged(delivery);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to broadcast DeliveryStatusChanged for delivery {DeliveryId} over SignalR", delivery.Id);
+        }
+    }
+
+    public async Task BroadcastDeliveryLocationUpdatedAsync(TransferLocationUpdateDto location, CancellationToken ct = default)
+    {
+        if (location == null) return;
+
+        var deliveryGroupName = TransferHub.GetDeliveryGroupName(location.TransferId.ToString());
+
+        try
+        {
+            await _hubContext.Clients.Group(deliveryGroupName).DeliveryLocationUpdated(location);
+            await _hubContext.Clients.Group("managers").DeliveryLocationUpdated(location);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to broadcast DeliveryLocationUpdated for delivery {DeliveryId} over SignalR", location.TransferId);
+        }
+    }
 }

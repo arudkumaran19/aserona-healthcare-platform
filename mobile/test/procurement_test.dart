@@ -79,5 +79,42 @@ void main() {
       expect(delivery.trackingNumber, 'TRK-999');
       expect(delivery.deliveredAt, isNotNull);
     });
+
+    test('MobileDelivery parses unified route, telemetry, and redistribution source', () {
+      final json = {
+        'id': 'del-unified-001',
+        'transferRequestId': 'tr-7788',
+        'sourceType': 'Redistribution',
+        'status': 'InTransit',
+        'originFacilityName': 'Colombo General Hospital',
+        'destinationFacilityName': 'Kandy Teaching Hospital',
+        'estimatedDistanceKm': 118.5,
+        'estimatedDurationMinutes': 175.0,
+        'routingProvider': 'OpenRouteService',
+        'routePolyline': '_p~iF~ps|U_ulLnnqC',
+        'lastLatitude': 7.1234,
+        'lastLongitude': 80.2345,
+        'lastLocationAt': '2026-10-25T07:30:00Z',
+        'dispatchedAt': '2026-10-25T06:00:00Z',
+        'trackingNumber': 'TRK-TR-001',
+      };
+
+      final delivery = MobileDelivery.fromJson(json);
+
+      expect(delivery.id, 'del-unified-001');
+      expect(delivery.purchaseOrderId, isNull);
+      expect(delivery.transferRequestId, 'tr-7788');
+      expect(delivery.sourceType, 'Redistribution');
+      expect(delivery.status, 'InTransit');
+      expect(delivery.originFacilityName, 'Colombo General Hospital');
+      expect(delivery.destinationFacilityName, 'Kandy Teaching Hospital');
+      expect(delivery.estimatedDistanceKm, 118.5);
+      expect(delivery.estimatedDurationMinutes, 175.0);
+      expect(delivery.routingProvider, 'OpenRouteService');
+      expect(delivery.lastLatitude, 7.1234);
+      expect(delivery.lastLongitude, 80.2345);
+      expect(delivery.lastLocationAt, isNotNull);
+      expect(delivery.dispatchedAt, isNotNull);
+    });
   });
 }

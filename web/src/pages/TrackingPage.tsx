@@ -614,6 +614,12 @@ export function TrackingPage() {
                     <div className={styles.statValue}>${computePOTotal(selectedPO).toFixed(2)}</div>
                   </div>
                   <div className={styles.statBox}>
+                    <div className={styles.statLabel}>Delivery Service</div>
+                    <div className={styles.statValue} style={{ fontSize: '1.05rem', color: '#0369a1' }}>
+                      Shared Logistics ({poDelivery?.sourceType || 'Procurement'})
+                    </div>
+                  </div>
+                  <div className={styles.statBox}>
                     <div className={styles.statLabel}>Delivery Status</div>
                     <div className={styles.statValue} style={{ fontSize: '1.1rem' }}>
                       {poDelivery?.status || (selectedPO.status === 'Approved' ? 'Awaiting Dispatch' : selectedPO.status)}
@@ -621,11 +627,36 @@ export function TrackingPage() {
                   </div>
                   <div className={styles.statBox}>
                     <div className={styles.statLabel}>Tracking Number</div>
-                    <div className={styles.statValue} style={{ fontSize: '1rem', color: '#0d9488' }}>
+                    <div className={styles.statValue} style={{ fontSize: '0.95rem', color: '#0d9488' }}>
                       {poDelivery?.trackingNumber || `TRACK-${selectedPO.id.slice(0, 8).toUpperCase()}`}
                     </div>
                   </div>
                 </div>
+
+                {poDelivery?.estimatedDistanceKm && (
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '1rem',
+                    background: '#f0fdf4',
+                    border: '1px solid #bbf7d0',
+                    borderRadius: '8px',
+                    padding: '0.75rem 1rem',
+                    marginTop: '1rem',
+                    fontSize: '0.875rem',
+                    color: '#166534'
+                  }}>
+                    <Truck size={18} color="#16a34a" />
+                    <div>
+                      <strong>Authoritative Route:</strong> {poDelivery.estimatedDistanceKm.toFixed(1)} km · Est. {poDelivery.estimatedDurationMinutes ? `${Math.round(poDelivery.estimatedDurationMinutes)} mins` : 'N/A'} via {poDelivery.routingProvider || 'OpenRouteService'}
+                      {poDelivery.lastLatitude && (
+                        <span style={{ marginLeft: '0.5rem', color: '#15803d' }}>
+                          · Live GPS: ({poDelivery.lastLatitude.toFixed(4)}, {poDelivery.lastLongitude?.toFixed(4)})
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
 
                 {/* Items Table */}
                 <div style={{ marginTop: '1.5rem', marginBottom: '1.5rem' }}>

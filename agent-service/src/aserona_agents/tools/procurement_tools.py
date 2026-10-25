@@ -368,3 +368,70 @@ class ProcurementBackend:
                 "Aserona backend is unavailable. Start the ASP.NET API or set ASERONA_API_BASE_URL."
             ) from error
 
+    async def get_delivery_by_id(self, delivery_id: str) -> dict[str, Any] | None:
+        """Fetch authoritative shared delivery record by delivery ID."""
+        try:
+            async with httpx.AsyncClient(timeout=self.timeout, headers=self._headers()) as client:
+                response = await client.get(f"{self.base_url}/api/deliveries/{delivery_id}")
+                if response.status_code == 404:
+                    return None
+                response.raise_for_status()
+                data = response.json()
+                return data.get("data", data) if isinstance(data, dict) else data
+        except (httpx.RequestError, httpx.HTTPStatusError) as error:
+            raise BackendUnavailableError(
+                "Aserona backend is unavailable. Start the ASP.NET API or set ASERONA_API_BASE_URL."
+            ) from error
+
+    async def get_transfer_delivery(self, transfer_id: str) -> dict[str, Any] | None:
+        """Fetch authoritative delivery associated with a redistribution transfer."""
+        try:
+            async with httpx.AsyncClient(timeout=self.timeout, headers=self._headers()) as client:
+                response = await client.get(f"{self.base_url}/api/deliveries/transfers/{transfer_id}")
+                if response.status_code == 404:
+                    return None
+                response.raise_for_status()
+                data = response.json()
+                return data.get("data", data) if isinstance(data, dict) else data
+        except (httpx.RequestError, httpx.HTTPStatusError) as error:
+            raise BackendUnavailableError(
+                "Aserona backend is unavailable. Start the ASP.NET API or set ASERONA_API_BASE_URL."
+            ) from error
+
+    async def list_deliveries(
+        self,
+        source_type: str | None = None,
+        status: str | None = None,
+        search: str | None = None,
+        page: int = 1,
+        page_size: int = 20,
+    ) -> dict[str, Any]:
+        """Query unified deliveries across Procurement and Redistribution."""
+        params: dict[str, Any] = {"page": page, "pageSize": page_size}
+        if source_type:
+            params["sourceType"] = source_type
+        if status:
+            params["status"] = status
+        if search:
+            params["search"] = search
+        try:
+            async with httpx.AsyncClient(timeout=self.timeout, headers=self._headers()) as client:
+                response = await client.get(f"{self.base_url}/api/deliveries", params=params)
+                response.raise_for_status()
+                return response.json()
+        except (httpx.RequestError, httpx.HTTPStatusError) as error:
+            raise BackendUnavailableError(
+                "Aserona backend is unavailable. Start the ASP.NET API or set ASERONA_API_BASE_URL."
+            ) from error
+
+    async def get_delivery_route(self, delivery_id: str) -> dict[str, Any]:
+        """Get calculated route geometry and waypoints for a shared delivery."""
+        try:
+            async with httpx.AsyncClient(timeout=self.timeout, headers=self._headers()) as client:
+                response = await client.get(f"{self.base_url}/api/deliveries/{delivery_id}/route")
+                response.raise_for_status()
+                return response.json()
+        except (httpx.RequestError, httpx.HTTPStatusError) as error:
+            raise BackendUnavailableError(
+                "Aserona backend is unavailable. Start the ASP.NET API or set ASERONA_API_BASE_URL."
+            ) from error

@@ -28,4 +28,14 @@ public interface ITransferNotificationService
     /// Broadcast task assignment to a specific officer group
     /// </summary>
     Task BroadcastTaskAssignedAsync(string officerId, TransferResponse transfer, CancellationToken ct = default);
+
+    /// <summary>
+    /// Broadcast delivery status transition to specific delivery group and manager group
+    /// </summary>
+    Task BroadcastDeliveryStatusChangedAsync(Aserona.Api.Features.Procurement.DTOs.DeliveryResponse delivery, CancellationToken ct = default);
+
+    /// <summary>
+    /// Broadcast delivery live GPS location update to specific delivery group and manager group
+    /// </summary>
+    Task BroadcastDeliveryLocationUpdatedAsync(TransferLocationUpdateDto location, CancellationToken ct = default);
 }

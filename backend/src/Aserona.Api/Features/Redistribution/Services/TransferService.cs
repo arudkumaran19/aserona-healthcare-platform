@@ -1090,6 +1090,27 @@ public class TransferService : ITransferService
 
         await _dbContext.SaveChangesAsync(ct);
 
+        // Ensure authoritative shared delivery record is created and dispatched in unified delivery service
+        if (_serviceProvider != null)
+        {
+            try
+            {
+                var deliveryService = _serviceProvider.GetService<Aserona.Api.Features.Procurement.Services.IDeliveryService>();
+                if (deliveryService != null)
+                {
+                    var delivery = await deliveryService.CreateForTransferAsync(transfer.Id, dispatchNote, ct);
+                    if (delivery != null && delivery.Status != "Dispatched" && delivery.Status != "InTransit")
+                    {
+                        await deliveryService.DispatchDeliveryAsync(delivery.Id, dispatchNote, request.CarrierName, request.TrackingNumber, ct);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to synchronize shared delivery record for dispatched transfer {TransferId}", transfer.Id);
+            }
+        }
+
         await CreateAndBroadcastNotificationsAsync(
             transfer,
             "Your medicines are on the way",
@@ -1271,6 +1292,27 @@ public class TransferService : ITransferService
             }
             await _dbContext.SaveChangesAsync(ct);
             if (transaction != null) await transaction.CommitAsync(ct);
+
+            // Ensure authoritative shared delivery record is marked as delivered
+            if (_serviceProvider != null)
+            {
+                try
+                {
+                    var deliveryService = _serviceProvider.GetService<Aserona.Api.Features.Procurement.Services.IDeliveryService>();
+                    if (deliveryService != null)
+                    {
+                        var existingDel = await deliveryService.GetByTransferRequestAsync(transfer.Id, ct);
+                        if (existingDel != null && existingDel.Status != "Delivered")
+                        {
+                            await deliveryService.UpdateStatusAsync(existingDel.Id, DeliveryStatus.Delivered, null, ct);
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to update shared delivery record to delivered for transfer {TransferId}", transfer.Id);
+                }
+            }
 
             await CreateAndBroadcastNotificationsAsync(
                 transfer,
@@ -1801,6 +1843,27 @@ public class TransferService : ITransferService
         if (_notificationService != null)
         {
             await _notificationService.BroadcastLocationUpdatedAsync(locationUpdateDto, ct);
+        }
+
+        // Synchronize authoritative shared delivery record GPS location
+        if (_serviceProvider != null)
+        {
+            try
+            {
+                var deliveryService = _serviceProvider.GetService<Aserona.Api.Features.Procurement.Services.IDeliveryService>();
+                if (deliveryService != null)
+                {
+                    var existingDel = await deliveryService.GetByTransferRequestAsync(transfer.Id, ct);
+                    if (existingDel != null)
+                    {
+                        await deliveryService.UpdateLocationAsync(existingDel.Id, request.Latitude, request.Longitude, request.Speed, request.Heading, ct);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to synchronize location with shared delivery for transfer {TransferId}", transfer.Id);
+            }
         }
 
         var response = MapToResponse(transfer);

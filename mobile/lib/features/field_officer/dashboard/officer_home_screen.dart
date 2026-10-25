@@ -84,6 +84,22 @@ class _OfficerHomeScreenState extends ConsumerState<OfficerHomeScreen> {
   Widget build(BuildContext context) {
     final user = ref.watch(authControllerProvider).user;
 
+    final tasksAsync = ref.watch(assignedTasksProvider);
+    final tasks = tasksAsync.valueOrNull ?? [];
+    final completedCount = tasks.where((t) {
+      final s = t.status.toLowerCase();
+      return s == 'received' || s == 'delivered' || s == 'completed';
+    }).length;
+    final activeCount = tasks.where((t) {
+      final s = t.status.toLowerCase();
+      return s == 'intransit' ||
+          s == 'in transit' ||
+          s == 'dispatched' ||
+          s == 'reserved' ||
+          s == 'approved';
+    }).length;
+    final totalAssigned = tasks.length;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -204,17 +220,23 @@ class _OfficerHomeScreenState extends ConsumerState<OfficerHomeScreen> {
                 final isCompact = constraints.maxWidth < 360;
                 return Row(
                   children: [
-                    const _OfficerStatCard(
-                        title: 'Deliveries', value: '8', sub: 'Completed'),
+                    _OfficerStatCard(
+                        title: 'Delivered',
+                        value: '$completedCount',
+                        sub: 'Completed'),
                     SizedBox(width: isCompact ? 6 : 10),
-                    const _OfficerStatCard(
-                        title: 'On-Time',
-                        value: '100%',
-                        sub: 'Rating 4.9★',
-                        color: AppColors.success),
+                    _OfficerStatCard(
+                        title: 'Active',
+                        value: '$activeCount',
+                        sub: 'In Pipeline',
+                        color: activeCount > 0
+                            ? AppColors.secondary
+                            : AppColors.success),
                     SizedBox(width: isCompact ? 6 : 10),
-                    const _OfficerStatCard(
-                        title: 'Distance', value: '42 km', sub: 'Transit'),
+                    _OfficerStatCard(
+                        title: 'Assigned',
+                        value: '$totalAssigned',
+                        sub: 'Total Tasks'),
                   ],
                 );
               },

@@ -42,4 +42,14 @@ public interface ITransferHubClient
     /// Broadcast when a transfer rejection creates a replenishment request for procurement.
     /// </summary>
     Task ReplenishmentRequested(Aserona.Api.Features.Procurement.DTOs.ReplenishmentRequestDto request);
+
+    /// <summary>
+    /// Broadcast when any delivery status changes (Procurement or Redistribution).
+    /// </summary>
+    Task DeliveryStatusChanged(Aserona.Api.Features.Procurement.DTOs.DeliveryResponse delivery);
+
+    /// <summary>
+    /// Broadcast when a live GPS location update is received for an in-transit delivery.
+    /// </summary>
+    Task DeliveryLocationUpdated(TransferLocationUpdateDto location);
 }

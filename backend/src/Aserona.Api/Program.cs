@@ -318,6 +318,8 @@ builder.Services.AddScoped<Aserona.Api.Features.Validation.Services.PolicyValida
 builder.Services.AddScoped<Aserona.Api.Features.Procurement.Services.SupplierService>();
 builder.Services.AddScoped<Aserona.Api.Features.Procurement.Services.ProcurementService>();
 builder.Services.AddScoped<Aserona.Api.Features.Procurement.Services.DeliveryService>();
+builder.Services.AddScoped<Aserona.Api.Features.Procurement.Services.IDeliveryService, Aserona.Api.Features.Procurement.Services.DeliveryService>();
+
 
 // AI & External HttpClients
 builder.Services.Configure<AgentServiceOptions>(builder.Configuration.GetSection(AgentServiceOptions.SectionName));

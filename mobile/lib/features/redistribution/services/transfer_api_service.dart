@@ -248,4 +248,132 @@ class TransferApiService {
         : '/api/redistribution/notifications/read-all';
     await _apiClient.post(path);
   }
+
+  // 11. GET /api/transfers/summary
+  Future<TransferSummary> getTransferSummary({String? facilityId}) async {
+    final queryParams = <String, dynamic>{};
+    if (facilityId != null && facilityId.isNotEmpty) {
+      queryParams['facilityId'] = facilityId;
+    }
+    final response =
+        await _apiClient.get('/api/transfers/summary', queryParameters: queryParams);
+    if (response is Map<String, dynamic>) {
+      return TransferSummary.fromJson(response);
+    }
+    return TransferSummary(
+      pendingApproval: 0,
+      approvedOrReserved: 0,
+      inTransit: 0,
+      delivered: 0,
+      totalTransfers: 0,
+    );
+  }
+
+  // 12. GET /api/transfers/{id}/history
+  Future<List<TransferStatusHistory>> getTransferHistory(String id) async {
+    try {
+      final response = await _apiClient.get('/api/transfers/$id/history');
+      if (response is Map<String, dynamic> && response['data'] is List) {
+        return (response['data'] as List)
+            .map((item) =>
+                TransferStatusHistory.fromJson(item as Map<String, dynamic>))
+            .toList();
+      } else if (response is List) {
+        return response
+            .map((item) =>
+                TransferStatusHistory.fromJson(item as Map<String, dynamic>))
+            .toList();
+      }
+    } catch (_) {
+      // Fallback: fetch transfer and read statusHistory
+      final transfer = await getTransferById(id);
+      return transfer.statusHistory;
+    }
+    return [];
+  }
+
+  // 13. GET /api/transfers/{id}/candidates
+  Future<List<CandidateFacility>> getCandidates(String id) async {
+    final response = await _apiClient.get('/api/transfers/$id/candidates');
+    if (response is Map<String, dynamic> && response['data'] is List) {
+      return (response['data'] as List)
+          .map((item) =>
+              CandidateFacility.fromJson(item as Map<String, dynamic>))
+          .toList();
+    } else if (response is List) {
+      return response
+          .map((item) =>
+              CandidateFacility.fromJson(item as Map<String, dynamic>))
+          .toList();
+    }
+    return [];
+  }
+
+  // 14. POST /api/transfers/{id}/approve
+  Future<Transfer> approveTransfer(String id, {String? notes}) async {
+    final payload = {
+      if (notes != null && notes.isNotEmpty) 'notes': notes,
+    };
+    final response =
+        await _apiClient.post('/api/transfers/$id/approve', body: payload);
+    if (response is Map<String, dynamic>) {
+      final data = response['data'] ?? response;
+      return Transfer.fromJson(data as Map<String, dynamic>);
+    }
+    throw ApiException(statusCode: 500, message: 'Failed to approve transfer.');
+  }
+
+  // 15. POST /api/transfers/{id}/reserve
+  Future<Transfer> reserveTransfer(String id,
+      {String? notes, String? batchNumber}) async {
+    final user = await SecureStorageService().getUser();
+    final userId =
+        user?['userId']?.toString() ?? user?['id']?.toString() ?? '';
+    final payload = {
+      if (userId.isNotEmpty) 'userId': userId,
+      if (notes != null && notes.isNotEmpty) 'notes': notes,
+      if (batchNumber != null && batchNumber.isNotEmpty)
+        'batchNumber': batchNumber,
+    };
+    final response =
+        await _apiClient.post('/api/transfers/$id/reserve', body: payload);
+    if (response is Map<String, dynamic>) {
+      final data = response['data'] ?? response;
+      return Transfer.fromJson(data as Map<String, dynamic>);
+    }
+    throw ApiException(
+        statusCode: 500, message: 'Failed to reserve transfer stock.');
+  }
+
+  // 16. POST /api/transfers/{id}/propose
+  Future<Transfer> proposeCandidate(String id, String sourceFacilityId) async {
+    final user = await SecureStorageService().getUser();
+    final userId =
+        user?['userId']?.toString() ?? user?['id']?.toString() ?? '';
+    final payload = {
+      'sourceFacilityId': sourceFacilityId,
+      if (userId.isNotEmpty) 'userId': userId,
+    };
+    final response =
+        await _apiClient.post('/api/transfers/$id/propose', body: payload);
+    if (response is Map<String, dynamic>) {
+      final data = response['data'] ?? response;
+      return Transfer.fromJson(data as Map<String, dynamic>);
+    }
+    throw ApiException(
+        statusCode: 500, message: 'Failed to propose source candidate.');
+  }
+
+  // 17. DELETE /api/transfers/{id}
+  Future<Transfer> cancelTransfer(String id, {String? reason}) async {
+    final path = reason != null && reason.isNotEmpty
+        ? '/api/transfers/$id?reason=${Uri.encodeComponent(reason)}'
+        : '/api/transfers/$id';
+    final response = await _apiClient.delete(path);
+    if (response is Map<String, dynamic>) {
+      final data = response['data'] ?? response;
+      return Transfer.fromJson(data as Map<String, dynamic>);
+    }
+    throw ApiException(statusCode: 500, message: 'Failed to cancel transfer.');
+  }
 }

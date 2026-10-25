@@ -137,6 +137,48 @@ public class AseronaDbContext
             entity.HasKey(x => x.Id);
         });
 
+        builder.Entity<Delivery>(entity =>
+        {
+            entity.ToTable("Deliveries", t =>
+            {
+                t.HasCheckConstraint("CK_Deliveries_ValidSource",
+                    "(\"PurchaseOrderId\" IS NOT NULL AND \"TransferRequestId\" IS NULL AND \"SourceType\" = 1) OR (\"TransferRequestId\" IS NOT NULL AND \"PurchaseOrderId\" IS NULL AND \"SourceType\" = 2)");
+            });
+            entity.HasKey(x => x.Id);
+
+            entity.Property(x => x.Status)
+                .HasConversion<string>();
+
+            entity.HasOne(x => x.PurchaseOrder)
+                .WithMany(x => x.Deliveries)
+                .HasForeignKey(x => x.PurchaseOrderId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(x => x.TransferRequest)
+                .WithMany()
+                .HasForeignKey(x => x.TransferRequestId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(x => x.OriginFacility)
+                .WithMany()
+                .HasForeignKey(x => x.OriginFacilityId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(x => x.DestinationFacility)
+                .WithMany()
+                .HasForeignKey(x => x.DestinationFacilityId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(x => x.PurchaseOrderId);
+            entity.HasIndex(x => x.TransferRequestId);
+            entity.HasIndex(x => x.TrackingNumber);
+            entity.HasIndex(x => x.Status);
+        });
+
         builder.Entity<SystemAuditLog>(entity =>
         {
             entity.HasKey(x => x.Id);

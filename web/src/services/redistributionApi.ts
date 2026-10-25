@@ -7,6 +7,8 @@ import {
   RouteDetailsDto,
   TransferDto,
   TransferNotificationDto,
+  TransferStatusHistoryDto,
+  TransferSummaryDto,
 } from '../types/redistribution';
 
 export * from '@/features/redistribution/api';
@@ -251,7 +253,36 @@ export const redistributionApi = {
     return normalizeTransfer(raw);
   },
 
-  // 11. POST /api/redistribution/notifications/read-all
+  // 12. GET /api/transfers/summary
+  getTransferSummary: async (facilityId?: string): Promise<TransferSummaryDto> => {
+    const qs = facilityId ? `?facilityId=${encodeURIComponent(facilityId)}` : '';
+    const res = await apiClient.get<any>(`/api/transfers/summary${qs}`);
+    return res?.data ?? res;
+  },
+
+  // 13. GET /api/transfers/{id}/history
+  getTransferHistory: async (id: string): Promise<TransferStatusHistoryDto[]> => {
+    const res = await apiClient.get<any>(`/api/transfers/${id}/history`);
+    const raw = res?.data ?? res;
+    return Array.isArray(raw) ? raw : [];
+  },
+
+  // 14. POST /api/transfers/{id}/approve
+  approveTransfer: async (id: string, notes?: string): Promise<TransferDto> => {
+    const res = await apiClient.post<any>(`/api/transfers/${id}/approve`, { notes });
+    const raw = res?.data ?? res;
+    return normalizeTransfer(raw);
+  },
+
+  // 15. DELETE /api/transfers/{id}
+  cancelTransfer: async (id: string, reason?: string): Promise<TransferDto> => {
+    const qs = reason ? `?reason=${encodeURIComponent(reason)}` : '';
+    const res = await apiClient.delete<any>(`/api/transfers/${id}${qs}`);
+    const raw = res?.data ?? res;
+    return normalizeTransfer(raw);
+  },
+
+  // 16. POST /api/redistribution/notifications/read-all
   markAllNotificationsAsRead: async (audience?: string): Promise<number> => {
     const qs = audience ? `?audience=${encodeURIComponent(audience)}` : '';
     const res = await apiClient.post<any>(`/api/redistribution/notifications/read-all${qs}`, {});

@@ -101,12 +101,27 @@ export interface DeliveryItem {
 
 export interface Delivery {
   id: string;
-  purchaseOrderId: string;
-  status: string; // "Pending" | "InTransit" | "Delivered" | "Cancelled"
+  purchaseOrderId?: string | null;
+  transferRequestId?: string | null;
+  sourceType?: string;
+  status: string; // "Pending" | "Dispatched" | "InTransit" | "Delivered" | "Cancelled"
   expectedAt?: string | null;
   deliveredAt?: string | null;
+  dispatchedAt?: string | null;
   trackingNumber?: string | null;
   notes?: string | null;
+  originFacilityId?: string | null;
+  originFacilityName?: string | null;
+  destinationFacilityId?: string | null;
+  destinationFacilityName?: string | null;
+  estimatedDistanceKm?: number | null;
+  estimatedDurationMinutes?: number | null;
+  routingProvider?: string | null;
+  routePolyline?: string | null;
+  lastLatitude?: number | null;
+  lastLongitude?: number | null;
+  lastLocationAt?: string | null;
+  assignedCourierId?: string | null;
   createdAt: string;
   updatedAt: string;
 }

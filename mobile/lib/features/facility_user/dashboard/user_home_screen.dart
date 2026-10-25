@@ -14,6 +14,8 @@ import '../alerts/alerts_provider.dart';
 import '../alerts/models/shortage_alert_model.dart';
 import '../alerts/verify_shortage_screen.dart';
 import '../requests/data/transfer_repository.dart';
+import '../../redistribution/models/transfer_models.dart';
+import '../../redistribution/services/transfer_api_service.dart';
 
 class UserHomeScreen extends ConsumerStatefulWidget {
   const UserHomeScreen({super.key});
@@ -28,6 +30,8 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> {
   StreamSubscription? _shortageDismissedSub;
   Timer? _pollTimer;
   String? _facilityId;
+  TransferSummary? _transferSummary;
+  bool _loadingSummary = false;
 
   bool get _isTestEnvironment {
     if (kIsWeb) return false;
@@ -70,8 +74,27 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> {
       _pollTimer = Timer.periodic(const Duration(seconds: 30), (_) {
         if (mounted) {
           ref.read(alertsProvider.notifier).load();
+          _loadSummary();
         }
       });
+      _loadSummary();
+    }
+  }
+
+  Future<void> _loadSummary() async {
+    if (_isTestEnvironment) return;
+    setState(() => _loadingSummary = true);
+    try {
+      final summary = await TransferApiService()
+          .getTransferSummary(facilityId: _facilityId);
+      if (mounted) {
+        setState(() {
+          _transferSummary = summary;
+          _loadingSummary = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _loadingSummary = false);
     }
   }
 
@@ -233,37 +256,49 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> {
             const SizedBox(height: 10),
             Row(
               children: [
-                // Total Stock Items Box
+                // Active Redistribution Pipeline Box
                 Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text('Total Stock Items',
-                                style: AppTextStyles.bodySmall),
-                            const Icon(Icons.inventory_2_outlined,
-                                size: 16, color: AppColors.primary),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        Text('14,820',
+                  child: InkWell(
+                    onTap: () => context.push('/transfers'),
+                    borderRadius: BorderRadius.circular(16),
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text('Active Pipeline',
+                                  style: AppTextStyles.bodySmall),
+                              const Icon(Icons.alt_route_rounded,
+                                  size: 16, color: AppColors.primary),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            _loadingSummary
+                                ? '...'
+                                : '${_transferSummary?.inTransit ?? 0}',
                             style: AppTextStyles.displayLarge
-                                .copyWith(fontSize: 26)),
-                        const SizedBox(height: 4),
-                        Text('+5.2% vs previous wk',
+                                .copyWith(fontSize: 26),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            _transferSummary != null
+                                ? '${_transferSummary!.pendingApproval} pending • ${_transferSummary!.totalTransfers} total'
+                                : 'Live redistribution flow',
                             style: AppTextStyles.bodySmall.copyWith(
                                 color: AppColors.success,
-                                fontWeight: FontWeight.w600)),
-                      ],
+                                fontWeight: FontWeight.w600),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -271,38 +306,48 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> {
 
                 // Low Stock Alerts Box
                 Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: AppColors.errorLight,
-                      borderRadius: BorderRadius.circular(16),
-                      border:
-                          Border.all(color: AppColors.error.withOpacity(0.3)),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Low Stock Alerts',
-                            style: AppTextStyles.bodySmall
-                                .copyWith(color: AppColors.error)),
-                        const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            Text('3',
+                  child: InkWell(
+                    onTap: () => context.push('/user/alerts'),
+                    borderRadius: BorderRadius.circular(16),
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppColors.errorLight,
+                        borderRadius: BorderRadius.circular(16),
+                        border:
+                            Border.all(color: AppColors.error.withOpacity(0.3)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Shortage Alerts',
+                              style: AppTextStyles.bodySmall
+                                  .copyWith(color: AppColors.error)),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              Text(
+                                '${alerts.length}',
                                 style: AppTextStyles.displayLarge.copyWith(
-                                    fontSize: 26, color: AppColors.error)),
-                            const SizedBox(width: 6),
-                            Text('CRITICAL ITEMS',
-                                style: AppTextStyles.badge
-                                    .copyWith(color: AppColors.error)),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        Text('Amoxicillin, Ceftriaxone...',
+                                    fontSize: 26, color: AppColors.error),
+                              ),
+                              const SizedBox(width: 6),
+                              Text('CRITICAL ITEMS',
+                                  style: AppTextStyles.badge
+                                      .copyWith(color: AppColors.error)),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            unreadAlerts.isNotEmpty
+                                ? '${unreadAlerts.length} unread • Tap to resolve'
+                                : 'All tracked shortages resolved',
                             style: AppTextStyles.bodySmall
                                 .copyWith(color: AppColors.error, fontSize: 11),
-                            overflow: TextOverflow.ellipsis),
-                      ],
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -334,12 +379,28 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> {
                   childAspectRatio: 1.45,
                   children: [
                     _QuickOpCard(
-                      icon: Icons.add_circle_outline_rounded,
+                      icon: Icons.swap_horiz_rounded,
                       iconBg: AppColors.primarySurface,
                       iconColor: AppColors.primary,
-                      title: 'New Request',
-                      subtitle: 'Request stock from nearby hubs',
-                      onTap: () => context.push('/user/requests/new'),
+                      title: 'Redistribution',
+                      subtitle: 'Inter-facility transfer pipeline',
+                      onTap: () => context.push('/transfers'),
+                    ),
+                    _QuickOpCard(
+                      icon: Icons.psychology_rounded,
+                      iconBg: AppColors.secondaryLight,
+                      iconColor: AppColors.secondary,
+                      title: 'Coordinator AI',
+                      subtitle: 'Autonomous supply orchestrator',
+                      onTap: () => context.push('/coordinator'),
+                    ),
+                    _QuickOpCard(
+                      icon: Icons.alt_route_rounded,
+                      iconBg: AppColors.infoLight,
+                      iconColor: AppColors.info,
+                      title: 'Track Delivery',
+                      subtitle: 'Live GPS vehicle telemetry',
+                      onTap: () => context.push('/transfers'),
                     ),
                     _QuickOpCard(
                       icon: Icons.inventory_rounded,
@@ -350,20 +411,12 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> {
                       onTap: () => context.push('/user/inventory'),
                     ),
                     _QuickOpCard(
-                      icon: Icons.alt_route_rounded,
-                      iconBg: AppColors.infoLight,
-                      iconColor: AppColors.info,
-                      title: 'Track Delivery',
-                      subtitle: 'Live GPS vehicle telemetry',
-                      onTap: () => context.push('/user/requests'),
-                    ),
-                    _QuickOpCard(
-                      icon: Icons.auto_graph_rounded,
-                      iconBg: AppColors.warningLight,
-                      iconColor: AppColors.warning,
-                      title: 'Forecast AI',
-                      subtitle: 'Predictive 14-day stockout AI',
-                      onTap: () => context.push('/user/alerts'),
+                      icon: Icons.add_circle_outline_rounded,
+                      iconBg: AppColors.primarySurface,
+                      iconColor: AppColors.primary,
+                      title: 'New Request',
+                      subtitle: 'Request stock from nearby hubs',
+                      onTap: () => context.push('/user/requests/new'),
                     ),
                     _QuickOpCard(
                       icon: Icons.qr_code_scanner_rounded,
@@ -372,14 +425,6 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> {
                       title: 'Scan Batch',
                       subtitle: 'DataMatrix barcode lookup',
                       onTap: () => context.push('/inventory/scan'),
-                    ),
-                    _QuickOpCard(
-                      icon: Icons.psychology_rounded,
-                      iconBg: AppColors.secondaryLight,
-                      iconColor: AppColors.secondary,
-                      title: 'AI Agent',
-                      subtitle: 'Autonomous demand planning',
-                      onTap: () => context.push('/demand/agent'),
                     ),
                   ],
                 );
@@ -410,7 +455,7 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> {
                       padding: const EdgeInsets.only(bottom: 24),
                       child: InkWell(
                         onTap: () => context
-                            .push('/user/requests/${inTransitRequest.id}'),
+                            .push('/transfers/${inTransitRequest.id}/tracking'),
                         borderRadius: BorderRadius.circular(16),
                         child: Container(
                           padding: const EdgeInsets.all(16),

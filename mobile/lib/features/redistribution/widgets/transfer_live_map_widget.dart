@@ -102,6 +102,8 @@ class TransferLiveMapWidget extends StatefulWidget {
   final double? distanceKm;
   final double? durationMinutes;
   final String status;
+  final bool isSimulated;
+  final DateTime? lastLocationAt;
   final TileProvider? tileProvider;
   final void Function(TileImage tile, Object error, StackTrace? stackTrace)?
       errorTileCallback;
@@ -117,6 +119,8 @@ class TransferLiveMapWidget extends StatefulWidget {
     this.distanceKm,
     this.durationMinutes,
     required this.status,
+    this.isSimulated = false,
+    this.lastLocationAt,
     this.tileProvider,
     this.errorTileCallback,
   });
@@ -256,6 +260,76 @@ class _TransferLiveMapWidgetState extends State<TransferLiveMapWidget> {
         (tile, error, stackTrace) {
           // Gracefully absorb tile error without throwing
         };
+  }
+
+  Widget _buildTelemetryPill() {
+    if (widget.isSimulated) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        decoration: BoxDecoration(
+          color: AppColors.statusInTransit.withOpacity(0.18),
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(color: AppColors.statusInTransit.withOpacity(0.4)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.science_outlined,
+                size: 10, color: AppColors.statusInTransit),
+            const SizedBox(width: 4),
+            Text(
+              'Simulated / Demo Mode',
+              style: AppTextStyles.badge.copyWith(
+                color: AppColors.statusInTransit,
+                fontSize: 9,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (widget.lastLocationAt != null) {
+      final diff = DateTime.now().difference(widget.lastLocationAt!);
+      final isStale = diff.inSeconds > 60;
+      final pillColor =
+          isStale ? AppColors.statusRequested : AppColors.statusDelivered;
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        decoration: BoxDecoration(
+          color: pillColor.withOpacity(0.18),
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(color: pillColor.withOpacity(0.4)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 5,
+              height: 5,
+              decoration: BoxDecoration(
+                color: pillColor,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 4),
+            Text(
+              isStale
+                  ? 'Last Known GPS (Stale • ${diff.inMinutes}m ago)'
+                  : 'Live GPS Connected',
+              style: AppTextStyles.badge.copyWith(
+                color: pillColor,
+                fontSize: 9,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return const SizedBox.shrink();
   }
 
   Marker _buildVehicleMarker(List<LatLng> polylines) {
@@ -586,6 +660,8 @@ class _TransferLiveMapWidgetState extends State<TransferLiveMapWidget> {
                               fontSize: 13,
                             ),
                           ),
+                          const SizedBox(height: 4),
+                          _buildTelemetryPill(),
                         ],
                       ),
                     ],

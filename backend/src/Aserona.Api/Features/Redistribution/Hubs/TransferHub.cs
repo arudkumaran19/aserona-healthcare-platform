@@ -112,7 +112,52 @@ public class TransferHub : Hub<ITransferHubClient>
         _logger.LogInformation("Location update sent for transfer {TransferId}: ({Lat}, {Lng})", transferId, latitude, longitude);
     }
 
+    /// <summary>
+    /// Join real-time notification group for a specific delivery (Procurement or Redistribution).
+    /// </summary>
+    public async Task JoinDeliveryGroup(string deliveryId)
+    {
+        if (string.IsNullOrWhiteSpace(deliveryId)) return;
+
+        var groupName = GetDeliveryGroupName(deliveryId);
+        await Groups.AddToGroupAsync(Context.ConnectionId, groupName);
+        _logger.LogInformation("Connection {ConnectionId} joined delivery group {GroupName}", Context.ConnectionId, groupName);
+    }
+
+    /// <summary>
+    /// Leave real-time notification group for a specific delivery.
+    /// </summary>
+    public async Task LeaveDeliveryGroup(string deliveryId)
+    {
+        if (string.IsNullOrWhiteSpace(deliveryId)) return;
+
+        var groupName = GetDeliveryGroupName(deliveryId);
+        await Groups.RemoveFromGroupAsync(Context.ConnectionId, groupName);
+        _logger.LogInformation("Connection {ConnectionId} left delivery group {GroupName}", Context.ConnectionId, groupName);
+    }
+
+    /// <summary>
+    /// Send real-time GPS location update for a shared delivery during transit.
+    /// </summary>
+    public async Task SendDeliveryLocationUpdate(string deliveryId, double latitude, double longitude)
+    {
+        if (string.IsNullOrWhiteSpace(deliveryId)) return;
+        if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180)
+            throw new HubException("Invalid coordinates");
+
+        var groupName = GetDeliveryGroupName(deliveryId);
+        await Clients.Group(groupName).DeliveryLocationUpdated(new TransferLocationUpdateDto
+        {
+            TransferId = Guid.Parse(deliveryId),
+            Latitude = latitude,
+            Longitude = longitude,
+            Timestamp = DateTime.UtcNow
+        });
+        _logger.LogInformation("Location update sent for delivery {DeliveryId}: ({Lat}, {Lng})", deliveryId, latitude, longitude);
+    }
+
     public static string GetTransferGroupName(string transferId) => $"transfer_{transferId.ToLowerInvariant()}";
+    public static string GetDeliveryGroupName(string deliveryId) => $"delivery_{deliveryId.ToLowerInvariant()}";
     public static string GetOfficerGroupName(string officerId) => $"officer_{officerId.ToLowerInvariant()}";
     public static string GetFacilityGroupName(string facilityId) => $"facility_{facilityId.ToLowerInvariant()}_users";
 
