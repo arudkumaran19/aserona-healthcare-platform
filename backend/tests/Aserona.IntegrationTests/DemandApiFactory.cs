@@ -90,6 +90,27 @@ public class DemandApiFactory : WebApplicationFactory<Program>
         return client;
     }
 
+    public HttpClient CreateClientWithClaims(IEnumerable<Claim> claims)
+    {
+        var client = CreateClient();
+        var credentials = new SigningCredentials(
+            new SymmetricSecurityKey(Encoding.UTF8.GetBytes(SigningKey)),
+            SecurityAlgorithms.HmacSha256);
+
+        var token = new JwtSecurityToken(
+            issuer: Issuer,
+            audience: Audience,
+            claims: claims,
+            expires: DateTime.UtcNow.AddMinutes(30),
+            signingCredentials: credentials);
+
+        var jwt = new JwtSecurityTokenHandler().WriteToken(token);
+        client.DefaultRequestHeaders.Authorization =
+            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", jwt);
+
+        return client;
+    }
+
     public static string CreateToken(string role, Guid? userId = null)
     {
         var uid = userId ?? Guid.NewGuid();
