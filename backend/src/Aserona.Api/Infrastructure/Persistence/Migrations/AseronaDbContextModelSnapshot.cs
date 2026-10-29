@@ -124,6 +124,84 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
                     b.ToTable("Facilities", (string)null);
                 });
 
+            modelBuilder.Entity("Aserona.Api.Domain.Entities.FacilityInventory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("BatchNumber")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime?>("ExpiryDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("FacilityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("MedicineId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ReservedStock")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SafetyStockThreshold")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("StockOnHand")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MedicineId");
+
+                    b.HasIndex("FacilityId", "MedicineId");
+
+                    b.ToTable("facility_inventories", (string)null);
+                });
+
+            modelBuilder.Entity("Aserona.Api.Domain.Entities.Medicine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("GenericName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("RequiresRefrigeration")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Sku")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("UnitOfMeasure")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Medicine");
+                });
+
             modelBuilder.Entity("Aserona.Api.Domain.Entities.SystemAuditLog", b =>
                 {
                     b.Property<Guid>("Id")
@@ -361,6 +439,16 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("DemandForecastId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("DismissReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime?>("DismissedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("DismissedByUserId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("FacilityId")
                         .HasColumnType("uuid");
 
@@ -379,6 +467,9 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("PurchaseOrderId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("RelatedTransferId")
+                        .HasColumnType("uuid");
+
                     b.Property<bool>("RequiresTransfer")
                         .HasColumnType("boolean");
 
@@ -387,9 +478,7 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(256)");
 
                     b.Property<bool>("ResolutionVerified")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(false);
+                        .HasColumnType("boolean");
 
                     b.Property<DateTime?>("ResolvedAt")
                         .HasColumnType("timestamp with time zone");
@@ -411,16 +500,13 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("VerificationMethod")
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("text");
 
                     b.Property<string>("VerificationNotes")
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
+                        .HasColumnType("text");
 
                     b.Property<string>("VerifiedBy")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                        .HasColumnType("text");
 
                     b.HasKey("Id");
 
@@ -428,6 +514,9 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("RiskLevel")
                         .HasDatabaseName("IX_ShortageAlerts_RiskLevel");
+
+                    b.HasIndex("FacilityId", "MedicineId", "DismissedAt")
+                        .HasDatabaseName("IX_ShortageAlerts_Facility_Medicine_DismissedAt");
 
                     b.HasIndex("FacilityId", "Status", "GeneratedAt")
                         .HasDatabaseName("IX_ShortageAlerts_Facility_Status_GeneratedAt");
@@ -499,6 +588,7 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("UpdatedAtUtc")
+                        .IsConcurrencyToken()
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
@@ -517,6 +607,10 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<string>("Code")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -524,6 +618,10 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
 
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("GenericName")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
@@ -536,7 +634,18 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<bool>("RequiresRefrigeration")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Sku")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("UnitOfMeasure")
                         .IsRequired()
                         .HasColumnType("text");
 
@@ -632,21 +741,57 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("AssignedCourierId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeliveredAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("DestinationFacilityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DispatchedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal?>("EstimatedDistanceKm")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal?>("EstimatedDurationMinutes")
+                        .HasColumnType("numeric");
+
                     b.Property<DateTime?>("ExpectedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<double?>("LastLatitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<DateTime?>("LastLocationAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<double?>("LastLongitude")
+                        .HasColumnType("double precision");
 
                     b.Property<string>("Notes")
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
 
-                    b.Property<Guid>("PurchaseOrderId")
+                    b.Property<Guid?>("OriginFacilityId")
                         .HasColumnType("uuid");
+
+                    b.Property<Guid?>("PurchaseOrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RoutePolyline")
+                        .HasColumnType("text");
+
+                    b.Property<string>("RoutingProvider")
+                        .HasColumnType("text");
+
+                    b.Property<int>("SourceType")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -657,14 +802,30 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<Guid?>("TransferRequestId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("DestinationFacilityId");
+
+                    b.HasIndex("OriginFacilityId");
+
                     b.HasIndex("PurchaseOrderId");
 
-                    b.ToTable("Deliveries");
+                    b.HasIndex("Status");
+
+                    b.HasIndex("TrackingNumber");
+
+                    b.HasIndex("TransferRequestId");
+
+                    b.ToTable("Deliveries", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Deliveries_ValidSource", "(\"PurchaseOrderId\" IS NOT NULL AND \"TransferRequestId\" IS NULL AND \"SourceType\" = 1) OR (\"TransferRequestId\" IS NOT NULL AND \"PurchaseOrderId\" IS NULL AND \"SourceType\" = 2)");
+                        });
                 });
 
             modelBuilder.Entity("Aserona.Api.Features.Procurement.Models.PurchaseOrder", b =>
@@ -841,6 +1002,106 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Aserona.Api.Features.Redistribution.Models.TransferItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("AllocatedQuantity")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("BatchNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ExpiryDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("MedicineId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("MedicineName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int?>("ReceivedQuantity")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RequestedQuantity")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TransferRequestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("UnitOfMeasure")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MedicineId");
+
+                    b.HasIndex("TransferRequestId");
+
+                    b.ToTable("transfer_items", (string)null);
+                });
+
+            modelBuilder.Entity("Aserona.Api.Features.Redistribution.Models.TransferNotification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Audience")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsRead")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<Guid?>("RecipientUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid?>("TransferId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Audience");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("IsRead");
+
+                    b.HasIndex("RecipientUserId");
+
+                    b.HasIndex("TransferId");
+
+                    b.ToTable("transfer_notifications", (string)null);
+                });
+
             modelBuilder.Entity("Aserona.Api.Features.Redistribution.Models.TransferRequest", b =>
                 {
                     b.Property<Guid>("Id")
@@ -850,9 +1111,18 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("ApprovedByUserId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime?>("AssignedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("AssignedOfficerId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("BatchNumber")
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
@@ -862,6 +1132,9 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
 
                     b.Property<Guid>("DestinationFacilityId")
                         .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DispatchedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DispatchedAtUtc")
                         .HasColumnType("timestamp with time zone");
@@ -873,6 +1146,15 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
                     b.Property<decimal?>("EstimatedDurationMinutes")
                         .HasPrecision(10, 2)
                         .HasColumnType("numeric(10,2)");
+
+                    b.Property<double?>("LastLatitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<DateTime?>("LastLocationAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<double?>("LastLongitude")
+                        .HasColumnType("double precision");
 
                     b.Property<Guid>("MedicineId")
                         .HasColumnType("uuid");
@@ -889,12 +1171,18 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
                     b.Property<int>("Quantity")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("RejectionReason")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
-                    b.Property<Guid?>("RequestedByUserId")
+                    b.Property<Guid>("RequestedByUserId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("RoutePolyline")
+                        .HasColumnType("text");
 
                     b.Property<string>("RoutingProvider")
                         .HasMaxLength(64)
@@ -913,8 +1201,14 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("WorkflowRunId")
+                        .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
@@ -946,7 +1240,7 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
-                    b.Property<Guid?>("ChangedByUserId")
+                    b.Property<Guid>("ChangedByUserId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("FromStatus")
@@ -980,7 +1274,8 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("AgentName")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<long>("ExecutionDurationMs")
                         .HasColumnType("bigint");
@@ -1006,7 +1301,7 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("AgentExecutions");
+                    b.ToTable("agent_executions", (string)null);
                 });
 
             modelBuilder.Entity("Aserona.Api.Features.Workflow.Models.Approval", b =>
@@ -1108,14 +1403,15 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("ToolName")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<Guid>("WorkflowRunId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
-                    b.ToTable("ToolExecutions");
+                    b.ToTable("tool_executions", (string)null);
                 });
 
             modelBuilder.Entity("Aserona.Api.Features.Workflow.Models.ValidationResult", b =>
@@ -1139,14 +1435,15 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("PolicyName")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
 
                     b.Property<Guid>("WorkflowRunId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
-                    b.ToTable("ValidationResults");
+                    b.ToTable("validation_results", (string)null);
                 });
 
             modelBuilder.Entity("Aserona.Api.Features.Workflow.Models.WorkflowPlanStep", b =>
@@ -1277,6 +1574,9 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("boolean");
 
+                    b.Property<Guid?>("FacilityId")
+                        .HasColumnType("uuid");
+
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
 
@@ -1303,6 +1603,12 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("text");
 
+                    b.Property<Guid?>("SupplierId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("TenantType")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("boolean");
 
@@ -1312,6 +1618,8 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("FacilityId");
+
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");
 
@@ -1319,7 +1627,16 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("UserNameIndex");
 
-                    b.ToTable("AspNetUsers", (string)null);
+                    b.HasIndex("SupplierId");
+
+                    b.HasIndex("TenantType", "FacilityId");
+
+                    b.HasIndex("TenantType", "SupplierId");
+
+                    b.ToTable("AspNetUsers", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_User_TenantExclusivity", "(\"TenantType\" = 0 AND \"SupplierId\" IS NULL) OR (\"TenantType\" = 1 AND \"SupplierId\" IS NOT NULL AND \"FacilityId\" IS NULL) OR (\"TenantType\" NOT IN (0, 1))");
+                        });
                 });
 
             modelBuilder.Entity("Aserona.Api.Infrastructure.Persistence.Identity.RefreshToken", b =>
@@ -1485,6 +1802,25 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Aserona.Api.Domain.Entities.FacilityInventory", b =>
+                {
+                    b.HasOne("Aserona.Api.Domain.Entities.Facility", "Facility")
+                        .WithMany("Inventories")
+                        .HasForeignKey("FacilityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Aserona.Api.Domain.Entities.Medicine", "Medicine")
+                        .WithMany()
+                        .HasForeignKey("MedicineId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Facility");
+
+                    b.Navigation("Medicine");
+                });
+
             modelBuilder.Entity("Aserona.Api.Domain.Entities.UserFacility", b =>
                 {
                     b.HasOne("Aserona.Api.Domain.Entities.Facility", null)
@@ -1567,13 +1903,33 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Aserona.Api.Features.Procurement.Models.Delivery", b =>
                 {
+                    b.HasOne("Aserona.Api.Domain.Entities.Facility", "DestinationFacility")
+                        .WithMany()
+                        .HasForeignKey("DestinationFacilityId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Aserona.Api.Domain.Entities.Facility", "OriginFacility")
+                        .WithMany()
+                        .HasForeignKey("OriginFacilityId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Aserona.Api.Features.Procurement.Models.PurchaseOrder", "PurchaseOrder")
                         .WithMany("Deliveries")
                         .HasForeignKey("PurchaseOrderId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("Aserona.Api.Features.Redistribution.Models.TransferRequest", "TransferRequest")
+                        .WithMany()
+                        .HasForeignKey("TransferRequestId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("DestinationFacility");
+
+                    b.Navigation("OriginFacility");
 
                     b.Navigation("PurchaseOrder");
+
+                    b.Navigation("TransferRequest");
                 });
 
             modelBuilder.Entity("Aserona.Api.Features.Procurement.Models.PurchaseOrder", b =>
@@ -1606,9 +1962,61 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Aserona.Api.Features.Procurement.Models.ReplenishmentRequest", b =>
+                {
+                    b.HasOne("Aserona.Api.Domain.Entities.Facility", "Facility")
+                        .WithMany()
+                        .HasForeignKey("FacilityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Aserona.Api.Domain.Entities.Medicine", "Medicine")
+                        .WithMany()
+                        .HasForeignKey("MedicineId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Aserona.Api.Features.Procurement.Models.PurchaseOrder", "PurchaseOrder")
+                        .WithMany()
+                        .HasForeignKey("PurchaseOrderId");
+
+                    b.HasOne("Aserona.Api.Features.Redistribution.Models.TransferRequest", "SourceTransfer")
+                        .WithMany()
+                        .HasForeignKey("SourceTransferId");
+
+                    b.Navigation("Facility");
+
+                    b.Navigation("Medicine");
+
+                    b.Navigation("PurchaseOrder");
+
+                    b.Navigation("SourceTransfer");
+                });
+
+            modelBuilder.Entity("Aserona.Api.Features.Redistribution.Models.TransferItem", b =>
+                {
+                    b.HasOne("Aserona.Api.Features.Redistribution.Models.TransferRequest", "TransferRequest")
+                        .WithMany("Items")
+                        .HasForeignKey("TransferRequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TransferRequest");
+                });
+
+            modelBuilder.Entity("Aserona.Api.Features.Redistribution.Models.TransferNotification", b =>
+                {
+                    b.HasOne("Aserona.Api.Features.Redistribution.Models.TransferRequest", "TransferRequest")
+                        .WithMany()
+                        .HasForeignKey("TransferId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("TransferRequest");
+                });
+
             modelBuilder.Entity("Aserona.Api.Features.Redistribution.Models.TransferRequest", b =>
                 {
-                    b.HasOne("Aserona.Api.Domain.Entities.Facility", null)
+                    b.HasOne("Aserona.Api.Domain.Entities.Facility", "DestinationFacility")
                         .WithMany()
                         .HasForeignKey("DestinationFacilityId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -1620,10 +2028,14 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Aserona.Api.Domain.Entities.Facility", null)
+                    b.HasOne("Aserona.Api.Domain.Entities.Facility", "SourceFacility")
                         .WithMany()
                         .HasForeignKey("SourceFacilityId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("DestinationFacility");
+
+                    b.Navigation("SourceFacility");
                 });
 
             modelBuilder.Entity("Aserona.Api.Features.Redistribution.Models.TransferStatusHistory", b =>
@@ -1668,6 +2080,23 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("WorkflowRun");
+                });
+
+            modelBuilder.Entity("Aserona.Api.Infrastructure.Persistence.Identity.ApplicationUser", b =>
+                {
+                    b.HasOne("Aserona.Api.Domain.Entities.Facility", "Facility")
+                        .WithMany()
+                        .HasForeignKey("FacilityId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Aserona.Api.Features.Procurement.Models.Supplier", "Supplier")
+                        .WithMany()
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Facility");
+
+                    b.Navigation("Supplier");
                 });
 
             modelBuilder.Entity("Aserona.Api.Infrastructure.Persistence.Identity.RefreshToken", b =>
@@ -1732,6 +2161,11 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Aserona.Api.Domain.Entities.Facility", b =>
+                {
+                    b.Navigation("Inventories");
+                });
+
             modelBuilder.Entity("Aserona.Api.Features.Demand.Models.ShortageAlert", b =>
                 {
                     b.Navigation("StatusHistory");
@@ -1758,6 +2192,8 @@ namespace Aserona.Api.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Aserona.Api.Features.Redistribution.Models.TransferRequest", b =>
                 {
+                    b.Navigation("Items");
+
                     b.Navigation("StatusHistory");
                 });
 

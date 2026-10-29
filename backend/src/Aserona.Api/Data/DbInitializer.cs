@@ -47,6 +47,33 @@ public static class DbInitializer
                 await context.Database.ExecuteSqlRawAsync(@"
                     ALTER TABLE ""Facilities"" ADD COLUMN IF NOT EXISTS ""Latitude"" double precision DEFAULT 0;
                     ALTER TABLE ""Facilities"" ADD COLUMN IF NOT EXISTS ""Longitude"" double precision DEFAULT 0;
+                    ALTER TABLE ""AspNetUsers"" ADD COLUMN IF NOT EXISTS ""TenantType"" integer NOT NULL DEFAULT 0;
+                    ALTER TABLE ""AspNetUsers"" ADD COLUMN IF NOT EXISTS ""FacilityId"" uuid NULL;
+                    ALTER TABLE ""AspNetUsers"" ADD COLUMN IF NOT EXISTS ""SupplierId"" uuid NULL;
+
+                    ALTER TABLE ""AspNetUsers"" DROP CONSTRAINT IF EXISTS ""CK_User_TenantExclusivity"";
+                    ALTER TABLE ""AspNetUsers"" ADD CONSTRAINT ""CK_User_TenantExclusivity"" CHECK (
+                        (""TenantType"" = 0 AND ""SupplierId"" IS NULL) OR
+                        (""TenantType"" = 1 AND ""SupplierId"" IS NOT NULL AND ""FacilityId"" IS NULL) OR
+                        (""TenantType"" NOT IN (0, 1))
+                    );
+
+                    ALTER TABLE ""AspNetUsers"" DROP CONSTRAINT IF EXISTS ""FK_AspNetUsers_Facilities_FacilityId"";
+                    ALTER TABLE ""AspNetUsers"" ADD CONSTRAINT ""FK_AspNetUsers_Facilities_FacilityId""
+                        FOREIGN KEY (""FacilityId"") REFERENCES ""Facilities"" (""Id"") ON DELETE RESTRICT;
+
+                    ALTER TABLE ""AspNetUsers"" DROP CONSTRAINT IF EXISTS ""FK_AspNetUsers_Suppliers_SupplierId"";
+                    ALTER TABLE ""AspNetUsers"" ADD CONSTRAINT ""FK_AspNetUsers_Suppliers_SupplierId""
+                        FOREIGN KEY (""SupplierId"") REFERENCES ""Suppliers"" (""Id"") ON DELETE RESTRICT;
+
+                    CREATE INDEX IF NOT EXISTS ""IX_AspNetUsers_TenantType_FacilityId"" ON ""AspNetUsers"" (""TenantType"", ""FacilityId"");
+                    CREATE INDEX IF NOT EXISTS ""IX_AspNetUsers_TenantType_SupplierId"" ON ""AspNetUsers"" (""TenantType"", ""SupplierId"");
+
+                    UPDATE ""AspNetUsers"" SET ""TenantType"" = 3 WHERE ""Email"" = 'admin@aserona.com';
+                    UPDATE ""AspNetUsers"" SET ""TenantType"" = 1, ""SupplierId"" = 'd1000001-0000-4000-8000-000000000001', ""FacilityId"" = NULL WHERE ""Email"" = 'supplier@aserona.com';
+                    UPDATE ""AspNetUsers"" SET ""TenantType"" = 0, ""FacilityId"" = '11111111-1111-1111-1111-111111111111', ""SupplierId"" = NULL WHERE ""Email"" IN ('manager@aserona.com', 'user@aserona.com', 'store@aserona.com');
+                    UPDATE ""AspNetUsers"" SET ""TenantType"" = 0, ""FacilityId"" = '99999999-9999-9999-9999-999999999999', ""SupplierId"" = NULL WHERE ""Email"" = 'officer@aserona.com';
+
                     ALTER TABLE ""Facilities"" ADD COLUMN IF NOT EXISTS ""FacilityCode"" text;
                     ALTER TABLE ""Facilities"" ADD COLUMN IF NOT EXISTS ""FacilityType"" text;
                     ALTER TABLE ""Facilities"" ADD COLUMN IF NOT EXISTS ""Address"" text;

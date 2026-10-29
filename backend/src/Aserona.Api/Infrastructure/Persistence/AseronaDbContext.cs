@@ -1,4 +1,5 @@
 using Aserona.Api.Domain.Entities;
+using Aserona.Api.Domain.Enums;
 using Aserona.Api.Features.Demand.Models;
 using Aserona.Api.Features.Inventory.Models;
 using Aserona.Api.Features.Procurement.Models;
@@ -13,6 +14,8 @@ using Medicine = Aserona.Api.Features.Inventory.Models.Medicine;
 using TransferRequest = Aserona.Api.Features.Redistribution.Models.TransferRequest;
 using TransferStatusHistory = Aserona.Api.Features.Redistribution.Models.TransferStatusHistory;
 
+using Aserona.Api.Security;
+
 namespace Aserona.Api.Infrastructure.Persistence;
 
 /// <summary>
@@ -22,10 +25,20 @@ namespace Aserona.Api.Infrastructure.Persistence;
 public class AseronaDbContext
     : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
 {
-    public AseronaDbContext(DbContextOptions<AseronaDbContext> options)
+    private readonly ITenantContext? _tenantContext;
+
+    public AseronaDbContext(
+        DbContextOptions<AseronaDbContext> options,
+        ITenantContext? tenantContext = null)
         : base(options)
     {
+        _tenantContext = tenantContext;
     }
+
+    public Guid? CurrentSupplierId => _tenantContext?.SupplierId;
+    public Guid? CurrentFacilityId => _tenantContext?.FacilityId;
+    public bool IsSupplierTenant => _tenantContext != null && _tenantContext.IsAuthenticated && _tenantContext.TenantType == TenantType.Supplier && !_tenantContext.IsGlobalScope;
+    public bool IsHospitalTenant => _tenantContext != null && _tenantContext.IsAuthenticated && _tenantContext.TenantType == TenantType.Hospital && !_tenantContext.IsGlobalScope;
 
     // Identity & Access
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
@@ -75,6 +88,42 @@ public class AseronaDbContext
     {
         base.OnModelCreating(builder);
         builder.ApplyConfigurationsFromAssembly(typeof(AseronaDbContext).Assembly);
+
+        builder.Entity<ApplicationUser>(entity =>
+        {
+            entity.ToTable("AspNetUsers", t =>
+            {
+                t.HasCheckConstraint("CK_User_TenantExclusivity",
+                    "(\"TenantType\" = 0 AND \"SupplierId\" IS NULL) OR (\"TenantType\" = 1 AND \"SupplierId\" IS NOT NULL AND \"FacilityId\" IS NULL) OR (\"TenantType\" NOT IN (0, 1))");
+            });
+
+            entity.HasOne(x => x.Facility)
+                .WithMany()
+                .HasForeignKey(x => x.FacilityId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(x => x.Supplier)
+                .WithMany()
+                .HasForeignKey(x => x.SupplierId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(x => new { x.TenantType, x.FacilityId });
+            entity.HasIndex(x => new { x.TenantType, x.SupplierId });
+        });
+
+        builder.Entity<PurchaseOrder>(entity =>
+        {
+            entity.HasQueryFilter(po =>
+                (!IsSupplierTenant || (CurrentSupplierId != null && po.SupplierId == CurrentSupplierId)) &&
+                (!IsHospitalTenant || CurrentFacilityId == null || po.FacilityId == CurrentFacilityId));
+        });
+
+        builder.Entity<InventoryBalance>(entity =>
+        {
+            entity.HasQueryFilter(ib => !IsSupplierTenant);
+        });
 
         builder.Entity<Medicine>(entity =>
         {
