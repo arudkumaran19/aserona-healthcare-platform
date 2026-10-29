@@ -104,23 +104,72 @@ AGENT_TOOL_ALLOW_LIST: dict[str, frozenset[str]] = {
 }
 
 
+# Tools strictly prohibited from execution by supplier tenant users
+SUPPLIER_PROHIBITED_TOOLS: frozenset[str] = frozenset(
+    {
+        "getInventory",
+        "getBatchDetails",
+        "getExpiringBatches",
+        "getUsableReserve",
+        "checkBatchEligibility",
+        "auditFacilityStock",
+        "getConsumptionHistory",
+        "calculateDailyConsumption",
+        "calculateForecast",
+        "calculateProjectedStockout",
+        "getShortageThreshold",
+        "getTransferRequest",
+        "getCandidateFacilities",
+        "getFacilityLocation",
+        "getFacilityInventory",
+        "calculateDistance",
+        "calculateTransferQuantity",
+        "evaluateRedistributionFeasibility",
+    }
+)
+
+
 class ToolGuard:
     """Enforces least-privilege tool allow-lists and parameter validation outside the model."""
 
-    def __init__(self, agent: str, allowed_tools: frozenset[str] | None = None) -> None:
+    def __init__(
+        self,
+        agent: str,
+        allowed_tools: frozenset[str] | None = None,
+        tenant_context: Mapping[str, Any] | None = None,
+    ) -> None:
         self.agent = agent
         self.allowed_tools = (
             allowed_tools
             if allowed_tools is not None
             else AGENT_TOOL_ALLOW_LIST.get(agent, frozenset())
         )
+        self.tenant_context = tenant_context
 
     def is_allowed(self, tool: str) -> bool:
+        if self.tenant_context and not self.tenant_context.get("is_global"):
+            if self.tenant_context.get("tenant_type") == "Supplier":
+                if tool in SUPPLIER_PROHIBITED_TOOLS:
+                    return False
         return tool in self.allowed_tools
 
     def enforce(self, tool: str) -> None:
         """Raise ToolNotAllowedError unless the tool is on the agent's allow-list."""
         if not self.is_allowed(tool):
+            if (
+                self.tenant_context
+                and self.tenant_context.get("tenant_type") == "Supplier"
+                and tool in SUPPLIER_PROHIBITED_TOOLS
+            ):
+                logger.warning(
+                    "Tenant isolation violation: supplier tenant attempted internal tool: agent='%s', tool='%s'",
+                    self.agent,
+                    tool,
+                )
+                raise ToolNotAllowedError(
+                    self.agent,
+                    f"{tool} (Suppliers are strictly prohibited from accessing internal clinical/inventory data)",
+                )
             logger.warning("Unauthorized tool invocation attempted: agent='%s', tool='%s'", self.agent, tool)
             raise ToolNotAllowedError(self.agent, tool)
 
@@ -128,6 +177,29 @@ class ToolGuard:
         """Enforce physical bounds, realistic quantities, and typed parameters."""
         if params is None:
             return
+
+        # Tenant parameter boundaries
+        if self.tenant_context and not self.tenant_context.get("is_global"):
+            tenant_type = self.tenant_context.get("tenant_type")
+            if tenant_type == "Supplier":
+                caller_supplier_id = self.tenant_context.get("supplier_id")
+                if "supplier_id" in params and params["supplier_id"] is not None:
+                    req_supp_id = str(params["supplier_id"]).lower()
+                    if caller_supplier_id and req_supp_id != str(caller_supplier_id).lower():
+                        raise ToolParameterError(
+                            tool,
+                            f"Cross-tenant access violation: supplier_id mismatch. Requested '{params['supplier_id']}', caller authorized '{caller_supplier_id}'.",
+                        )
+            elif tenant_type == "Hospital":
+                allowed_facilities = {str(f).lower() for f in self.tenant_context.get("facility_scope", [])}
+                if "facility_id" in params and params["facility_id"] is not None:
+                    target_facility = str(params["facility_id"]).lower()
+                    if tool in ("getInventory", "getBatchDetails", "getExpiringBatches", "auditFacilityStock", "getConsumptionHistory"):
+                        if allowed_facilities and target_facility not in allowed_facilities:
+                            raise ToolParameterError(
+                                tool,
+                                f"Cross-facility access violation: facility_id '{params['facility_id']}' is outside caller's authorized facilities.",
+                            )
 
         # Quantity bounds enforcement (prevents negative, infinite, or absurd buffer overflow values)
         for qty_key in ["quantity", "proposed_quantity", "transfer_quantity", "procurement_quantity"]:

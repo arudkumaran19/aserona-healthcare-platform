@@ -267,3 +267,51 @@ def require_role(
         )
 
     return claims
+
+
+def extract_tenant_context(claims: dict[str, Any]) -> dict[str, Any]:
+    """Extract authenticated tenant identity, facility scope, and supplier scope from JWT claims."""
+    tenant_type = claims.get("tenant_type")
+    raw_roles: list[str] = []
+    candidates = [
+        claims.get("role"),
+        claims.get("roles"),
+        claims.get("http://schemas.microsoft.com/ws/2008/06/identity/claims/role"),
+    ]
+    for c in candidates:
+        if isinstance(c, str):
+            raw_roles.append(c)
+        elif isinstance(c, list):
+            raw_roles.extend(r for r in c if isinstance(r, str))
+    norm_roles = normalise_roles(raw_roles)
+
+    if not tenant_type:
+        if "supplierofficer" in norm_roles or "supplier_officer" in norm_roles:
+            tenant_type = "Supplier"
+        elif "administrator" in norm_roles or "admin" in norm_roles:
+            tenant_type = "RegulatoryAuthority"
+        else:
+            tenant_type = "Hospital"
+
+    facility_id = claims.get("facility_id") or None
+    supplier_id = claims.get("supplier_id") or None
+
+    facility_scope: list[str] = []
+    raw_scope = claims.get("facility_scope")
+    if isinstance(raw_scope, str):
+        facility_scope.append(raw_scope)
+    elif isinstance(raw_scope, list):
+        facility_scope.extend(s for s in raw_scope if isinstance(s, str))
+    if facility_id and facility_id not in facility_scope:
+        facility_scope.append(facility_id)
+
+    is_global = "administrator" in norm_roles or "admin" in norm_roles or tenant_type == "RegulatoryAuthority"
+
+    return {
+        "tenant_type": tenant_type,
+        "facility_id": facility_id,
+        "supplier_id": supplier_id,
+        "facility_scope": facility_scope,
+        "is_global": is_global,
+        "roles": norm_roles,
+    }
