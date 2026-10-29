@@ -223,11 +223,18 @@ public sealed class AuthController : ControllerBase
                     .ToListAsync(cancellationToken)
             : new List<UserFacilityResponse>();
 
+        var tenantType = _currentUserService.TenantType.ToString();
+        var facilityId = _currentUserService.FacilityId;
+        var supplierId = _currentUserService.SupplierId;
+
         return Ok(new
         {
             userId,
             email,
             roles,
+            tenantType,
+            facilityId,
+            supplierId,
             facilities
         });
     }

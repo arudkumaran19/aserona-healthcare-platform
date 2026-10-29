@@ -7,19 +7,25 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using System.Security.Cryptography;
 
+using Microsoft.EntityFrameworkCore;
+using Aserona.Api.Infrastructure.Persistence;
+
 namespace Aserona.Api.Features.Auth.Services;
 
 public sealed class JwtTokenService
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly JwtConfiguration _configuration;
+    private readonly AseronaDbContext? _dbContext;
 
     public JwtTokenService(
         UserManager<ApplicationUser> userManager,
-        JwtConfiguration configuration)
+        JwtConfiguration configuration,
+        AseronaDbContext? dbContext = null)
     {
         _userManager = userManager;
         _configuration = configuration;
+        _dbContext = dbContext;
     }
 
     public async Task<(string AccessToken, DateTime ExpiresAt)> CreateAccessTokenAsync(
@@ -32,8 +38,32 @@ public sealed class JwtTokenService
             new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
             new(JwtRegisteredClaimNames.Email, user.Email ?? string.Empty),
             new(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new(ClaimTypes.Email, user.Email ?? string.Empty)
+            new(ClaimTypes.Email, user.Email ?? string.Empty),
+            new("tenant_type", user.TenantType.ToString())
         };
+
+        if (user.FacilityId.HasValue)
+        {
+            claims.Add(new Claim("facility_id", user.FacilityId.Value.ToString()));
+        }
+
+        if (user.SupplierId.HasValue)
+        {
+            claims.Add(new Claim("supplier_id", user.SupplierId.Value.ToString()));
+        }
+
+        if (_dbContext != null)
+        {
+            var facilityIds = await _dbContext.UserFacilities
+                .Where(uf => uf.UserId == user.Id)
+                .Select(uf => uf.FacilityId)
+                .ToListAsync();
+
+            foreach (var fid in facilityIds)
+            {
+                claims.Add(new Claim("facility_scope", fid.ToString()));
+            }
+        }
 
         claims.AddRange(
             roles.Select(role => new Claim(ClaimTypes.Role, role)));

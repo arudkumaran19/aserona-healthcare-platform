@@ -77,6 +77,17 @@ public static class SeedUsers
 
         foreach (var u in defaultUsers)
         {
+            var (tenantType, primaryFacilityId, supplierId) = u.Email switch
+            {
+                "admin@aserona.com" => (TenantType.RegulatoryAuthority, (Guid?)null, (Guid?)null),
+                "manager@aserona.com" => (TenantType.Hospital, (Guid?)SeedData.CentralFacilityId, (Guid?)null),
+                "user@aserona.com" => (TenantType.Hospital, (Guid?)SeedData.CentralFacilityId, (Guid?)null),
+                "store@aserona.com" => (TenantType.Hospital, (Guid?)SeedData.CentralFacilityId, (Guid?)null),
+                "officer@aserona.com" => (TenantType.Hospital, (Guid?)SeedData.EastHospitalFacilityId, (Guid?)null),
+                "supplier@aserona.com" => (TenantType.Supplier, (Guid?)null, (Guid?)SeedData.Supplier1Id),
+                _ => (TenantType.Hospital, (Guid?)null, (Guid?)null)
+            };
+
             var user = await userManager.FindByEmailAsync(u.Email);
             if (user is null)
             {
@@ -85,7 +96,10 @@ public static class SeedUsers
                     Id = Guid.NewGuid(),
                     UserName = u.Email,
                     Email = u.Email,
-                    EmailConfirmed = true
+                    EmailConfirmed = true,
+                    TenantType = tenantType,
+                    FacilityId = primaryFacilityId,
+                    SupplierId = supplierId
                 };
 
                 var createRes = await userManager.CreateAsync(user, defaultPassword);
@@ -97,6 +111,11 @@ public static class SeedUsers
             }
             else
             {
+                user.TenantType = tenantType;
+                user.FacilityId = primaryFacilityId;
+                user.SupplierId = supplierId;
+                await userManager.UpdateAsync(user);
+
                 // Ensure default password works
                 var validPass = await userManager.CheckPasswordAsync(user, defaultPassword);
                 if (!validPass)

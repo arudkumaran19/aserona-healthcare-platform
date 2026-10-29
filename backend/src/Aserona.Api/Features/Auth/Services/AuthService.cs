@@ -110,7 +110,10 @@ public sealed class AuthService
             expiresAt,
             user.Id,
             user.Email!,
-            new[] { role });
+            new[] { role },
+            user.TenantType,
+            user.FacilityId,
+            user.SupplierId);
     }
 
     public async Task<LoginResponse?> LoginAsync(
@@ -155,7 +158,10 @@ public sealed class AuthService
             expiresAt,
             user.Id,
             user.Email!,
-            roles.ToArray());
+            roles.ToArray(),
+            user.TenantType,
+            user.FacilityId,
+            user.SupplierId);
     }
     public async Task<LoginResponse?> RefreshAsync(
         RefreshTokenRequest request,
@@ -193,7 +199,10 @@ public sealed class AuthService
             expiresAt,
             user.Id,
             user.Email!,
-            roles.ToArray());
+            roles.ToArray(),
+            user.TenantType,
+            user.FacilityId,
+            user.SupplierId);
     }
     public async Task LogoutAsync(
         LogoutRequest request,

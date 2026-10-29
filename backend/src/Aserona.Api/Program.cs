@@ -182,6 +182,7 @@ builder.Services.AddScoped<SupplierService>();
 builder.Services.AddScoped<ProcurementService>();
 builder.Services.AddScoped<DeliveryService>();
 builder.Services.AddScoped<CurrentUserService>();
+builder.Services.AddScoped<ITenantContext>(sp => sp.GetRequiredService<CurrentUserService>());
 builder.Services.AddScoped<FacilityAuthorizationService>();
 builder.Services.AddScoped<PolicyValidationService>();
 builder.Services.AddHttpContextAccessor();
@@ -254,6 +255,7 @@ builder.Services.AddAuthorization(options =>
         policy.RequireAssertion(ctx =>
         {
             if (ctx.User.Identity?.IsAuthenticated != true) return false;
+            if (ctx.User.FindFirst("tenant_type")?.Value == "Supplier") return false;
             return ctx.User.IsInRole(Constants.Roles.Admin) ||
                    ctx.User.IsInRole("Administrator") ||
                    ctx.User.IsInRole(Constants.Roles.FacilityManager) ||
@@ -282,6 +284,18 @@ builder.Services.AddAuthorization(options =>
             if (ctx.User.Identity?.IsAuthenticated != true) return false;
             return ctx.User.IsInRole(Constants.Roles.Admin) ||
                    ctx.User.IsInRole("Administrator");
+        }));
+
+    // 6. Supplier Portal Access: Strictly restricted to Supplier Officers and Administrators
+    options.AddPolicy("SupplierPortalAccess", policy =>
+        policy.RequireAssertion(ctx =>
+        {
+            if (ctx.User.Identity?.IsAuthenticated != true) return false;
+            return ctx.User.IsInRole(Constants.Roles.Admin) ||
+                   ctx.User.IsInRole("Administrator") ||
+                   ctx.User.IsInRole("SupplierOfficer") ||
+                   ctx.User.IsInRole("SUPPLIER_OFFICER") ||
+                   ctx.User.FindFirst("tenant_type")?.Value == "Supplier";
         }));
 });
 
