@@ -166,7 +166,7 @@ Based on comprehensive verification across all 10 stages:
 5. **Agent Safety & Healthcare Ethics:** The 5-agent LangGraph system enforces non-clinical boundaries and human approval checkpoints.
 6. **Documentation & Demonstration:** All 10 documentation deliverables are complete, cohesive, and cross-referenced.
 
-*Note:* In accordance with mandatory release gate rules, this status authorizes review of the release candidate and presentation in academic/viva demonstrations. Actual deployment to cloud production infrastructure requires separate, explicit authorization from project stakeholders.
+*Note:* In accordance with mandatory release gate rules, this status authorizes review of the release candidate and presentation in stakeholder demonstrations. Actual deployment to cloud production infrastructure requires separate, explicit authorization from project stakeholders.
 
 ---
 

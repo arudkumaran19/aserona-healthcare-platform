@@ -123,7 +123,7 @@ These identifiers are internal architectural dependencies. Renaming them would r
 1. **Credential Exposure Status**:
    - Regex scan across all tracked files confirms **zero live API keys, JWT secrets, or PostgreSQL passwords** in Git tracking.
    - Root `.env` and `agent-service/.env` have been sanitized to template placeholders (`your_gemini_primary_api_key_here`).
-   - Hardcoded viva test JWT tokens in `demonstration_runner.py` and `e2e_verification.py` were replaced with dynamically signed keys; both files are ignored by git.
+   - Hardcoded demonstration test JWT tokens in `demonstration_runner.py` and `e2e_verification.py` were replaced with dynamically signed keys; both files are ignored by git.
    - **Recommendation**: Ensure original Google Gemini API keys exposed in the old academic repository history are revoked and rotated in Google AI Studio.
 2. **Dependency Vulnerability Fixes**:
    - `web/package.json`: Patched CVE-2026-93749 via `overrides: { "source-map-js": "^1.2.2" }`.

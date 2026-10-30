@@ -72,7 +72,7 @@ Positive:
 Negative:
 
 - Riverpod is a dependency beyond the Flutter SDK, and every member must understand
-  `Provider`, `FutureProvider`, `StateNotifierProvider` and `ProviderScope` for the viva.
+  `Provider`, `FutureProvider`, `StateNotifierProvider` and `ProviderScope` for the platform architecture.
 - `ProviderScope` must wrap the application root, so a missing scope is a runtime error
   rather than a compile error.
 
