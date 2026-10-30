@@ -711,3 +711,46 @@ All four technical tiers have been independently verified with zero failures acr
 - **Phase 06 Promotion:** Authorized, committed in 4 structured atomic commits (`fe8405b`, `448ccd3`, `f152995`, `e0cff5d`), and pushed cleanly to `aserona/main`.
 - **Phase 07 Governance:** Changes are staged and documented in compliance with pre-implementation and post-implementation gates. Zero unauthorized commits, pushes, or live deployments have occurred.
 - **Release Classification:** **READY FOR CONTROLLED STAGING RELEASE**.
+
+---
+
+## 15. Phase 08: Industrial Edge & Mobile Hardening
+
+### 15.1 Architectural Objective & Operational Boundaries
+Phase 08 elevates the Flutter mobile application into an industrial-grade operational platform for hospital warehouses, central distribution centers, and field cold-chain operations. Strict boundaries are maintained:
+- **Non-Clinical Boundary:** Operations are strictly confined to logistics, batch tracking, package verification, and thermal telemetry. Zero clinical, diagnostic, or dosage logic is introduced.
+- **Authoritative Backend Invariant:** Edge devices and AI agents cannot independently adjust authoritative stock balances, bypass approval gates, or release quarantined items. All edge transactions are queued requests subject to central ASP.NET Core validation.
+
+### 15.2 Industrial Hardware Barcode Scanning Abstraction
+- **Universal Hardware Adapter Layer:** Implemented `IScannerAdapter` decoupling Flutter logic from specific OEM scanner engines.
+- **OEM Intent Integrations:** Directly captures broadcast intents via Android native `MainActivity.kt` without vendor SDK dependencies:
+  - Zebra DataWedge (`com.aserona.SCAN_BROADCAST`)
+  - Honeywell Mobility Edge (`com.honeywell.decode.intent.action.EDIT_DATA`)
+  - Camera Fallback (`mobile_scanner` / ZXing)
+- **GS1 Healthcare DataMatrix Parser:** Compliant with GS1 General Specifications, extracting GTIN-14 `(01)`, Expiration Date `(17)` with `00` day month-end resolution, Batch/Lot `(10)`, Serial `(21)`, and variable-length FNC1 (`\x1D`) group separators.
+- **Operational Ergonomics:** 600ms deduplication debounce and tactile haptic feedback (`HapticFeedback.mediumImpact`).
+
+### 15.3 Bluetooth Low Energy (BLE) Cold-Chain Telemetry
+- **Standard GATT Parsing:** Ingests standard Bluetooth SIG environmental characteristics:
+  - GATT `0x2A6E` (Temperature): 16-bit signed integer in units of $0.01^\circ\text{C}$.
+  - GATT `0x2A1C` (Temperature Measurement): IEEE 11073 32-bit FLOAT.
+- **WHO Safe Thermal Corridor:** Continuous surveillance against $+2.0^\circ\text{C}$ to $+8.0^\circ\text{C}$ thresholds (configurable for frozen and ultra-cold $-80^\circ\text{C}$ supplies).
+- **Automated Quarantine Escalation:** Thermal excursions emit alerts, trigger UI modal confirmations, and dispatch authoritative `PUT /api/v1/coldchain/quarantine` requests.
+
+### 15.4 Offline-First Synchronization & Backend Idempotency
+- **Persistent Local Queue:** Durable local FIFO storage capturing pending receiving, dispatch, and telemetry mutations.
+- **Deterministic Idempotency:** Mobile client injects an immutable UUID into the `X-Idempotency-Key` header on mutating requests. Backend `IdempotencyMiddleware` caches responses for a 24-hour sliding window, detecting retries and replaying responses with `X-Idempotency-Replay: true`.
+- **Conflict Handling (No Last-Write-Wins):** Stale operations encountering modified upstream state receive `HTTP 409 Conflict`, halting automated retries and flagging items for supervisor review without overwriting central stock state.
+
+### 15.5 Enterprise Mobile Security & Device Integrity
+- **Biometric Challenge:** Protects privileged warehouse workflows (quarantine, batch release) via Android `BiometricPrompt` and iOS `LAContext` with device PIN fallback.
+- **Device Integrity Probing:** Detects unauthorized root binaries (`/system/bin/su`, `/system/xbin/su`, Magisk) and non-release build tags (`test-keys`).
+- **Screen Protection:** Enforces `FLAG_SECURE` in production builds to prevent screenshot capture and task-switcher memory exposure of consignment manifests.
+
+### 15.6 Verification Matrix
+- **Mobile Tests:** 112 / 112 passed (+19 tests for scanner, BLE, offline queue, and security).
+- **Mobile Static Analysis:** 0 issues, 0 warnings.
+- **Backend Tests:** 283 / 283 unit tests passed (including `IdempotencyMiddlewareTests.cs`), 625 / 625 total backend tests.
+- **Monorepo Total:** 1,401 / 1,401 automated tests passing.
+- **Governance Gate:** Strictly staged in working tree; zero unauthorized commits, pushes, or deployments.
+
