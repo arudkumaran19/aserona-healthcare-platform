@@ -2,6 +2,18 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Aserona.Api.Features.Workflow.DTOs;
 
+/// <summary>Phase 02 Stage E – active screen context forwarded from the React frontend.</summary>
+public sealed class ViewportContextDto
+{
+    public string CurrentRoute { get; set; } = string.Empty;
+    public string PageCategory { get; set; } = string.Empty;
+    public string? FocusedEntityId { get; set; }
+    public string? FocusedEntityName { get; set; }
+    public string? FocusedEntityType { get; set; }
+    public string? SelectedFacilityId { get; set; }
+    public string? SelectedFacilityName { get; set; }
+}
+
 public sealed class StartWorkflowRequest
 {
     [Required]
@@ -26,6 +38,9 @@ public sealed class StartWorkflowRequest
 
     /// <summary>Locale preference, default en-US.</summary>
     public string Locale { get; set; } = "en-US";
+
+    /// <summary>Phase 02 Stage E – active screen context forwarded to the agent coordinator.</summary>
+    public ViewportContextDto? ViewportContext { get; set; }
 
 
     // Compatibility fields for redistribution TransferService

@@ -144,6 +144,14 @@ public sealed class AgentGateway : IAgentGateway
                 parametersDict["user_id"] = workflowRun.InitiatedByUserId.Value.ToString();
             }
 
+            // Phase 02 Stage E – extract viewport_context from params dict before building payload
+            object? viewportContextPayload = null;
+            if (parametersDict.TryGetValue("viewport_context", out var vcRaw) && vcRaw is not null)
+            {
+                viewportContextPayload = vcRaw;
+                parametersDict.Remove("viewport_context");
+            }
+
             var payload = new
             {
                 objective = workflowRun.Objective,
@@ -151,7 +159,8 @@ public sealed class AgentGateway : IAgentGateway
                 medicine_id = workflowRun.MedicineId?.ToString(),
                 workflow_id = workflowRun.Id.ToString(),
                 workflow_type = workflowRun.WorkflowType,
-                parameters = parametersDict
+                parameters = parametersDict,
+                viewport_context = viewportContextPayload
             };
 
             using var request = new HttpRequestMessage(HttpMethod.Post, "/api/coordinator/run")

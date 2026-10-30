@@ -621,6 +621,20 @@ public sealed class WorkflowService : IWorkflowService
             : new Dictionary<string, object>();
         if (!string.IsNullOrWhiteSpace(userRole)) runContextDict["user_role"] = userRole;
         if (userId.HasValue) runContextDict["user_id"] = userId.Value.ToString();
+        // Phase 02 Stage E – embed viewport context so AgentGateway can forward it
+        if (request.ViewportContext is not null)
+        {
+            runContextDict["viewport_context"] = new
+            {
+                current_route = request.ViewportContext.CurrentRoute,
+                page_category = request.ViewportContext.PageCategory,
+                focused_entity_id = request.ViewportContext.FocusedEntityId,
+                focused_entity_name = request.ViewportContext.FocusedEntityName,
+                focused_entity_type = request.ViewportContext.FocusedEntityType,
+                selected_facility_id = request.ViewportContext.SelectedFacilityId,
+                selected_facility_name = request.ViewportContext.SelectedFacilityName,
+            };
+        }
 
         var run = new WorkflowRun
         {

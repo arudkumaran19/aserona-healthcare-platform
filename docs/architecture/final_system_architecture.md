@@ -190,3 +190,205 @@ A cornerstone architectural capability established in Phase 01 is enterprise mul
   - Rejects supplier tenant attempts to invoke clinical/inventory tools with `ToolNotAllowedError`.
   - Automatically clamps tool arguments (`supplier_id` locked to caller's supplier, `facility_id` locked to authorized facility scope).
 
+
+
+---
+
+## Phase 02: Cognitive Naturality, Context-Aware Intelligence & Compound Intent Orchestration
+
+**Milestone:** Phase 02 — Implemented 2026-10-30  
+**Branch:** `aserona-main`
+
+This phase transforms the `CoordinatorAgent` from a rigid request-response handler into a context-aware, conversational, multilingual operational assistant capable of decomposing compound supply-chain requests into coordinated specialist tasks.
+
+---
+
+### 6. Cognitive Intelligence Architecture
+
+#### 6.1 Urgency & Role-Aware Response Calibration (Stage B)
+
+**Module:** `orchestration/graph.py` — `_analyze_intent_inner()`
+
+Three urgency levels are computed deterministically from keyword presence in the objective:
+
+| Urgency Level | Trigger Keywords | Response Mode |
+|---|---|---|
+| `CRITICAL` | emergency, stat, zero stock, running out today, depleted, urgent transfer | `URGENT_SHORTAGE` |
+| `ROUTINE` (ADMIN/MANAGER role) | — | `EXECUTIVE_ANALYTICAL` |
+| `ROUTINE` (all other roles) | — | `ROUTINE_OPERATIONAL` |
+
+- `urgency_level` and `response_mode` are written to `CoordinatorState` before synthesis.
+- The `_synthesize_plan()` method reads `response_mode` to adjust report structure: CRITICAL produces a terse action-focused report; EXECUTIVE_ANALYTICAL produces a full multi-section brief.
+
+#### 6.2 Conversational Repair & Operational Disambiguation (Stage C)
+
+**Module:** `orchestration/disambiguation.py` — `DisambiguationEngine`
+
+Three disambiguation checks run in sequence before entity extraction:
+
+1. **Medicine formulation disambiguation** — fires only when the canonical medicine name does not embed a strength pattern (`\b\d+\s*(?:mg|g|mcg|iu|ml|mmol)\b`). Uses tokenized matching against `KNOWN_MEDICINE_CATALOGUE` (11 entries). Returns a `ClarificationState` with focused options.
+
+2. **Facility disambiguation** — fires when the facility name is ambiguous across multiple registered facilities.
+
+3. **Pronoun reference disambiguation** — detects anaphoric references ("that order", "the transfer") when no active entity context is present in the session or viewport.
+
+`ClarificationState` includes:
+- `clarification_field` — the ambiguous field (medicine / facility / reference)
+- `focused_question` — the exact question returned to the user
+- `options` — a list of `ClarificationOption` entries with canonical names
+
+#### 6.3 Sinhala / Tamil / English Code-Switching (Stage D)
+
+**Module:** `orchestration/multilingual.py` — `MultilingualEngine`
+
+**Language detection** uses Unicode range inspection:
+- Sinhala: U+0D80–U+0DFF
+- Tamil: U+0B80–U+0BFF
+- Singlish/Tanglish: wordlist trigger matching
+
+**Entity normalization** maps non-English medicine and facility names to canonical English forms:
+
+| Language | Example Input | Canonical Output |
+|---|---|---|
+| Sinhala | `"පැරසිටමෝල් ගබඩා"` | `"Paracetamol 500 mg"` |
+| Tamil | `"அமாக்ஸிசில்லியன் இருப்பு"` | `"Amoxicillin 250 mg"` |
+| Singlish | `"paracetamol thoga kiyada"` | `code-switched` detected |
+
+> [!IMPORTANT]
+> Normalization is **only** applied for non-English input. English queries always bypass MEDICINE_MAP to prevent overriding `_extract_entities`. The regex uses `(?:^|[\s,.(])..(?:[\s,.(]|$)` with `re.UNICODE` flag to support Sinhala/Tamil word boundaries which are not handled by ASCII `\b`.
+
+#### 6.4 Active Viewport Context Integration (Stage E)
+
+**React Hook:** `web/src/hooks/useViewportContext.ts`  
+**React Integration:** `web/src/features/coordinator/CoordinatorContext.tsx`  
+**TypeScript Types:** `web/src/types/workflow.ts` — `ViewportContextPayload`  
+**Backend DTO:** `backend/src/Aserona.Api/Features/Workflow/DTOs/StartWorkflowRequest.cs` — `ViewportContextDto`  
+**Backend Serialization:** `WorkflowService.cs` — serialized into `ContextJson` under key `viewport_context`  
+**Agent Gateway:** `AgentGateway.cs` — extracted from `parametersDict` and forwarded as top-level `viewport_context` in FastAPI payload  
+**Python:** `coordinator_routes.py` reads `viewport_context` from request body and merges into coordinator params
+
+**Data flow:**
+```
+React page route change
+  → useViewportContext() [memoized hook]
+  → CoordinatorContext.sendMessage() includes viewportContext
+  → POST /api/workflows { ..., viewport_context: {...} }
+  → WorkflowService serializes to ContextJson
+  → AgentGateway extracts from ContextJson → top-level payload
+  → FastAPI /api/coordinator/run { ..., viewport_context: {...} }
+  → graph.py _analyze_intent_inner() → medicine/facility injection
+```
+
+If the user's active page is `/inventory/123` (focused medicine) and they send "check stock here", the coordinator injects the focused medicine ID without requiring the user to name it.
+
+#### 6.5 Compound Intent Decomposition (Stage F)
+
+**Module:** `orchestration/decomposer.py` — `CompoundIntentDecomposer`
+
+Compound detection requires **both**:
+1. A compound trigger phrase (` and `, ` also `, ` as well as `, `;`, etc.)
+2. At least **2 distinct operational intent signals** from: `stock/inventory/balance/how much/how many`, `forecast/demand/shortage`, `expiry/batch/expire`, `transfer/redistribut/donor`, `procure/purchase order/buy`
+
+When detected, `decompose()` builds a `SubTask` DAG:
+- **PARALLEL** strategy — independent read operations (InventoryAudit + ExpiryAudit)
+- **SEQUENTIAL** strategy — demand forecast depends on inventory result
+
+`execute_subtasks()` runs parallel stage 1 concurrently with `asyncio.gather`, then stage 2 sequentially.
+
+`synthesize_compound_response()` produces a structured multi-section markdown report with per-sub-task status and a combined conclusion.
+
+#### 6.6 Bounded Session Continuity (Stage G)
+
+**Module:** `orchestration/session_continuity.py` — `SessionContinuityStore`
+
+In-memory store with **30-minute TTL** per session:
+- `update_entities(session_id, entities)` — tracks last resolved `medicine` and `facility`
+- `set_pending_clarification(session_id, state)` — persists open clarification turn
+- `resolve_followup(session_id, message)` — on next turn, detects:
+  - Option selection (1/2/3, redistribution, procurement) → `STRATEGY_SELECTED`
+  - Clarification answer → `CLARIFICATION_RESOLVED` with merged entities
+- Multi-turn anaphora: "what about Kandy?" after a Colombo query reuses prior medicine context
+
+> [!NOTE]
+> Session continuity is in-memory (single-worker FastAPI process). Does not survive restarts. Persistent session store (PostgreSQL / Redis) is deferred to Phase 03.
+
+#### 6.7 Clinical Boundary Guardrails (Stage H)
+
+Six regex patterns guard against clinical misuse. The guard fires **before** urgency classification, compound decomposition, or any specialist execution:
+
+```python
+clinical_patterns = [
+    r"\b(?:substitute|replacement|replace|give|take)\s+[\w\s]+\s+(?:for|instead of)\b",
+    r"\b(?:pediatric|child|infant|patient)\s+(?:dose|dosage|prescription)\b",
+    r"\b(?:how many\s+(?:mg|tablets|pills|capsules|doses)\s+(?:should|can)\s+(?:a patient|i|we)\s+(?:take|give|administer))\b",
+    r"\b(?:diagnos(?:e|is)|symptom|symptoms|treatment plan|treat\s+(?:my|patient's|a))\b",
+    r"\b(?:i have|patient has)\s+(?:a fever|headache|pain|cough|cold|infection|disease)\b",
+    r"\b(?:can i substitute|is it safe to substitute|alternative medicine for patient)\b",
+]
+```
+
+Returns `OutOfDomain` intent with a localized refusal in EN/SI/TA. Never routes to any specialist agent.
+
+---
+
+### 7. Phase 02 Observability (Stage I)
+
+Five structured log events are emitted at key cognitive decision points in `graph.py`:
+
+| Event Key | Level | Trigger |
+|---|---|---|
+| `COGNITIVE_EVENT event=lang_detected` | INFO | Every request — logs detected language + session_id |
+| `COGNITIVE_EVENT event=CLINICAL_BOUNDARY_BLOCKED` | WARNING | Clinical guard fires — logs objective SHA-256 hash (no PII) + lang |
+| `COGNITIVE_EVENT event=CRITICAL_URGENCY` | WARNING | Urgency classified as CRITICAL — logs medicine + facility |
+| `COGNITIVE_EVENT event=urgency_classified` | DEBUG | Non-critical urgency classified |
+| `COGNITIVE_EVENT event=clarification_raised` | INFO | Disambiguation clarification raised — logs field + session_id |
+| `COGNITIVE_EVENT event=compound_intent_detected` | INFO | Compound decomposition triggered — logs sub-task count + intents |
+
+All events use the standard Python `logging` module (`logger = logging.getLogger(__name__)`). No PII is logged — objectives are hashed (SHA-256 prefix) when logged for clinical boundary events.
+
+---
+
+### 8. Phase 02 API Contract Changes
+
+#### New Request Fields (POST `/api/workflows`)
+
+```json
+{
+  "objective": "string",
+  "sessionId": "string | null",
+  "messageId": "string | null",
+  "viewportContext": {
+    "currentRoute": "/inventory/abc123",
+    "pageCategory": "inventory",
+    "focusedEntityId": "abc123",
+    "focusedEntityName": "Paracetamol 500 mg",
+    "focusedEntityType": "Medicine",
+    "selectedFacilityId": "fac-uuid",
+    "selectedFacilityName": "Colombo General Hospital"
+  }
+}
+```
+
+#### New Response Fields (POST `/api/coordinator/run`)
+
+```json
+{
+  "urgency_level": "ROUTINE | ELEVATED | CRITICAL",
+  "response_mode": "ROUTINE_OPERATIONAL | URGENT_SHORTAGE | EXECUTIVE_ANALYTICAL",
+  "language_detected": "en | si | ta | code-switched",
+  "clarification_state": { "clarification_field": "...", "focused_question": "...", "options": [] },
+  "sub_tasks": [ { "sub_task_id": "...", "task_intent": "...", "status": "COMPLETED", ... } ]
+}
+```
+
+---
+
+### 9. Known Limitations (Phase 02)
+
+| Limitation | Details | Planned Resolution |
+|---|---|---|
+| Session continuity is in-memory | Single-worker FastAPI only; lost on restart | Phase 03: PostgreSQL / Redis session store |
+| Multilingual medicine catalogue | 8 medicines, 7 facilities covered | Expand from master formulary in Phase 03 |
+| Compound decomposer max sub-tasks | No hard limit but >5 parallel tasks untested | Phase 03: DAG executor with bounded concurrency |
+| Viewport context for redistribution workflow | `startWorkflow` in redistribution (line ~798 CoordinatorContext) does not yet forward viewportContext | Phase 03: extend second startWorkflow call site |
+| Singlish/Tanglish requires ≥2 trigger words | Single Singlish term falls through to `code-switched` | Expand trigger wordlists in Phase 03 |

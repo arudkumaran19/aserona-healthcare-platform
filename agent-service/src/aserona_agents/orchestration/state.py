@@ -26,12 +26,19 @@ class CoordinatorState(TypedDict, total=False):
     workflow_id: str | None
     workflow_type: str
     parameters: dict[str, Any]
+    user_role: str  # FACILITY_MANAGER | STORE_OFFICER | SUPPLIER_OFFICER | ADMIN
+    viewport_context: dict[str, Any] | None
 
     # Stage 2 & 3: Security & Intent Classification
     security_status: str
     security_flags: list[str]
     risk_level: str
     intent: str
+    urgency_level: str  # ROUTINE | ELEVATED | CRITICAL
+    response_mode: str  # URGENT_SHORTAGE | ROUTINE_OPERATIONAL | EXECUTIVE_ANALYTICAL
+    language_detected: str  # en | si | ta | code-switched
+    clarification_state: dict[str, Any] | None
+    sub_tasks: list[dict[str, Any]] | None
 
     # Stage 4: Structured Execution Plan
     plan: list[str]

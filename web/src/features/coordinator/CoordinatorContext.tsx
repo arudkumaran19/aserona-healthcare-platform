@@ -13,6 +13,8 @@ import { procurementApi } from "@/services/procurementApi";
 import { queryClient } from "@/app/queryClient";
 import type { WorkflowRun } from "@/types/workflow";
 import { useAuth } from "@/features/auth/AuthContext";
+// Phase 02 Stage E – viewport context hook
+import { useViewportContext } from "@/hooks/useViewportContext";
 import { ALL_SCENARIOS, getScenariosForRoles } from "./scenarios";
 import type { ChatMessage, ChatSession, SampleScenario } from "./types";
 import {
@@ -102,6 +104,8 @@ const CoordinatorContext = createContext<CoordinatorContextValue | undefined>(un
 
 export function CoordinatorProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
+  // Phase 02 Stage E – capture active viewport context for coordinator
+  const viewportContext = useViewportContext();
   const userId = user?.userId ? String(user.userId) : undefined;
   const userRoles = user?.roles ?? [];
 
@@ -423,6 +427,8 @@ export function CoordinatorProvider({ children }: { children: ReactNode }) {
           workflowType,
           sessionId,
           messageId: userMsgId,
+          // Phase 02 Stage E – forward active screen context to the coordinator
+          viewportContext: viewportContext ?? undefined,
         });
 
         const assistantMsg = buildAssistantMessage(run, userMsgId);

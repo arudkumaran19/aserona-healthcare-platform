@@ -90,12 +90,14 @@ class CoordinatorRunRequest(BaseModel):
     workflow_id: str | None = None
     workflow_type: str = "ShortageResolution"
     parameters: dict[str, Any] | None = None
+    viewport_context: dict[str, Any] | None = None
 
 
 class CoordinatorChatRequest(BaseModel):
     message: str
     facility_id: str | None = None
     context: dict[str, Any] | None = None
+    viewport_context: dict[str, Any] | None = None
 
 
 @coordinator_router.post("/run")
@@ -109,13 +111,17 @@ async def run_coordinator(
     user_token = _extract_user_token(x_user_token, authorization)
     _authorise(user_token, has_valid_internal_token=valid_internal)
 
+    params = dict(request.parameters or {})
+    if request.viewport_context:
+        params["viewport_context"] = request.viewport_context
+
     agent = CoordinatorAgent()
     return await agent.run(
         objective=request.objective,
         facility_id=request.facility_id,
         medicine_id=request.medicine_id,
         workflow_type=request.workflow_type,
-        parameters=request.parameters,
+        parameters=params,
     )
 
 
@@ -131,11 +137,15 @@ async def chat_coordinator(
     # Conversational chat requires an authenticated user token
     _authorise(user_token, has_valid_internal_token=False)
 
+    chat_params = dict(request.context or {})
+    if request.viewport_context:
+        chat_params["viewport_context"] = request.viewport_context
+
     agent = CoordinatorAgent()
     result = await agent.run(
         objective=request.message,
         facility_id=request.facility_id,
-        parameters=request.context,
+        parameters=chat_params,
     )
     return {
         "reply": result.get("final_recommendation", ""),
@@ -160,6 +170,11 @@ async def chat_coordinator(
         "next_steps": result.get("next_steps", []),
         "risk_level": result.get("risk_level"),
         "security_status": result.get("security_status"),
+        "urgency_level": result.get("urgency_level", "ROUTINE"),
+        "response_mode": result.get("response_mode", "ROUTINE_OPERATIONAL"),
+        "language_detected": result.get("language_detected", "en"),
+        "clarification_state": result.get("clarification_state"),
+        "sub_tasks": result.get("sub_tasks"),
     }
 
 

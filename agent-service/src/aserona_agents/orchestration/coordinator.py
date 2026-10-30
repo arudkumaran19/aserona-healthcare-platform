@@ -73,6 +73,9 @@ class CoordinatorAgent:
         org_id = organization_id or params.get("organization_id")
         auth_facilities = authorized_facility_ids or params.get("authorized_facility_ids") or ([] if not facility_id else [facility_id])
 
+        role_param = str(params.get("user_role", "")).upper()
+        viewport_param = params.get("viewport_context")
+
         initial_state: CoordinatorState = {
             "task_id": assigned_task_id,
             "requester_id": req_id,
@@ -83,10 +86,17 @@ class CoordinatorAgent:
             "medicine_id": medicine_id,
             "workflow_type": workflow_type,
             "parameters": params,
+            "user_role": role_param or "STORE_OFFICER",
+            "viewport_context": viewport_param,
             "risk_level": "LOW_READ_ONLY",
             "security_status": "ALLOW",
             "security_flags": [],
             "intent": "",
+            "urgency_level": "ROUTINE",
+            "response_mode": "ROUTINE_OPERATIONAL",
+            "language_detected": "en",
+            "clarification_state": None,
+            "sub_tasks": None,
             "plan": [],
             "structured_plan": None,
             "current_step": 0,
@@ -165,6 +175,11 @@ class CoordinatorAgent:
                 "conflicts": final_state.get("conflicts", []),
                 "unresolved_exceptions": final_state.get("unresolved_exceptions", []),
                 "next_steps": final_state.get("next_steps", []),
+                "urgency_level": final_state.get("urgency_level", "ROUTINE"),
+                "response_mode": final_state.get("response_mode", "ROUTINE_OPERATIONAL"),
+                "language_detected": final_state.get("language_detected", "en"),
+                "clarification_state": final_state.get("clarification_state"),
+                "sub_tasks": final_state.get("sub_tasks"),
                 "errors": final_state.get("errors", []),
             }
         except Exception as ex:

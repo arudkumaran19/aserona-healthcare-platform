@@ -63,7 +63,18 @@ export interface WorkflowRun {
   initiatedAt?: string;
 }
 
-
+// Phase 02 – Stage E: Viewport context payload forwarded from the React hook
+// to the backend and onward to the agent service.
+// Note: optional fields use `string | null` to match the ViewportContext hook return type.
+export interface ViewportContextPayload {
+  currentRoute: string;
+  pageCategory: string;
+  focusedEntityId?: string | null;
+  focusedEntityName?: string | null;
+  focusedEntityType?: string | null;
+  selectedFacilityId?: string | null;
+  selectedFacilityName?: string | null;
+}
 
 export interface StartWorkflowRequest {
   objective?: string;
@@ -78,6 +89,8 @@ export interface StartWorkflowRequest {
   shortageQuantity?: number;
   initiatorUserId?: string;
   additionalContext?: string;
+  /** Phase 02 Stage E – active screen context supplied to the CoordinatorAgent */
+  viewportContext?: ViewportContextPayload;
 }
 
 
@@ -92,4 +105,3 @@ export interface ApprovalRequest {
   approverUserId: string;
   decisionNotes?: string;
 }
-

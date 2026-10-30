@@ -6,6 +6,7 @@ import datetime
 
 import json
 
+import hashlib
 import logging
 
 import os
@@ -75,6 +76,10 @@ from aserona_agents.tools.demand_tools import DemandToolClient
 from aserona_agents.tools.inventory_tools import InventoryBackend
 
 from aserona_agents.prompts import get_prompt_loader
+from aserona_agents.orchestration.disambiguation import DisambiguationEngine, ClarificationState
+from aserona_agents.orchestration.multilingual import MultilingualEngine
+from aserona_agents.orchestration.decomposer import CompoundIntentDecomposer, SubTask
+from aserona_agents.orchestration.session_continuity import SessionContinuityStore
 
 
 
@@ -850,49 +855,221 @@ class CoordinatorWorkflow:
 
         self.loop_guard.step("analyze_intent")
 
-
-
         objective = state.get("objective", "")
-
         clean_objective = InputGuard.sanitize(objective) if hasattr(InputGuard, "sanitize") else objective
-
         params = state.get("parameters", {}) or {}
 
+        # ── Stage D: Detect script / language ──
+        detected_lang = MultilingualEngine.detect_language(clean_objective)
+        state["language_detected"] = detected_lang
+        # Stage I: Observability – language detection event
+        logger.info(
+            "COGNITIVE_EVENT event=lang_detected lang=%s session_id=%s",
+            detected_lang,
+            (params.get("session_id") or ""),
+        )
 
+        # ── Stage G: Bounded Operational Continuity ──
+        session_id = params.get("session_id") or state.get("parameters", {}).get("session_id")
+        followup_res = SessionContinuityStore.resolve_followup(session_id, clean_objective)
+        if followup_res:
+            if followup_res["resolved_type"] == "CLARIFICATION_RESOLVED":
+                clean_objective = followup_res["original_request"]
+                if followup_res.get("entities", {}).get("medicine"):
+                    params["medicine_name"] = followup_res["entities"]["medicine"]
+                if followup_res.get("entities", {}).get("facility"):
+                    params["facility_name"] = followup_res["entities"]["facility"]
+            elif followup_res["resolved_type"] == "STRATEGY_SELECTED":
+                strat = followup_res["strategy"]
+                params["selected_strategy"] = strat
+
+        # ── Stage D: Multilingual entity normalization ──
+        multi_norm = MultilingualEngine.normalize_entities(clean_objective)
+        if multi_norm.get("medicine") and not params.get("medicine_name"):
+            params["medicine_name"] = multi_norm["medicine"]
+        if multi_norm.get("facility") and not params.get("facility_name"):
+            params["facility_name"] = multi_norm["facility"]
+
+        # ── Stage E: Active Viewport Context integration ──
+        viewport = params.get("viewport_context") or state.get("viewport_context")
+        if isinstance(viewport, dict):
+            focused_name = viewport.get("focusedEntityName") or viewport.get("focusedEntityId")
+            focused_type = viewport.get("focusedEntityType")
+            selected_fac = viewport.get("selectedFacilityName") or viewport.get("selectedFacilityId")
+            if focused_name and (focused_type == "Medicine" or any(m in str(focused_name).lower() for m in ["amoxicillin", "paracetamol", "azithromycin", "mg", "tablet", "capsule"])):
+                if not params.get("medicine_name") and not any(m in clean_objective.lower() for m in ["paracetamol", "amoxicillin", "azithromycin", "ibuprofen", "metformin"]):
+                    params["medicine_name"] = focused_name
+            if selected_fac and not params.get("facility_name") and not any(f in clean_objective.lower() for f in ["colombo", "kandy", "jaffna", "central", "northside", "eastview", "westgate"]):
+                params["facility_name"] = selected_fac
 
         # Merge facility_id/medicine_id from top-level state
-
         if state.get("facility_id") and not params.get("facility_id"):
-
             params["facility_id"] = state.get("facility_id")
-
         if state.get("medicine_id") and not params.get("medicine_id"):
-
             params["medicine_id"] = state.get("medicine_id")
 
-
-
         entities = self._extract_entities(clean_objective, params)
-
         medicine = entities["medicine"]
-
         facility = entities["facility"]
-
         horizon = entities["horizon_days"]
 
-
+        SessionContinuityStore.update_entities(session_id, {"medicine": medicine, "facility": facility})
 
         lower_obj = clean_objective.lower().strip()
 
+        # ── Stage H: Strict Clinical Decision Support & Prescribing Refusal Guard ──
+        clinical_patterns = [
+            r"\b(?:substitute|replacement|replace|give|take)\s+(?:[\w\s]+)\s+(?:for|instead of)\b",
+            r"\b(?:pediatric|child|infant|patient)\s+(?:dose|dosage|prescription)\b",
+            r"\b(?:how many\s+(?:mg|tablets|pills|capsules|doses)\s+(?:should|can)\s+(?:a patient|i|we)\s+(?:take|give|administer))\b",
+            r"\b(?:diagnos(?:e|is)|symptom|symptoms|treatment plan|treat\s+(?:my|patient's|a))\b",
+            r"\b(?:i have|patient has)\s+(?:a fever|headache|pain|cough|cold|infection|disease)\b",
+            r"\b(?:can i substitute|is it safe to substitute|alternative medicine for patient)\b",
+        ]
+        import re
+        if any(re.search(pat, lower_obj) for pat in clinical_patterns):
+            refusal_msg = MultilingualEngine.get_clinical_refusal(detected_lang)
+            # Stage I: Observability - clinical boundary blocked
+            logger.warning(
+                "COGNITIVE_EVENT event=CLINICAL_BOUNDARY_BLOCKED objective_hash=%s lang=%s session_id=%s",
+                hashlib.sha256(clean_objective.encode()).hexdigest()[:16],
+                detected_lang,
+                (params.get("session_id") or ""),
+            )
+            return {
+                "objective": clean_objective,
+                "intent": "OutOfDomain",
+                "plan": ["Step 1: [Clinical Safety Gate] Non-clinical boundary enforced: clinical diagnosis, prescribing, and drug substitution rejected."],
+                "final_recommendation": f"{refusal_msg}\n\nFor operational stock levels, batch expiries, or supplier lead times for formulary medicines, please ask an operational supply question.",
+                "scope_classification": "OUT_OF_DOMAIN",
+                "response_detail": "concise",
+                "requires_approval": False,
+                "current_step": 1,
+                "status": "SUCCESS",
+                "errors": state.get("errors", []),
+            }
+
+        # ── Stage B: Urgency and Role-Aware Calibration ──
+        is_critical_urgency = any(k in lower_obj for k in [
+            "emergency", "stat", "critical shortage", "immediate transfer", "running out today",
+            "zero stock", "depleted", "urgent transfer", "critical emergency"
+        ])
+        urgency = "CRITICAL" if is_critical_urgency else "ROUTINE"
+        state["urgency_level"] = urgency
+        # Stage I: Observability - urgency classification
+        if urgency == "CRITICAL":
+            logger.warning(
+                "COGNITIVE_EVENT event=CRITICAL_URGENCY session_id=%s medicine=%s facility=%s",
+                (params.get("session_id") or ""),
+                params.get("medicine_name", ""),
+                params.get("facility_name", ""),
+            )
+        else:
+            logger.debug(
+                "COGNITIVE_EVENT event=urgency_classified urgency=%s session_id=%s",
+                urgency,
+                (params.get("session_id") or ""),
+            )
+
+        user_role = str(params.get("user_role", state.get("user_role", ""))).upper()
+        if urgency == "CRITICAL":
+            response_mode = "URGENT_SHORTAGE"
+        elif "ADMIN" in user_role or "MANAGER" in user_role:
+            response_mode = "EXECUTIVE_ANALYTICAL"
+        else:
+            response_mode = "ROUTINE_OPERATIONAL"
+        state["response_mode"] = response_mode
+
+        # ── Stage C: Pronoun Reference Disambiguation without active viewport ──
+        has_active_viewport_entity = bool(isinstance(viewport, dict) and (viewport.get("focusedEntityId") or viewport.get("focusedEntityName")))
+        pronoun_ambig = DisambiguationEngine.check_pronoun_reference_ambiguity(clean_objective, "GeneralInquiry", has_active_viewport_entity, session_id)
+        if pronoun_ambig:
+            # Stage I: Observability - clarification raised
+            logger.info(
+                "COGNITIVE_EVENT event=clarification_raised field=%s session_id=%s",
+                pronoun_ambig.clarification_field,
+                (session_id or ""),
+            )
+            return {
+                "objective": clean_objective,
+                "intent": "Clarification",
+                "plan": ["Step 1: [Disambiguation] Pronoun reference lacks active context entity; request specific reference ID."],
+                "final_recommendation": pronoun_ambig.focused_question,
+                "clarification_state": pronoun_ambig.to_dict(),
+                "scope_classification": "SUPPORTED_WITH_CLARIFICATION",
+                "response_detail": "concise",
+                "requires_approval": False,
+                "current_step": 1,
+                "status": "SUCCESS",
+                "errors": state.get("errors", []),
+            }
+
         selected_strategy = str(params.get("selected_strategy", "")).lower().strip()
-
         has_transfer_qty = bool(params.get("transfer_quantity") and "transfer_quantity" in params)
-
         has_procure_qty = bool(params.get("procurement_quantity") and "procurement_quantity" in params)
-
         workflow_type = state.get("workflow_type", "ShortageResolution")
-
         is_apply_strategy = "apply strategy:" in lower_obj or "selected strategy" in lower_obj
+
+        # ── Stage F: Compound Intent Decomposer ──
+        if CompoundIntentDecomposer.is_compound(clean_objective) and not is_apply_strategy and not selected_strategy:
+            subtasks = CompoundIntentDecomposer.decompose(clean_objective, entities)
+            # Stage I: Observability – compound intent detected
+            logger.info(
+                "COGNITIVE_EVENT event=compound_intent_detected sub_task_count=%d intents=%s session_id=%s",
+                len(subtasks),
+                [st.task_intent for st in subtasks],
+                (params.get("session_id") or ""),
+            )
+            if len(subtasks) >= 2:
+                async def _inv_exec(p: dict[str, Any]) -> dict[str, Any]:
+                    st = dict(state)
+                    st["parameters"] = {**params, **p}
+                    st["medicine_id"] = p.get("medicine_id")
+                    st["facility_id"] = p.get("facility_id")
+                    res = await self._audit_inventory(st)
+                    return res.get("inventory_data") or {}
+
+                async def _dem_exec(p: dict[str, Any]) -> dict[str, Any]:
+                    st = dict(state)
+                    st["parameters"] = {**params, **p}
+                    res = await self._analyze_demand(st)
+                    return res.get("shortage_analysis") or {}
+
+                async def _redist_exec(p: dict[str, Any]) -> dict[str, Any]:
+                    st = dict(state)
+                    st["parameters"] = {**params, **p}
+                    res = await self._evaluate_redistribution(st)
+                    return res.get("redistribution_proposal") or {}
+
+                async def _procur_exec(p: dict[str, Any]) -> dict[str, Any]:
+                    st = dict(state)
+                    st["parameters"] = {**params, **p}
+                    res = await self._evaluate_procurement(st)
+                    return res.get("procurement_proposal") or {}
+
+                executors = {
+                    "InventoryAudit": _inv_exec,
+                    "ExpiryAudit": _inv_exec,
+                    "DemandForecast": _dem_exec,
+                    "RedistributionEvaluation": _redist_exec,
+                    "ProcurementEvaluation": _procur_exec,
+                }
+
+                executed_subtasks = await CompoundIntentDecomposer.execute_subtasks(subtasks, executors)
+                compound_rec = CompoundIntentDecomposer.synthesize_compound_response(executed_subtasks, medicine, facility)
+
+                return {
+                    "objective": clean_objective,
+                    "intent": "ShortageAnalysis",
+                    "plan": [f"Step {i+1}: [{st.target_specialist}] {st.task_intent} for {medicine}" for i, st in enumerate(executed_subtasks)],
+                    "final_recommendation": compound_rec,
+                    "sub_tasks": [st.to_dict() for st in executed_subtasks],
+                    "response_detail": "standard",
+                    "requires_approval": False,
+                    "current_step": len(executed_subtasks),
+                    "status": "SUCCESS",
+                    "errors": state.get("errors", []),
+                }
 
 
 
@@ -1557,8 +1734,6 @@ class CoordinatorWorkflow:
 
         if is_simple_stock_query and not is_apply_strategy and not selected_strategy and workflow_type not in ["ShortageAnalysis", "AutonomousProcurement", "StockRedistribution", "CombinedResolution"]:
 
-            # Phase 3: if the simple stock query has no medicine specified, ask for it.
-
             medicine_explicitly_present = medicine != "Essential Medicine" or params.get("medicine_name") or params.get("medicine_id")
 
             if not medicine_explicitly_present:
@@ -1589,6 +1764,25 @@ class CoordinatorWorkflow:
 
                     "errors": state.get("errors", []),
 
+                }
+
+            # ── Stage C: Check medicine formulation ambiguity (e.g. Amoxicillin without strength) ──
+            med_ambig = DisambiguationEngine.check_medicine_ambiguity(medicine, clean_objective, "InventoryAudit", session_id)
+            if med_ambig:
+                SessionContinuityStore.set_pending_clarification(session_id, med_ambig)
+                return {
+                    "objective": clean_objective,
+                    "intent": "Clarification",
+                    "plan": ["Step 1: [Disambiguation] Request matches multiple formulations; prompt user for specific strength."],
+                    "final_recommendation": med_ambig.focused_question,
+                    "clarification_state": med_ambig.to_dict(),
+                    "scope_classification": "SUPPORTED_WITH_CLARIFICATION",
+                    "missing_parameters": ["medicine_formulation"],
+                    "response_detail": "concise",
+                    "requires_approval": False,
+                    "current_step": 1,
+                    "status": "SUCCESS",
+                    "errors": state.get("errors", []),
                 }
 
             return {
@@ -4127,21 +4321,39 @@ class CoordinatorWorkflow:
 
 
 
-            full_rec = (
+            urgency_lvl = state.get("urgency_level", "ROUTINE")
+            resp_mode = state.get("response_mode", "ROUTINE_OPERATIONAL")
 
-                f"{facility} currently has {usable_stock:g} {unit}s of {medicine} available, against a minimum requirement of {min_stock:g} {unit}s. "
-
-                f"At the observed consumption rate of {daily_rate:.1f} {unit}s per day, the available stock represents approximately {days_supply:.1f} days of supply. "
-
-                f"The forecast indicates a potential deficit of {deficit:g} {unit}s over the next {horizon} days. "
-
-                f"{donor_findings} {supplier_findings} "
-
-                f"Based on these findings, redistribution may offer immediate relief within hours from regional donor stock, while procurement provides replenishment for the full forecasted deficit. "
-
-                f"No transfer or purchase order has been authorized or executed. Please choose a resolution strategy below to proceed:"
-
-            )
+            if urgency_lvl == "CRITICAL" or resp_mode == "URGENT_SHORTAGE":
+                full_rec = (
+                    f"🚨 **CRITICAL SHORTAGE ALERT: {medicine}**\n\n"
+                    f"- **Facility:** {facility}\n"
+                    f"- **Usable Balance:** {usable_stock:g} {unit}s ({days_supply:.1f} days of supply remaining)\n"
+                    f"- **Critical Deficit:** {deficit:g} {unit}s required within {horizon} days\n"
+                    f"- **Immediate Transfer Action:** {donor_findings}\n"
+                    f"- **Replenishment Sourcing:** {supplier_findings}\n\n"
+                    f"⚡ *Immediate Operational Action:* No purchase order or transfer is executed automatically. "
+                    f"Please choose a resolution strategy below to proceed immediately:"
+                )
+            elif resp_mode == "EXECUTIVE_ANALYTICAL":
+                full_rec = (
+                    f"### Executive Supply Summary: {medicine} ({facility})\n\n"
+                    f"- **Inventory Health:** {usable_stock:g} {unit}s on-hand against safety threshold of {min_stock:g} {unit}s ({days_supply:.1f} days remaining).\n"
+                    f"- **Demand Exposure:** Burn rate of {daily_rate:.1f} {unit}s/day with projected {horizon}-day deficit of {deficit:g} {unit}s.\n"
+                    f"- **Redistribution Assessment:** {donor_findings}\n"
+                    f"- **Procurement Assessment:** {supplier_findings}\n\n"
+                    f"**Strategic Guidance:** Redistribution offers immediate local deficit mitigation, whereas autonomous procurement restores inventory buffer. "
+                    f"No transfer or purchase order has been authorized or executed. Please choose a resolution strategy below to proceed:"
+                )
+            else:
+                full_rec = (
+                    f"{facility} currently has {usable_stock:g} {unit}s of {medicine} available, against a minimum requirement of {min_stock:g} {unit}s. "
+                    f"At the observed consumption rate of {daily_rate:.1f} {unit}s per day, the available stock represents approximately {days_supply:.1f} days of supply. "
+                    f"The forecast indicates a potential deficit of {deficit:g} {unit}s over the next {horizon} days. "
+                    f"{donor_findings} {supplier_findings} "
+                    f"Based on these findings, redistribution may offer immediate relief within hours from regional donor stock, while procurement provides replenishment for the full forecasted deficit. "
+                    f"No transfer or purchase order has been authorized or executed. Please choose a resolution strategy below to proceed:"
+                )
 
 
 
