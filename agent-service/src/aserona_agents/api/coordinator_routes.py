@@ -149,6 +149,7 @@ async def chat_coordinator(
     )
     return {
         "reply": result.get("final_recommendation", ""),
+        "structured_ui": result.get("structured_ui"),
         "plan": result.get("plan", []),
         "requires_approval": result.get("requires_approval", False),
         "approval_type": result.get("approval_type"),

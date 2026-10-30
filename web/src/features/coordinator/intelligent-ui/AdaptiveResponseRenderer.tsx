@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import type { ChatMessage } from "../types";
 import { MarkdownMessage } from "../MarkdownMessage";
 import { MessageToolbar } from "./MessageToolbar";
@@ -12,7 +12,44 @@ import {
 import { DecisionProposalCard } from "./DecisionProposalCard";
 import { MultiFacilityCatalogueView } from "./MultiFacilityCatalogueView";
 import { ExpiryBatchTable, type ExpiryAuditData } from "./ExpiryBatchTable";
+import { TransferLiveMap, type TransferLiveMapData } from "./TransferLiveMap";
+import { DualSignatureModalCard as DualSignatureModal, type DualSignatureCardData } from "./DualSignatureModal";
+import { Renderer as OpenUIRenderer } from "@openuidev/react-lang";
+import { aseronaOpenUILibrary } from "./openuiLibrary";
+import { AlertCircle, AlertTriangle, Sparkles } from "lucide-react";
 import "../coordinator.css";
+
+// ─── Phase 03 Strongly-Typed Structured UI Contract ──────────────────────────
+
+export interface ResponseMetadata {
+  status: "success" | "partial" | "error";
+  is_partial?: boolean;
+  timestamp?: string;
+  correlation_id?: string;
+  errors?: string[];
+}
+
+export interface StructuredUIResponse {
+  schema_version: string;
+  message: string;
+  response_type?: "openui" | "plain_text" | "hybrid";
+  ui_component?: string | null;
+  openui_lang?: string | null;
+  component_props?: Record<string, any> | null;
+  follow_up_chips?: string[];
+  response_metadata?: ResponseMetadata;
+}
+
+// ─── Stage D: Strict Allowlist Component Registry ────────────────────────────
+
+const ALLOWED_COMPONENTS = new Set([
+  "MedicineStockCard",
+  "MultiFacilityCatalogueView",
+  "TransferLiveMap",
+  "DualSignatureModal",
+  "ExpiryBatchTable",
+  "ContextualFollowUps",
+]);
 
 interface AdaptiveResponseRendererProps {
   message: ChatMessage;
@@ -30,6 +67,7 @@ export function AdaptiveResponseRenderer({
   className = "",
 }: AdaptiveResponseRendererProps) {
   const isUser = message.sender === "user";
+  const [openUIParseError, setOpenUIParseError] = useState<string | null>(null);
 
   // Parse structured data safely from workflow run
   const parsedData = useMemo(() => {
@@ -43,15 +81,40 @@ export function AdaptiveResponseRenderer({
     }
   }, [message.workflowRun]);
 
-  // Extract catalogue items either from structured payload or from markdown table in text
+  // Extract structured UI payload (Phase 03 contract)
+  const structuredUI: StructuredUIResponse | null = useMemo(() => {
+    if (!parsedData) return null;
+    if (parsedData.schema_version && parsedData.message) {
+      return parsedData as StructuredUIResponse;
+    }
+    if (parsedData.structured_ui && typeof parsedData.structured_ui === "object") {
+      return parsedData.structured_ui as StructuredUIResponse;
+    }
+    return null;
+  }, [parsedData]);
+
+  // Component allowlist resolution with safe fallback
+  const resolvedComponent = useMemo(() => {
+    if (!structuredUI?.ui_component) return null;
+    const name = structuredUI.ui_component;
+    if (!ALLOWED_COMPONENTS.has(name)) {
+      console.warn(`[AdaptiveResponseRenderer] Unknown or unauthorized UI component identifier '${name}' rejected. Falling back to safe text.`);
+      return null;
+    }
+    return name;
+  }, [structuredUI]);
+
+  // Extract catalogue items for legacy / markdown fallback
   const catalogueList: CatalogueItem[] | null = useMemo(() => {
+    if (structuredUI?.ui_component === "MultiFacilityCatalogueView" && structuredUI.component_props?.items) {
+      return structuredUI.component_props.items;
+    }
     if (parsedData?.inventory_data?.catalogue && parsedData.inventory_data.catalogue.length > 0) {
       return parsedData.inventory_data.catalogue;
     }
     if (parsedData?.catalogue && parsedData.catalogue.length > 0) {
       return parsedData.catalogue;
     }
-    // Parse from markdown table if present in message text
     const text = message.text || "";
     if (text.includes("|") && (text.includes("On Hand") || text.includes("Available") || text.includes("Min Stock"))) {
       const lines = text.split("\n").map((l) => l.trim()).filter((l) => l.startsWith("|") && l.endsWith("|"));
@@ -82,11 +145,13 @@ export function AdaptiveResponseRenderer({
       }
     }
     return null;
-  }, [parsedData, message.text]);
+  }, [parsedData, message.text, structuredUI]);
 
-  // Extract structured domain entities with multi-schema fallback
-  const inventoryData: MedicineStockData | null = useMemo(() => {
-    // If this is a catalogue query or multi-medicine table, do NOT render single medicine card
+  // Extract inventory data for legacy fallback
+  const legacyInventoryData: MedicineStockData | null = useMemo(() => {
+    if (structuredUI?.ui_component === "MedicineStockCard" && structuredUI.component_props) {
+      return structuredUI.component_props as MedicineStockData;
+    }
     if (catalogueList && catalogueList.length > 0) return null;
 
     const rawInv = parsedData?.inventory_data || parsedData?.inventoryData;
@@ -113,7 +178,6 @@ export function AdaptiveResponseRenderer({
         facility_breakdown: rawInv.facility_breakdown || parsedData?.inventory_data?.facility_breakdown,
       };
     }
-    // Check root level of parsedData (e.g. from .NET deterministic fallback)
     if (parsedData?.not_found) return null;
     if (parsedData && parsedData.medicine && parsedData.medicine !== "Essential Pharmaceutical" && (parsedData.usableStock !== undefined || parsedData.stock_on_hand !== undefined)) {
       const stock = Number(parsedData.usableStock ?? parsedData.stock_on_hand ?? 0);
@@ -131,35 +195,20 @@ export function AdaptiveResponseRenderer({
         facility_breakdown: parsedData.facility_breakdown || parsedData.inventory_data?.facility_breakdown,
       };
     }
-    // Grounded extraction from authoritative message text when available
-    const text = message.text || "";
-    if (text.toLowerCase().includes("not registered") || text.toLowerCase().includes("cannot retrieve stock") || text.toLowerCase().includes("not found")) {
-      return null;
-    }
-    const stockMatch = text.match(/(?:has\s+)?(\d+(?:\.\d+)?)\s*(capsules?|tablets?|units?|vials?|bottles?|boxes?)?\s+of\s+([A-Za-z0-9\s]+?)\s+available[^\d]*?(?:minimum|threshold)[^\d]*?(\d+(?:\.\d+)?)/i)
-      || text.match(/has\s+(\d+(?:\.\d+)?)\s*(capsules?|tablets?|units?|vials?|bottles?|boxes?)?\s+of\s+([A-Za-z0-9\s]+?)\s+available/i);
+    return null;
+  }, [parsedData, catalogueList, structuredUI]);
 
-    if (stockMatch) {
-      const avail = parseFloat(stockMatch[1]);
-      const unit = stockMatch[2] || "units";
-      const med = stockMatch[3].trim();
-      const minThresh = stockMatch[4] ? parseFloat(stockMatch[4]) : 50;
-      const facMatch = text.match(/^([A-Za-z0-9\s]+?(?:Hospital|Clinic|Facility|Dispensary))\s+currently/i);
-      const fac = facMatch ? facMatch[1].trim() : (text.includes("Colombo") ? "Colombo General Hospital" : "Central Facility");
-      return {
-        medicine: med,
-        facility: fac,
-        stock_on_hand: avail,
-        available_stock: avail,
-        reserved_stock: 0,
-        minimum_stock_threshold: minThresh,
-        unit,
-        stock_status: avail < minThresh ? "CRITICAL_DEFICIT" : "NORMAL",
-        active_batches: [],
-      };
+  // Extract expiry data for legacy fallback
+  const legacyExpiryData: ExpiryAuditData | null = useMemo(() => {
+    if (structuredUI?.ui_component === "ExpiryBatchTable" && structuredUI.component_props) {
+      return structuredUI.component_props as ExpiryAuditData;
+    }
+    const rawInv = parsedData?.inventory_data || parsedData?.inventoryData;
+    if (rawInv?.expiry_audit === true && rawInv.expiring_batches) {
+      return rawInv as ExpiryAuditData;
     }
     return null;
-  }, [parsedData, message.text, catalogueList]);
+  }, [parsedData, structuredUI]);
 
   const shortageData = useMemo(() => {
     if (catalogueList && catalogueList.length > 0) return null;
@@ -183,44 +232,37 @@ export function AdaptiveResponseRenderer({
   const procurProposal = parsedData?.procurement_proposal || parsedData?.procurementProposal || null;
   const intent = parsedData?.intent || message.intent || message.workflowRun?.workflowType;
 
-  // Extract expiry audit data (ExpiryAudit intent)
-  const expiryAuditData: ExpiryAuditData | null = useMemo(() => {
-    const rawInv = parsedData?.inventory_data || parsedData?.inventoryData;
-    if (rawInv?.expiry_audit === true && rawInv.expiring_batches) {
-      return rawInv as ExpiryAuditData;
-    }
-    return null;
-  }, [parsedData]);
-
   // Medicine & facility names
   const medicineName =
-    inventoryData?.medicine ||
+    legacyInventoryData?.medicine ||
     parsedData?.medicine_name ||
     parsedData?.medicine ||
     "Requested Medicine";
   const facilityName =
-    inventoryData?.facility ||
+    legacyInventoryData?.facility ||
     parsedData?.facility_name ||
     parsedData?.facility ||
     "Facility";
 
-  // Determine whether to show analytical charts
+  // Analytical charts conditions
   const textLower = (message.text || "").toLowerCase();
   const showStockThresholdChart =
     !catalogueList &&
-    inventoryData &&
-    inventoryData.stock_on_hand !== undefined &&
-    inventoryData.minimum_stock_threshold !== undefined &&
+    !structuredUI &&
+    legacyInventoryData &&
+    legacyInventoryData.stock_on_hand !== undefined &&
+    legacyInventoryData.minimum_stock_threshold !== undefined &&
     (textLower.includes("chart") ||
       textLower.includes("stock vs minimum threshold") ||
       textLower.includes("threshold chart") ||
       textLower.includes("distinct facilit") ||
       textLower.includes("each facilit") ||
       textLower.includes("across facilit") ||
-      Boolean(inventoryData.facility_breakdown && inventoryData.facility_breakdown.length > 1));
+      Boolean(legacyInventoryData.facility_breakdown && legacyInventoryData.facility_breakdown.length > 1));
 
   const showDemandRunwayChart =
     !catalogueList &&
+    !structuredUI &&
     shortageData &&
     shortageData.daily_consumption_rate !== undefined &&
     shortageData.days_of_supply_remaining !== undefined &&
@@ -235,7 +277,6 @@ export function AdaptiveResponseRenderer({
       textLower.includes("runway chart") ||
       textLower.includes("forecast chart"));
 
-  // Format decision proposal type
   const proposalType =
     redistProposal?.feasible && procurProposal?.needed
       ? "combined"
@@ -245,8 +286,11 @@ export function AdaptiveResponseRenderer({
       ? "procurement"
       : null;
 
-  // Strip raw markdown tables/lists if interactive component is active to eliminate duplicate clutter
+  // Message content display
   const displayContent = useMemo(() => {
+    if (structuredUI?.message) {
+      return structuredUI.message;
+    }
     if (!message.text) return "";
     if (catalogueList && catalogueList.length > 0) {
       const stripped = message.text
@@ -255,18 +299,25 @@ export function AdaptiveResponseRenderer({
         .trim();
       return stripped || "Here are the available medicines with current stock levels compared to minimum thresholds across all facilities:";
     }
-    if (expiryAuditData) {
-      // If there are expiring batches, keep a clean high-level summary so the rich ExpiryBatchTable delivers the data without duplicate text clutter
-      if (expiryAuditData.total_expiring > 0) {
-        return `Authoritative batch expiry audit across registered healthcare facilities. Found **${expiryAuditData.total_expiring} expiring lots** within the next ${expiryAuditData.window_days} days (${expiryAuditData.batches_scanned} total batches scanned):`;
+    if (legacyExpiryData) {
+      if (legacyExpiryData.total_expiring > 0) {
+        return `Authoritative batch expiry audit across registered healthcare facilities. Found **${legacyExpiryData.total_expiring} expiring lots** within the next ${legacyExpiryData.window_days} days (${legacyExpiryData.batches_scanned} total batches scanned):`;
       }
-      return `All batches across our facilities are well within safe shelf life. No lots expiring within the next ${expiryAuditData.window_days} days (${expiryAuditData.batches_scanned} batches scanned).`;
+      return `All batches across our facilities are well within safe shelf life. No lots expiring within the next ${legacyExpiryData.window_days} days (${legacyExpiryData.batches_scanned} batches scanned).`;
     }
     return message.text;
-  }, [message.text, catalogueList, expiryAuditData]);
+  }, [message.text, catalogueList, legacyExpiryData, structuredUI]);
 
   return (
     <div className={`space-y-2 ${className}`}>
+      {/* Partial result disclaimer banner */}
+      {!isUser && structuredUI?.response_metadata?.is_partial && (
+        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px]">
+          <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-amber-600" />
+          <span>Notice: Partial operational response — some specialist metrics could not be verified from backend.</span>
+        </div>
+      )}
+
       {/* 1. Main Conversational Answer / Markdown */}
       <div className="text-slate-800 text-[13px] leading-relaxed">
         {isUser ? (
@@ -276,83 +327,151 @@ export function AdaptiveResponseRenderer({
         )}
       </div>
 
-      {/* 2. Structured Multi-Medicine Catalogue & Multi-Facility Threshold View (CatalogueQuery) */}
-      {!isUser && catalogueList && catalogueList.length > 0 && (
-        <MultiFacilityCatalogueView
-          items={catalogueList}
-          matrixData={parsedData?.inventory_data?.facility_matrix}
-          totalMedicines={parsedData?.inventory_data?.total_medicines}
-          activeFacilities={parsedData?.inventory_data?.active_facilities}
-          aboveThresholdCount={parsedData?.inventory_data?.above_threshold_count}
-          belowThresholdCount={parsedData?.inventory_data?.below_threshold_count}
-          onSelectMedicine={(medName) =>
-            onSelectPrompt?.(`What is the current stock of ${medName}?`)
-          }
-        />
+      {/* 2. Primary: OpenUI by Thesys Generative UI Engine */}
+      {!isUser && structuredUI?.openui_lang && !openUIParseError && (
+        <div className="my-2 border border-teal-100 rounded-xl p-0.5 bg-gradient-to-b from-teal-50/20 to-transparent">
+          <div className="flex items-center gap-1.5 px-3 py-1 text-[10px] text-teal-700 font-medium border-b border-teal-100/60 mb-1">
+            <Sparkles className="w-3 h-3 text-teal-600" />
+            <span>Generative Interface powered by OpenUI (Thesys)</span>
+          </div>
+          <OpenUIRenderer
+            response={structuredUI.openui_lang}
+            library={aseronaOpenUILibrary}
+            onError={(err: any) => {
+              console.warn("[OpenUI] Parser error, failing over to verified React archetype:", err);
+              setOpenUIParseError(String(err));
+            }}
+          />
+        </div>
       )}
 
-      {/* 2b. Expiry Batch Table (ExpiryAudit intent) */}
-      {!isUser && expiryAuditData && (
-        <ExpiryBatchTable
-          data={expiryAuditData}
-          onSelectMedicine={(medName) =>
-            onSelectPrompt?.(`What is the current stock of ${medName}?`)
-          }
-        />
+      {/* 2b. Secondary: Direct Validated Archetype Rendering (fallback if OpenUI Lang is absent or in failover) */}
+      {!isUser && resolvedComponent && structuredUI?.component_props && (!structuredUI.openui_lang || Boolean(openUIParseError)) && (
+        <div className="my-1.5">
+          {resolvedComponent === "MedicineStockCard" && (
+            <MedicineStockCard
+              data={structuredUI.component_props as MedicineStockData}
+              onQuickAction={onSelectPrompt}
+            />
+          )}
+
+          {resolvedComponent === "MultiFacilityCatalogueView" && (
+            <MultiFacilityCatalogueView
+              items={structuredUI.component_props.items || []}
+              matrixData={structuredUI.component_props.matrix_data}
+              totalMedicines={structuredUI.component_props.total_medicines}
+              activeFacilities={structuredUI.component_props.active_facilities}
+              aboveThresholdCount={structuredUI.component_props.above_threshold_count}
+              belowThresholdCount={structuredUI.component_props.below_threshold_count}
+              onSelectMedicine={(medName) =>
+                onSelectPrompt?.(`What is the current stock of ${medName}?`)
+              }
+            />
+          )}
+
+          {resolvedComponent === "TransferLiveMap" && (
+            <TransferLiveMap
+              data={structuredUI.component_props as TransferLiveMapData}
+              onQuickAction={onSelectPrompt}
+            />
+          )}
+
+          {resolvedComponent === "DualSignatureModal" && (
+            <DualSignatureModal
+              data={structuredUI.component_props as DualSignatureCardData}
+              onQuickAction={onSelectPrompt}
+            />
+          )}
+
+          {resolvedComponent === "ExpiryBatchTable" && (
+            <ExpiryBatchTable
+              data={structuredUI.component_props as ExpiryAuditData}
+              onSelectMedicine={(medName) =>
+                onSelectPrompt?.(`What is the current stock of ${medName}?`)
+              }
+            />
+          )}
+        </div>
       )}
 
-      {/* 3. Structured Single Medicine Stock Card (InventoryAudit / Shortage) — skip for expiry audit */}
-      {!isUser && inventoryData && !catalogueList && !expiryAuditData && inventoryData.stock_on_hand !== undefined && (
-        <MedicineStockCard
-          data={inventoryData}
-          onQuickAction={onSelectPrompt}
-        />
+      {/* 3. Backward Compatibility Fallbacks (when structured_ui is not provided) */}
+      {!isUser && !resolvedComponent && !structuredUI?.openui_lang && (
+        <>
+          {catalogueList && catalogueList.length > 0 && (
+            <MultiFacilityCatalogueView
+              items={catalogueList}
+              matrixData={parsedData?.inventory_data?.facility_matrix}
+              totalMedicines={parsedData?.inventory_data?.total_medicines}
+              activeFacilities={parsedData?.inventory_data?.active_facilities}
+              aboveThresholdCount={parsedData?.inventory_data?.above_threshold_count}
+              belowThresholdCount={parsedData?.inventory_data?.below_threshold_count}
+              onSelectMedicine={(medName) =>
+                onSelectPrompt?.(`What is the current stock of ${medName}?`)
+              }
+            />
+          )}
+
+          {legacyExpiryData && !catalogueList && (
+            <ExpiryBatchTable
+              data={legacyExpiryData}
+              onSelectMedicine={(medName) =>
+                onSelectPrompt?.(`What is the current stock of ${medName}?`)
+              }
+            />
+          )}
+
+          {legacyInventoryData && !catalogueList && !legacyExpiryData && legacyInventoryData.stock_on_hand !== undefined && (
+            <MedicineStockCard
+              data={legacyInventoryData}
+              onQuickAction={onSelectPrompt}
+            />
+          )}
+
+          {showDemandRunwayChart && shortageData && (
+            <DemandRunwayChart
+              medicine={medicineName}
+              usableStock={legacyInventoryData?.available_stock ?? 300}
+              dailyConsumptionRate={shortageData.daily_consumption_rate}
+              daysOfSupply={shortageData.days_of_supply_remaining}
+              forecastHorizonDays={shortageData.forecast_horizon_days || 30}
+              unit={legacyInventoryData?.unit || "units"}
+            />
+          )}
+
+          {showStockThresholdChart && legacyInventoryData && (
+            <StockThresholdChart
+              medicine={medicineName}
+              usableStock={legacyInventoryData.available_stock ?? legacyInventoryData.stock_on_hand}
+              reservedStock={legacyInventoryData.reserved_stock ?? 0}
+              minimumThreshold={legacyInventoryData.minimum_stock_threshold}
+              unit={legacyInventoryData.unit || "units"}
+              facilities={legacyInventoryData.facility_breakdown}
+            />
+          )}
+
+          {proposalType && (
+            <DecisionProposalCard
+              type={proposalType}
+              medicineName={medicineName}
+              redistribution={redistProposal}
+              procurement={procurProposal}
+            />
+          )}
+        </>
       )}
 
-      {/* 4. Analytical Charts (When data is present and helpful, NOT on catalogue queries) */}
-      {!isUser && !catalogueList && showDemandRunwayChart && (
-        <DemandRunwayChart
-          medicine={medicineName}
-          usableStock={inventoryData?.available_stock ?? 300}
-          dailyConsumptionRate={shortageData.daily_consumption_rate}
-          daysOfSupply={shortageData.days_of_supply_remaining}
-          forecastHorizonDays={shortageData.forecast_horizon_days || 30}
-          unit={inventoryData?.unit || "units"}
-        />
-      )}
-
-      {!isUser && !catalogueList && showStockThresholdChart && (
-        <StockThresholdChart
-          medicine={medicineName}
-          usableStock={inventoryData.available_stock ?? inventoryData.stock_on_hand}
-          reservedStock={inventoryData.reserved_stock ?? 0}
-          minimumThreshold={inventoryData.minimum_stock_threshold}
-          unit={inventoryData.unit || "units"}
-          facilities={inventoryData.facility_breakdown}
-        />
-      )}
-
-      {/* 5. Structured Action / Proposal Card (Redistribution / Procurement) */}
-      {!isUser && proposalType && (
-        <DecisionProposalCard
-          type={proposalType}
-          medicineName={medicineName}
-          redistribution={redistProposal}
-          procurement={procurProposal}
-        />
-      )}
-
-      {/* 6. Contextual Follow-Up Suggestions */}
+      {/* 4. Contextual Follow-Up Suggestions / Chips */}
       {!isUser && onSelectPrompt && (
         <ContextualFollowUps
           intent={intent}
           medicineName={medicineName}
           facilityName={facilityName}
+          chips={structuredUI?.follow_up_chips}
           onSelectPrompt={onSelectPrompt}
         />
       )}
 
-      {/* 7. Action Toolbar (Copy, Timestamp, Retry, Edit) */}
+      {/* 5. Action Toolbar */}
       <MessageToolbar
         textToCopy={message.text}
         timestamp={message.timestamp}

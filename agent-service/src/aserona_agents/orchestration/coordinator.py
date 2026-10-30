@@ -7,6 +7,7 @@ from uuid import uuid4
 from aserona_agents.llm.provider import LLMProvider
 from aserona_agents.orchestration.graph import CoordinatorWorkflow
 from aserona_agents.orchestration.state import CoordinatorState
+from aserona_agents.orchestration.ui_engine import UIEngine
 
 logger = logging.getLogger(__name__)
 
@@ -118,6 +119,7 @@ class CoordinatorAgent:
             "unresolved_exceptions": [],
             "next_steps": [],
             "final_recommendation": "",
+            "structured_ui": None,
             "response_detail": "standard",
             "execution_events": [],
             "status": "RUNNING",
@@ -142,6 +144,12 @@ class CoordinatorAgent:
             if not sub_agents:
                 sub_agents = ["Coordinator Agent"]
 
+            final_rec = final_state.get("final_recommendation", "")
+            structured_ui = final_state.get("structured_ui") or UIEngine.generate_ui_response(
+                final_state=final_state,
+                message_text=final_rec,
+            )
+
             return {
                 # Canonical & legacy contract fields
                 "intent": final_state.get("intent", "Clarification"),
@@ -150,7 +158,8 @@ class CoordinatorAgent:
                 "approval_type": final_state.get("approval_type"),
                 "approval_reason": final_state.get("approval_reason", ""),
                 "available_strategies": final_state.get("available_strategies"),
-                "final_recommendation": final_state.get("final_recommendation", ""),
+                "final_recommendation": final_rec,
+                "structured_ui": structured_ui,
                 "inventory_data": final_state.get("inventory_data"),
                 "shortage_analysis": final_state.get("shortage_analysis"),
                 "redistribution_proposal": final_state.get("redistribution_proposal"),
@@ -184,6 +193,22 @@ class CoordinatorAgent:
             }
         except Exception as ex:
             logger.error("CoordinatorAgent execution error: %s", ex, exc_info=True)
+            fail_rec = (
+                "I could not complete that check because the Aserona AI service "
+                "encountered an internal error. No stock figures, forecasts or "
+                "shortage results are reported and nothing was changed. "
+                "Please try again shortly; if it persists, contact support."
+            )
+            fail_state = {
+                "intent": "AgentFailure",
+                "status": "FAILED",
+                "errors": ["The agent orchestration failed internally. See the service log for the trace."],
+                "correlation_id": corr_id,
+            }
+            fail_ui = UIEngine.generate_ui_response(
+                final_state=fail_state,
+                message_text=fail_rec,
+            )
             return {
                 "intent": "AgentFailure",
                 "plan": [
@@ -193,12 +218,8 @@ class CoordinatorAgent:
                 "requires_approval": False,
                 "approval_type": None,
                 "approval_reason": "",
-                "final_recommendation": (
-                    "I could not complete that check because the Aserona AI service "
-                    "encountered an internal error. No stock figures, forecasts or "
-                    "shortage results are reported and nothing was changed. "
-                    "Please try again shortly; if it persists, contact support."
-                ),
+                "final_recommendation": fail_rec,
+                "structured_ui": fail_ui,
                 "status": "FAILED",
                 "errors": ["The agent orchestration failed internally. See the service log for the trace."],
                 "execution_events": [

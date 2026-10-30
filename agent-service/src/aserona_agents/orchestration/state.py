@@ -74,6 +74,7 @@ class CoordinatorState(TypedDict, total=False):
 
     # Stage 12: Communication & Final Output
     final_recommendation: str
+    structured_ui: dict[str, Any] | None  # Phase 03: strongly-typed generative UI contract
     status: str  # SUCCESS, PARTIAL, FAILED
     task_result_status: str  # SUCCESS, PARTIAL_RESULT, NEEDS_CLARIFICATION, REJECTED_BY_VALIDATION, etc.
     selected_capabilities: list[str]

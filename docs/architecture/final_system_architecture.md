@@ -392,3 +392,80 @@ All events use the standard Python `logging` module (`logger = logging.getLogger
 | Compound decomposer max sub-tasks | No hard limit but >5 parallel tasks untested | Phase 03: DAG executor with bounded concurrency |
 | Viewport context for redistribution workflow | `startWorkflow` in redistribution (line ~798 CoordinatorContext) does not yet forward viewportContext | Phase 03: extend second startWorkflow call site |
 | Singlish/Tanglish requires ≥2 trigger words | Single Singlish term falls through to `code-switched` | Expand trigger wordlists in Phase 03 |
+
+---
+
+## 10. Phase 03: Generative Intelligent UI & Adaptive Agent Experiences (OpenUI by Thesys)
+
+### 10.1 Architecture Overview & Technology Selection
+
+Phase 03 introduces generative, interactive user interfaces directly inside the conversational assistant using the open-source **OpenUI framework by Thesys** (`thesysdev/openui`, packages `@openuidev/*`).
+
+```mermaid
+flowchart TD
+    A["User Request + Viewport Context"] --> B["CoordinatorAgent Orchestrator"]
+    B --> C["Specialist Agents (Inventory, Demand, Procurement, Redistribution)"]
+    C --> D["Verified Operational Facts & Aggregated State"]
+    D --> E["UIEngine (orchestration/ui_engine.py)"]
+    E --> F["OpenUILangSerializer (Positional AST Generator)"]
+    F --> G["StructuredUIResponse Contract (v1.0)"]
+    G --> H["ASP.NET Core AgentGateway (C# Fallback & Serialization)"]
+    H --> I["React Frontend: AdaptiveResponseRenderer.tsx"]
+    I --> J{"Render Pathway"}
+    J -->|"Tier 1: OpenUI Lang"| K["OpenUI <Renderer /> + aseronaOpenUILibrary"]
+    J -->|"Tier 2: Direct Fallback"| L["Direct React Archetype Instantiation"]
+    J -->|"Tier 3: Plain Fallback"| M["Markdown Operational Text"]
+    K --> N["Interactive Verified Component (Leaflet, DualSignature, StockCard)"]
+    L --> N
+    N -->|"Authenticated Action Dispatch"| O[".NET Authoritative Backend (RBAC, Tenancy, 4-Eyes)"]
+```
+
+### 10.2 Installed Packages & Dependency Specifications
+
+* **Frontend Packages (`web/package.json`):**
+  * `@openuidev/react-lang` (`^1.0.2`): The official React renderer component `<Renderer />` from Thesys.
+  * `@openuidev/lang-core` (`^1.0.2`): The core AST parser, tokeniser, and `createLibrary` / `defineComponent` primitives.
+  * `zod` (`^4.6.7`): Runtime type validation for component properties.
+  * `leaflet` (`^1.9.4`) & `react-leaflet` (`^5.0.0`): Interactive real-time mapping for transfer routes and vehicle telemetry.
+* **Backend Packages & Modules:**
+  * Python: `pydantic` (`^2.7.0`) for structural contract verification and data boundary enforcement.
+  * .NET: `System.Text.Json` integrated in `AgentGateway.cs` for v1.0 schema compliance on deterministic fallbacks.
+
+### 10.3 The Six Sanctioned Component Archetypes
+
+To eliminate prompt injection and arbitrary script execution, the frontend compiles a closed, immutable component library (`aseronaOpenUILibrary` via `createLibrary`). Any component name not strictly on this allowlist is rejected:
+
+1. **`MedicineStockCard` (Archetype A):**
+   * Single-medicine stock summary displaying total available, reserved units, reorder points, critical threshold alerts, unit of measure, and active batch counts.
+2. **`MultiFacilityCatalogueView` (Archetype B):**
+   * Cross-facility comparative table showing stock levels across hospitals, provincial stores, and divisional health centers with transfer-recommendation indicators.
+3. **`TransferLiveMap` (Archetype C):**
+   * Leaflet-driven route tracking map displaying origin hospital, destination facility, current vehicle GPS coordinates, route distance, estimated transit time, and explicit telemetry freshness indicators (`live`, `stale`, `simulated`).
+4. **`DualSignatureModal` (Archetype D):**
+   * Separation-of-duties governance card for high-value purchase orders, emergency stock redistributions, or hazardous material disposals. Requires distinct authorized initiator and reviewer identities prior to state mutation.
+5. **`ExpiryBatchTable` (Archetype E):**
+   * Batch-level expiry risk matrix sorting lots into expired, high-risk (<30 days), medium-risk (<90 days), and normal tranches with automated quarantine and write-off triggers.
+6. **`ContextualFollowUps` (Archetype F):**
+   * Dynamic contextual chips allowing operational staff to trigger next-step sub-workflows with a single click without repetitive typing.
+
+### 10.4 OpenUI Lang Grammar & Serialization
+
+OpenUI Lang operates on a clean, line-oriented, positional expression grammar:
+```text
+root = MedicineStockCard("MED-001", "Amoxicillin 500mg Capsule", 4500, 500, 1000, 500, "Capsules", 3)
+```
+The `OpenUILangSerializer` safely maps typed Pydantic models into escaped OpenUI Lang strings. If an unapproved component is requested, the serializer raises `ValueError("Disallowed component archetype")` before any payload leaves the orchestration boundary.
+
+### 10.5 Fail-Safe Multi-Tier Rendering
+
+`AdaptiveResponseRenderer.tsx` guarantees that operational continuity is never interrupted:
+* **Tier 1 (OpenUI Lang):** Parsed and progressively rendered via `<OpenUIRenderer response={openuiLang} library={aseronaOpenUILibrary} />`.
+* **Tier 2 (Direct Component Fallback):** If OpenUI Lang parsing fails or encounters a syntax error, the renderer instantiates the underlying React component directly using validated `component_props`.
+* **Tier 3 (Plain Markdown Text):** If component rendering fails completely, the operational narrative is displayed as standard markdown with a subtle warning banner.
+
+### 10.6 Healthcare Operational & Security Boundaries
+
+1. **Strict Non-Clinical Scope:** The agent is strictly constrained to supply-chain operations (stock levels, purchase orders, logistics, expiry dates). It possesses zero diagnostic, therapeutic, or dosing tools.
+2. **Backend-Authoritative State:** Interactive UI components cannot mutate database state directly. All button clicks and approvals dispatch requests to authenticated .NET endpoints that re-verify tenant isolation, facility assignment, and RBAC permissions.
+3. **Four-Eyes Separation of Duties:** Dual-signature workflows enforce that the initial proposer cannot approve their own high-value transaction.
+4. **Telemetry Integrity:** The system explicitly distinguishes between live GPS tracking data, stale cached coordinates, and simulated route estimates to prevent misleading operational decisions.

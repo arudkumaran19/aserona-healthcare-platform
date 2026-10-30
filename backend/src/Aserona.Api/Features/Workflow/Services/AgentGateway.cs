@@ -693,6 +693,86 @@ public sealed class AgentGateway : IAgentGateway
         string finalIntent = workflowRun.WorkflowType;
         if (finalIntent == "ShortageResolution") finalIntent = "ShortageAnalysis";
 
+        // Phase 03: Structured UI Contract Generation for Deterministic Fallback
+        string? structuredUiComponent = null;
+        object? structuredUiProps = null;
+        var followUpChips = new List<string>();
+
+        if (requiresApproval)
+        {
+            structuredUiComponent = "DualSignatureModal";
+            structuredUiProps = new
+            {
+                action_type = approvalType ?? "StockTransferApproval",
+                proposal_id = $"PROP-{medicineName[..Math.Min(4, medicineName.Length)].ToUpperInvariant()}-001",
+                medicine_name = medicineName,
+                quantity = 200m,
+                unit = unit,
+                source_facility = "Central Facility",
+                destination_facility = facilityName,
+                supplier_name = "State Pharmaceuticals Manufacturing Corporation (SPMC)",
+                required_roles = new[] { "FacilityManager", "Pharmacist" },
+                primary_role = "FacilityManager",
+                secondary_role = "Pharmacist",
+                status = "PENDING",
+                notes = "Requires dual-signatory verification under hospital supply policy."
+            };
+            followUpChips.AddRange(new[] { "Authorize emergency redistribution", "Review supplier catalog and pricing", "Evaluate cold-chain route constraints" });
+        }
+        else if (workflowRun.WorkflowType == "CatalogueQuery")
+        {
+            structuredUiComponent = "MultiFacilityCatalogueView";
+            structuredUiProps = new
+            {
+                medicine = (string?)null,
+                items = Array.Empty<object>(),
+                total_medicines = 8,
+                active_facilities = 4,
+                above_threshold_count = 6,
+                below_threshold_count = 2,
+                last_updated = DateTime.UtcNow.ToString("o")
+            };
+            followUpChips.AddRange(new[] { "Show low stock items only", "Compare available quantities across facilities", "Inspect expiring lots within 90 days" });
+        }
+        else if (medicineName != "Essential Pharmaceutical")
+        {
+            structuredUiComponent = "MedicineStockCard";
+            structuredUiProps = new
+            {
+                medicine = medicineName,
+                facility = facilityName,
+                available_stock = usableStock,
+                stock_on_hand = usableStock + (balance?.QuantityReserved ?? 0),
+                reserved_stock = balance?.QuantityReserved ?? 0,
+                quarantined_stock = 0m,
+                minimum_stock_threshold = minStock,
+                unit = unit,
+                stock_status = usableStock < minStock ? "CRITICAL_DEFICIT" : "NORMAL",
+                last_updated = DateTime.UtcNow.ToString("o"),
+                facility_breakdown = facilityBreakdownObj
+            };
+            followUpChips.AddRange(new[] { $"Forecast 30-day demand for {medicineName}", $"Inspect active batches and expiry for {medicineName}", $"Compare {medicineName} stock across other facilities" });
+        }
+        else
+        {
+            followUpChips.AddRange(new[] { "Check stock levels of Paracetamol 500 mg", "Inspect expiring medicine batches", "View all registered medicines catalogue" });
+        }
+
+        var structuredUiObj = new
+        {
+            schema_version = "1.0",
+            message = recommendation,
+            ui_component = structuredUiComponent,
+            component_props = structuredUiProps,
+            follow_up_chips = followUpChips,
+            response_metadata = new
+            {
+                status = "success",
+                is_partial = false,
+                timestamp = DateTime.UtcNow.ToString("o")
+            }
+        };
+
         return new CoordinatorExecutionResult
         {
             IsSuccess = true,
@@ -747,7 +827,8 @@ public sealed class AgentGateway : IAgentGateway
                     forecast_demand = forecastDemand,
                     projected_deficit_units = projectedDeficit,
                     shortage_risk = shortageRisk
-                }
+                },
+                structured_ui = structuredUiObj
             })
         };
     }

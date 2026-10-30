@@ -1,10 +1,11 @@
 import React from "react";
 import { Sparkles, ArrowRight } from "lucide-react";
 
-interface ContextualFollowUpsProps {
+export interface ContextualFollowUpsProps {
   intent?: string;
   medicineName?: string;
   facilityName?: string;
+  chips?: string[];
   onSelectPrompt: (promptText: string) => void;
   disabled?: boolean;
 }
@@ -13,6 +14,7 @@ export function ContextualFollowUps({
   intent,
   medicineName,
   facilityName,
+  chips,
   onSelectPrompt,
   disabled = false,
 }: ContextualFollowUpsProps) {
@@ -21,113 +23,158 @@ export function ContextualFollowUps({
 
   let suggestions: { label: string; prompt: string }[];
 
-  switch (intent) {
-    case "InventoryAudit":
-      suggestions = [
-        {
-          label: `Forecast 30-day demand for ${med}`,
-          prompt: `What is the 30-day forecast demand and consumption rate for ${med}?`,
-        },
-        {
-          label: "View all medicine stocks",
-          prompt: "What medicines are available and what are their total stocks?",
-        },
-        {
-          label: `Check expiry batches for ${med}`,
-          prompt: `Inspect active batches and expiry schedule for ${med} at ${fac}`,
-        },
-      ];
-      break;
+  if (chips && chips.length > 0) {
+    suggestions = chips.map((c) => ({
+      label: c,
+      prompt: c,
+    }));
+  } else {
+    switch (intent) {
+      case "InventoryAudit":
+        suggestions = [
+          {
+            label: `Forecast 30-day demand for ${med}`,
+            prompt: `What is the 30-day forecast demand and consumption rate for ${med}?`,
+          },
+          {
+            label: "View all medicine stocks",
+            prompt: "What medicines are available and what are their total stocks?",
+          },
+          {
+            label: `Check expiry batches for ${med}`,
+            prompt: `Inspect active batches and expiry schedule for ${med} at ${fac}`,
+          },
+        ];
+        break;
 
-    case "CatalogueQuery":
-      suggestions = [
-        {
-          label: "Show low stock items only",
-          prompt: "Which registered medicines are currently below their minimum safety thresholds?",
-        },
-        {
-          label: "View facility-wise breakdown",
-          prompt: "Show the stock versus minimum threshold chart for distinct facilities",
-        },
-        {
-          label: "Generate procurement recommendations",
-          prompt: "Draft autonomous procurement proposals for medicines in critical deficit",
-        },
-        {
-          label: "Check expiry dates",
-          prompt: "Which batches across our facilities expire within the next 90 days?",
-        },
-      ];
-      break;
+      case "CatalogueQuery":
+        suggestions = [
+          {
+            label: "Show low stock items only",
+            prompt: "Which registered medicines are currently below their minimum safety thresholds?",
+          },
+          {
+            label: "View facility-wise breakdown",
+            prompt: "Show the stock versus minimum threshold chart for distinct facilities",
+          },
+          {
+            label: "Generate procurement recommendations",
+            prompt: "Draft autonomous procurement proposals for medicines in critical deficit",
+          },
+          {
+            label: "Check expiry dates",
+            prompt: "Which batches across our facilities expire within the next 90 days?",
+          },
+        ];
+        break;
 
-    case "DemandForecast":
-      suggestions = [
-        {
-          label: "Evaluate regional donor transfer",
-          prompt: `Find hospitals that can donate ${med} to ${fac}`,
-        },
-        {
-          label: "Compare supplier quotes",
-          prompt: `Compare verified supplier options, pricing, and lead times for ${med}`,
-        },
-        {
-          label: `Audit usable stock for ${med}`,
-          prompt: `How much stock do we currently have of ${med} at ${fac}?`,
-        },
-      ];
-      break;
+      case "ShortageAnalysis":
+      case "ShortageResolution":
+        suggestions = [
+          {
+            label: `Audit surplus donors for ${med}`,
+            prompt: `Find candidate donor hospitals within 50 km for emergency transfer of ${med}`,
+          },
+          {
+            label: `Check supplier lead times for ${med}`,
+            prompt: `Evaluate verified supplier pricing and catalog delivery lead time for ${med}`,
+          },
+          {
+            label: `Generate combined resolution proposal`,
+            prompt: `Synthesize combined regional transfer and procurement proposal for ${med}`,
+          },
+        ];
+        break;
 
-    case "ShortageAnalysis":
-      suggestions = [
-        {
-          label: "Evaluate donor transfer feasibility",
-          prompt: `Find hospitals that can donate ${med}`,
-        },
-        {
-          label: "Compare supplier lead times",
-          prompt: `Compare suppliers and prices for ${med}`,
-        },
-        {
-          label: "Simulate 60-day runway",
-          prompt: `Calculate 60-day demand forecast for ${med} at ${fac}`,
-        },
-      ];
-      break;
+      case "DemandForecast":
+        suggestions = [
+          {
+            label: `Run shortage analysis for ${med}`,
+            prompt: `Run full shortage analysis and donor evaluation for ${med} at ${fac}`,
+          },
+          {
+            label: "Extend forecast horizon to 60 days",
+            prompt: `Forecast demand for ${med} at ${fac} over a 60-day horizon`,
+          },
+          {
+            label: `Check available stock of ${med}`,
+            prompt: `What is the current stock level and batch breakdown for ${med} at ${fac}?`,
+          },
+        ];
+        break;
 
-    case "ExpiryAudit":
-      suggestions = [
-        {
-          label: "Check 30-day critical batches",
-          prompt: "Which batches across our facilities expire within the next 30 days?",
-        },
-        {
-          label: "View full medicine catalogue",
-          prompt: "What medicines are available and what are their total stocks?",
-        },
-        {
-          label: "Redistribute Paracetamol surplus",
-          prompt: "Find hospitals that can donate Paracetamol 500 mg to Central Facility",
-        },
-      ];
-      break;
+      case "StockRedistribution":
+        suggestions = [
+          {
+            label: "Evaluate alternative donor hospitals",
+            prompt: `Compare candidate donor hospitals within 100 km for ${med}`,
+          },
+          {
+            label: "Check cold-chain route constraints",
+            prompt: `Verify cold-chain temperature control and route terrain for transfer of ${med}`,
+          },
+          {
+            label: "Check destination facility stock",
+            prompt: `What is the current stock of ${med} at the receiving facility?`,
+          },
+        ];
+        break;
 
+      case "AutonomousProcurement":
+        suggestions = [
+          {
+            label: "Compare supplier reliability scores",
+            prompt: `Compare verified supplier lead times and historical fulfillment scores for ${med}`,
+          },
+          {
+            label: "Explore inter-facility transfer instead",
+            prompt: `Can regional hospital surplus fulfill the ${med} deficit before purchasing?`,
+          },
+          {
+            label: "Review procurement policy limits",
+            prompt: `What are the financial threshold approval tiers for this purchase order?`,
+          },
+        ];
+        break;
 
-    default:
-      suggestions = [
-        {
-          label: "List all available medicines",
-          prompt: "What medicines are available and what are their total stocks?",
-        },
-        {
-          label: "Check Paracetamol 500 mg stock",
-          prompt: "What is the current stock of Paracetamol 500 mg?",
-        },
-        {
-          label: "Forecast demand for Omeprazole",
-          prompt: "What is the 30-day forecast demand and consumption rate for Omeprazole 20 mg?",
-        },
-      ];
-      break;
+      case "ExpiryAudit":
+        suggestions = [
+          {
+            label: "Show critical batches (expiring < 30 days)",
+            prompt: "Which batches across all facilities expire within the next 30 days?",
+          },
+          {
+            label: `Check stock level of ${med}`,
+            prompt: `What is the current usable stock of ${med} at ${fac}?`,
+          },
+          {
+            label: "Review transfer options for near-expiry stock",
+            prompt: `Can near-expiry batches of ${med} be transferred to higher-consumption facilities?`,
+          },
+        ];
+        break;
+
+      default:
+        suggestions = [
+          {
+            label: "List all medicines and stock",
+            prompt: "What medicines are available in the system and what are their total stocks?",
+          },
+          {
+            label: "Check expiring batches",
+            prompt: "Which medicine batches across all facilities expire within the next 90 days?",
+          },
+          {
+            label: "Forecast demand for Paracetamol",
+            prompt: "What is the 30-day forecast demand and consumption rate for Paracetamol 500 mg at Colombo General Hospital?",
+          },
+          {
+            label: "Forecast demand for Omeprazole",
+            prompt: "What is the 30-day forecast demand and consumption rate for Omeprazole 20 mg?",
+          },
+        ];
+        break;
+    }
   }
 
   if (suggestions.length === 0) return null;

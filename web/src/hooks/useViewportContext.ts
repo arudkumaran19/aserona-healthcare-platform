@@ -10,8 +10,8 @@
  * against the authenticated caller's authorized tenant scope before use.
  */
 
-import { useLocation } from "react-router-dom";
-import { useMemo } from "react";
+import { UNSAFE_LocationContext } from "react-router-dom";
+import { useMemo, useContext } from "react";
 
 export interface ViewportContext {
   /** Current URL pathname, e.g. "/inventory/dashboard" */
@@ -97,21 +97,23 @@ function extractFocusedEntity(pathname: string, searchParams: URLSearchParams): 
  * caller's authorized tenant scope.
  */
 export function useViewportContext(): ViewportContext {
-  const location = useLocation();
+  const locationContext = useContext(UNSAFE_LocationContext);
+  const location = locationContext?.location ?? (typeof window !== "undefined" ? window.location : { pathname: "/", search: "" });
   const searchParams = useMemo(
-    () => new URLSearchParams(location.search),
+    () => new URLSearchParams(location.search || ""),
     [location.search]
   );
 
   return useMemo(() => {
-    const pageCategory = inferPageCategory(location.pathname);
-    const focused = extractFocusedEntity(location.pathname, searchParams);
+    const pathname = location.pathname || "/";
+    const pageCategory = inferPageCategory(pathname);
+    const focused = extractFocusedEntity(pathname, searchParams);
 
     const facilityId = searchParams.get("facilityId");
     const facilityName = searchParams.get("facilityName");
 
     return {
-      currentRoute: location.pathname,
+      currentRoute: pathname,
       pageCategory,
       focusedEntityId: focused.id,
       focusedEntityName: focused.name,
