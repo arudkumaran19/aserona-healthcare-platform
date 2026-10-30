@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/offline/widgets/offline_sync_status_bar.dart';
 import '../../auth/data/auth_service.dart';
 import '../../../core/routing/app_router.dart';
 
@@ -168,7 +169,12 @@ class DashboardScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: body,
+      body: Column(
+        children: [
+          const OfflineSyncStatusBar(),
+          Expanded(child: body),
+        ],
+      ),
     );
   }
 

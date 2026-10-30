@@ -1,4 +1,8 @@
+import 'dart:async';
 import 'dart:io';
+import '../../../core/cold_chain/models/ble_telemetry_models.dart';
+import '../../../core/cold_chain/services/cold_chain_telemetry_service.dart';
+import '../../../core/cold_chain/widgets/cold_chain_gauge_widget.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -28,6 +32,17 @@ class ActiveDeliveryScreen extends ConsumerStatefulWidget {
 
 class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
   DeliveryPhase _currentPhase = DeliveryPhase.headingToPickup;
+  ColdChainTelemetryReading? _currentReading;
+  StreamSubscription<ColdChainTelemetryReading>? _coldChainSub;
+
+  @override
+  void initState() {
+    super.initState();
+    ColdChainTelemetryService().startMonitoring(shipmentId: widget.transferId);
+    _coldChainSub = ColdChainTelemetryService().readingStream.listen((reading) {
+      if (mounted) setState(() => _currentReading = reading);
+    });
+  }
 
   // Phase B Checklist
   final Set<String> _checkedItems = {};
@@ -51,6 +66,8 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
 
   @override
   void dispose() {
+    _coldChainSub?.cancel();
+    ColdChainTelemetryService().stopMonitoring();
     LocationPublisher().stopPublishing();
     _otpController.dispose();
     super.dispose();
@@ -268,6 +285,56 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              // Real-Time Cold-Chain IoT Telemetry
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 16),
+                                child: ColdChainGaugeWidget(
+                                  reading: _currentReading,
+                                  onTriggerQuarantine: () async {
+                                    final confirmed = await showDialog<bool>(
+                                      context: context,
+                                      builder: (ctx) => AlertDialog(
+                                        title: const Text('Initiate Cold-Chain Quarantine'),
+                                        content: const Text(
+                                            'Are you sure you want to flag this shipment for thermal excursion quarantine? Authoritative backend review will be required.'),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () => Navigator.pop(ctx, false),
+                                            child: const Text('Cancel'),
+                                          ),
+                                          FilledButton(
+                                            onPressed: () => Navigator.pop(ctx, true),
+                                            style: FilledButton.styleFrom(
+                                                backgroundColor: AppColors.error),
+                                            child: const Text('Confirm Quarantine'),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                    if (confirmed == true && mounted) {
+                                      final success = await ColdChainTelemetryService()
+                                          .triggerQuarantine(
+                                        batchId: transfer.items.firstOrNull?.inventoryItemId ??
+                                            widget.transferId,
+                                        reason:
+                                            'Field courier observed thermal excursion (${_currentReading?.temperatureCelsius ?? 0}°C)',
+                                      );
+                                      if (mounted) {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(
+                                            content: Text(success
+                                                ? 'Quarantine recorded on authoritative backend.'
+                                                : 'Failed to record quarantine.'),
+                                            backgroundColor: success
+                                                ? AppColors.warning
+                                                : AppColors.error,
+                                          ),
+                                        );
+                                      }
+                                    }
+                                  },
+                                ),
+                              ),
                               // Unaccepted / Approved task prompt
                               if (isApproved)
                                 Container(
@@ -581,7 +648,9 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
             const SizedBox(height: 24),
             ElevatedButton(
               onPressed: () async {
-                LocationPublisher().stopPublishing();
+                _coldChainSub?.cancel();
+    ColdChainTelemetryService().stopMonitoring();
+    LocationPublisher().stopPublishing();
                 try {
                   await ref.read(officerTaskRepositoryProvider).confirmDelivery(
                         widget.transferId,

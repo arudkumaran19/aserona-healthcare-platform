@@ -121,9 +121,10 @@ class ApiClient {
     String path, {
     Map<String, dynamic>? queryParameters,
     bool requireAuth = true,
+    Map<String, String>? extraHeaders,
   }) async {
     final uri = _buildUri(path, queryParameters);
-    final headers = await _getHeaders(requireAuth: requireAuth);
+    final headers = await _getHeaders(requireAuth: requireAuth, extraHeaders: extraHeaders);
     final response = await _httpClient.get(uri, headers: headers);
     return _handleResponse(response);
   }
@@ -132,9 +133,10 @@ class ApiClient {
     String path, {
     dynamic body,
     bool requireAuth = true,
+    Map<String, String>? extraHeaders,
   }) async {
     final uri = _buildUri(path);
-    final headers = await _getHeaders(requireAuth: requireAuth);
+    final headers = await _getHeaders(requireAuth: requireAuth, extraHeaders: extraHeaders);
     final response = await _httpClient.post(
       uri,
       headers: headers,
@@ -147,9 +149,10 @@ class ApiClient {
     String path, {
     dynamic body,
     bool requireAuth = true,
+    Map<String, String>? extraHeaders,
   }) async {
     final uri = _buildUri(path);
-    final headers = await _getHeaders(requireAuth: requireAuth);
+    final headers = await _getHeaders(requireAuth: requireAuth, extraHeaders: extraHeaders);
     final response = await _httpClient.put(
       uri,
       headers: headers,
@@ -161,9 +164,10 @@ class ApiClient {
   Future<dynamic> delete(
     String path, {
     bool requireAuth = true,
+    Map<String, String>? extraHeaders,
   }) async {
     final uri = _buildUri(path);
-    final headers = await _getHeaders(requireAuth: requireAuth);
+    final headers = await _getHeaders(requireAuth: requireAuth, extraHeaders: extraHeaders);
     final response = await _httpClient.delete(uri, headers: headers);
     return _handleResponse(response);
   }

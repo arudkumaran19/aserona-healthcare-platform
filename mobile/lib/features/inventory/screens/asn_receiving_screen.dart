@@ -1,6 +1,9 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/scanner/models/scanner_models.dart';
+import '../../../../core/scanner/services/scanner_service.dart';
 
 class AsnReceivingScreen extends StatefulWidget {
   const AsnReceivingScreen({super.key});
@@ -13,6 +16,8 @@ class _AsnReceivingScreenState extends State<AsnReceivingScreen> {
   final _trackingController = TextEditingController();
   final _notesController = TextEditingController();
   final _apiClient = ApiClient();
+  final _scannerService = ScannerService();
+  StreamSubscription<ScannerResult>? _scannerSubscription;
 
   bool _loading = false;
   bool _confirming = false;
@@ -20,6 +25,30 @@ class _AsnReceivingScreenState extends State<AsnReceivingScreen> {
   String? _successMessage;
 
   Map<String, dynamic>? _verificationResult;
+  Gs1BarcodeData? _lastParsedGs1;
+  ScannerSource? _lastScanSource;
+
+  @override
+  void initState() {
+    super.initState();
+    _scannerSubscription = _scannerService.scanStream.listen((result) {
+      if (!mounted) return;
+      setState(() {
+        _lastScanSource = result.source;
+        _lastParsedGs1 = result.parsed;
+        _trackingController.text = result.effectiveTrackingNumber;
+      });
+      _verifyTracking();
+    });
+  }
+
+  @override
+  void dispose() {
+    _scannerSubscription?.cancel();
+    _trackingController.dispose();
+    _notesController.dispose();
+    super.dispose();
+  }
 
   Future<void> _verifyTracking() async {
     final tracking = _trackingController.text.trim();
@@ -155,6 +184,33 @@ class _AsnReceivingScreenState extends State<AsnReceivingScreen> {
                         ),
                       ],
                     ),
+                    if (_lastScanSource != null) ...[
+                      const SizedBox(height: 10),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: Colors.teal.shade50,
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: Colors.teal.shade200),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.sensors, size: 16, color: Colors.teal.shade800),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                'Scanned via ${_lastScanSource == ScannerSource.zebraDataWedge ? "Zebra DataWedge Laser" : _lastScanSource == ScannerSource.honeywellIntent ? "Honeywell Scanner" : "Camera"}${_lastParsedGs1?.gtin != null ? " • GTIN: ${_lastParsedGs1!.gtin}" : ""}${_lastParsedGs1?.batchNumber != null ? " • Batch: ${_lastParsedGs1!.batchNumber}" : ""}',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.teal.shade900,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
