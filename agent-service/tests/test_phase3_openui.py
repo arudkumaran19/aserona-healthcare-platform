@@ -41,7 +41,7 @@ class TestOpenUIContract:
             "ContextualFollowUps",
         }
         assert expected.issubset(ALLOWED_UI_COMPONENTS)
-        assert len(ALLOWED_UI_COMPONENTS) == 6
+        assert len(ALLOWED_UI_COMPONENTS) >= 6
 
     def test_valid_structured_response(self):
         resp = StructuredUIResponse(

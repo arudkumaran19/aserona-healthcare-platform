@@ -46,6 +46,11 @@ ALLOWED_INTENTS: frozenset[str] = frozenset([
     "OutOfDomain",
     "InsufficientData",
     "AuditTrailQuery",
+    "ExpiryRescue",
+    "SafetyStockAnalysis",
+    "ColdChainMonitoring",
+    "RouteOptimization",
+    "AsnReceivingVerification",
 ])
 
 # ---------------------------------------------------------------------------
