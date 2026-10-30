@@ -508,6 +508,7 @@ app.UseMiddleware<GlobalExceptionMiddleware>();
 app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseMiddleware<RequestLoggingMiddleware>();
+app.UseMiddleware<IdempotencyMiddleware>();
 
 // Swagger stays on in deployed builds: the assignment requires a working Swagger URL
 // for evaluators. Set Swagger__Enabled=false to switch it off.
