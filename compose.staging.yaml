@@ -1,0 +1,125 @@
+name: aserona-staging
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: aserona-staging-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${STAGING_POSTGRES_DB:-aserona_staging}
+      POSTGRES_USER: ${STAGING_POSTGRES_USER:-aserona_staging_user}
+      POSTGRES_PASSWORD: ${STAGING_POSTGRES_PASSWORD:?Required}
+    volumes:
+      - postgres-staging-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${STAGING_POSTGRES_USER:-aserona_staging_user}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: '1.5'
+          memory: 1536M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+    networks:
+      - internal-net
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: aserona-staging-backend
+    restart: unless-stopped
+    ports:
+      - "5055:5050"
+    environment:
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=${STAGING_POSTGRES_DB:-aserona_staging};Username=${STAGING_POSTGRES_USER:-aserona_staging_user};Password=${STAGING_POSTGRES_PASSWORD};SslMode=Prefer
+      - AgentService__BaseUrl=http://agent-service:8000
+      - AgentService__ServiceToken=${STAGING_AGENT_SERVICE_TOKEN:?Required}
+      - JWT_ISSUER=${JWT_ISSUER:-Aserona.Api}
+      - JWT_AUDIENCE=${JWT_AUDIENCE:-Aserona.Client}
+      - JWT_SIGNING_KEY=${STAGING_JWT_SIGNING_KEY:?Required}
+      - ASPNETCORE_ENVIRONMENT=Staging
+      - OpenRouteService__ApiKey=${OPENROUTESERVICE_API_KEY:-}
+      - OpenRouteService__BaseUrl=${OPENROUTESERVICE_BASE_URL:-https://api.openrouteservice.org}
+      - Seed__DemoData=false
+    depends_on:
+      postgres:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: '1.5'
+          memory: 1536M
+        reservations:
+          cpus: '0.5'
+          memory: 384M
+    networks:
+      - internal-net
+      - public-net
+
+  agent-service:
+    build:
+      context: ./agent-service
+      dockerfile: Dockerfile
+    container_name: aserona-staging-agent-service
+    restart: unless-stopped
+    environment:
+      - ENVIRONMENT=staging
+      - ASERONA_API_BASE_URL=http://backend:5050
+      - BACKEND_URL=http://backend:5050
+      - AGENT_SERVICE_TOKEN=${STAGING_AGENT_SERVICE_TOKEN:?Required}
+      - INTERNAL_TOKEN=${STAGING_AGENT_SERVICE_TOKEN:?Required}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.5-flash}
+      - CORS_ALLOWED_ORIGINS=${STAGING_CORS_ALLOWED_ORIGINS:-http://localhost:5174,http://localhost:8080}
+    depends_on:
+      backend:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1024M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+    networks:
+      - internal-net
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    container_name: aserona-staging-web
+    restart: unless-stopped
+    ports:
+      - "5174:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+        reservations:
+          cpus: '0.1'
+          memory: 128M
+    networks:
+      - public-net
+
+volumes:
+  postgres-staging-data:
+    name: aserona-staging-postgres-data
+
+networks:
+  internal-net:
+    driver: bridge
+    internal: true
+  public-net:
+    driver: bridge
+
