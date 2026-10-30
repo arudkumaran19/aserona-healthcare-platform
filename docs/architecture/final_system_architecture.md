@@ -469,3 +469,81 @@ The `OpenUILangSerializer` safely maps typed Pydantic models into escaped OpenUI
 2. **Backend-Authoritative State:** Interactive UI components cannot mutate database state directly. All button clicks and approvals dispatch requests to authenticated .NET endpoints that re-verify tenant isolation, facility assignment, and RBAC permissions.
 3. **Four-Eyes Separation of Duties:** Dual-signature workflows enforce that the initial proposer cannot approve their own high-value transaction.
 4. **Telemetry Integrity:** The system explicitly distinguishes between live GPS tracking data, stale cached coordinates, and simulated route estimates to prevent misleading operational decisions.
+
+
+---
+
+## 11. Phase 04: Intelligent Supply-Chain Optimisation, Cold-Chain & Multi-Stop Logistics
+
+### 11.1 Architecture & Operational Scope
+
+Phase 04 transforms the Aserona platform into an intelligent, data-driven supply chain coordination engine, implementing 5 core operational capabilities:
+
+```mermaid
+flowchart LR
+    subgraph Optimization ["Intelligent Optimization Tier"]
+        ER["1. Expiry Rescue Service<br/>(Risk Tiers & Wastage Prevention)"]
+        SS["2. Dynamic Safety Stock Service<br/>(Statistical ROP & Demand Runway)"]
+        CC["3. Cold-Chain & Quarantine Service<br/>(IoT Telemetry & Auto-Quarantine)"]
+        RO["4. Multi-Stop Route Service<br/>(Nearest-Neighbor + 2-Opt TSP)"]
+        ASN["5. ASN Receiving Service<br/>(PO Verification & Barcode Reconciliation)"]
+    end
+
+    subgraph Governance ["Authoritative Backend Boundary"]
+        DB[("PostgreSQL 17 Authoritative Tables<br/>ColdChainObservation, QuarantineRecord, Batches")]
+        RBAC["RBAC & Dual Governance<br/>(Separation of Duties, Facility Isolation)"]
+    end
+
+    subgraph GenerativeUI ["Generative OpenUI Interface"]
+        UI_ER["ExpiryRescueRecommendationCard"]
+        UI_SS["SafetyStockAnalysisPanel"]
+        UI_CC["ColdChainAlertCard"]
+        UI_RO["MultiStopRoutePlanner"]
+        UI_ASN["ReceivingVerificationPanel"]
+    end
+
+    Optimization --> Governance
+    Optimization --> GenerativeUI
+```
+
+### 11.2 Core Capabilities
+
+#### 1. Intelligent Expiry Rescue & Stock Redistribution
+* **Service:** `IExpiryRescueService` / `ExpiryRescueService` (`backend/src/Aserona.Api/Features/Inventory/Services/`).
+* **Endpoints:** `GET /api/inventory/expiry-rescue/recommendations`, `POST /api/inventory/expiry-rescue/propose`.
+* **Business Logic:** Evaluates active batches nearing expiration across 4 risk tiers (`Critical` <30d, `High` <60d, `Moderate` <90d, `Normal`). Validates that donor has unencumbered stock above threshold, recipient has active deficit/consumption, route duration allows delivery with $\ge 14$ days of remaining shelf life, and proposes draft transfers subject to clinical approval.
+
+#### 2. Dynamic Safety Stock & Inventory Forecasting
+* **Service:** `ISafetyStockService` / `SafetyStockService` (`backend/src/Aserona.Api/Features/Demand/Services/`).
+* **Endpoints:** `GET /api/demand/safety-stock/{facilityId}/{medicineId}`.
+* **Mathematical Model:**
+  $$\sigma_{LT} = \sqrt{L \times \sigma_d^2 + \bar{d}^2 \times \sigma_L^2}$$
+  $$SS = Z \times \sigma_{LT}$$
+  $$ROP = D_{LT} + SS$$
+* **Authoritative Inventory Guarantee:** Usable stock strictly excludes reserved and quarantined units:
+  $$\text{AvailableQuantity} = \max(0, \text{QuantityOnHand} - \text{QuantityReserved} - \text{QuantityQuarantined})$$
+
+#### 3. Cold-Chain Monitoring & Quarantine Management
+* **Service:** `IColdChainService` / `ColdChainService` (`backend/src/Aserona.Api/Features/Inventory/Services/`).
+* **Entities:** `ColdChainObservation`, `QuarantineRecord` stored in PostgreSQL.
+* **Endpoints:** `POST /api/coldchain/observations`, `GET /api/coldchain/observations`, `GET /api/coldchain/excursions`, `POST /api/coldchain/quarantine/{batchId}`, `POST /api/coldchain/quarantine/{quarantineId}/disposition`.
+* **Safety Boundary:** High/low temperature excursions automatically flag the batch, set `IsQuarantined = true`, increment `QuantityQuarantined`, and immediately remove units from usable available inventory. AI cannot release stock from quarantine; release or disposal requires an authorized human `FacilityManager` or `Administrator`.
+
+#### 4. Multi-Stop Route Optimisation
+* **Service:** `IMultiStopRouteService` / `MultiStopRouteService` (`backend/src/Aserona.Api/Features/Redistribution/Services/`).
+* **Endpoints:** `POST /api/redistribution/routes/optimize`, `POST /api/redistribution/routes/approve`.
+* **Algorithm:** Nearest-Neighbor heuristic followed by 2-Opt iterative improvement for Traveling Salesperson Problem (TSP) waypoint sequencing. Generates detailed legs, arrival estimates, and requires human coordinator authorization before transitioning from `PROPOSED` to `APPROVED`.
+
+#### 5. Advanced ASN Scanning & Receiving Coordination
+* **Service:** `IAsnVerificationService` / `AsnVerificationService` (`backend/src/Aserona.Api/Features/Procurement/Services/`).
+* **Endpoints:** `GET /api/procurement/receiving/verify/{trackingNumber}`, `POST /api/procurement/receiving/verify`, `POST /api/procurement/receiving/confirm`.
+* **Operational Rules:** Verifies physical barcode scans against PO and supplier ASN. Flags quantity discrepancies, missing line items, duplicate scans, and expired batches without mutating inventory. On confirmation by authorized hospital receiving staff (strictly forbidden to external suppliers), invokes `InventoryService.ReceiveAsync`, marks delivery as `Delivered`, and purchase order as `Received`.
+
+### 11.3 Extended OpenUI Archetype Catalog (11 Total Archetypes)
+
+The OpenUI catalog (`aseronaOpenUILibrary`) is extended with 5 specialized interactive components:
+1. `ExpiryRescueRecommendationCard`: Wastage avoided, risk tier badge, remaining shelf life, and transfer proposal trigger.
+2. `SafetyStockAnalysisPanel`: Real-time safety stock vs ROP runway, consumption rate, quarantined stock breakdown, and replenishment recommendation.
+3. `ColdChainAlertCard`: Real-time temperature readout, threshold boundaries, telemetry provenance indicator (`LiveSensor` vs `ManualLog` vs `SimulatedDev`), and quarantine status.
+4. `MultiStopRoutePlanner`: Sequential waypoint schedule, total km/minutes, algorithm indicator, and human approval trigger.
+5. `ReceivingVerificationPanel`: Scanned vs expected line items, discrepancy warnings, and physical receiving confirmation button.
