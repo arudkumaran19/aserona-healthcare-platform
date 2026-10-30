@@ -645,3 +645,31 @@ The complete Aserona OpenUI Component Library (`aseronaOpenUILibrary`) now compr
 14. `NextBestActionPanel` (Role-tailored intelligent action recommendations)
 15. `SupplyShockScenarioBuilder` (Interactive disruption stress-testing and mitigation comparison)
 16. `NationalSupplyExchangeDashboard` (Network facility participation, surplus offers, and exchange trends)
+
+
+---
+
+## 13. Phase 06: Production Readiness, Cloud Infrastructure Hardening, Security Assurance & End-to-End Validation
+
+### 13.1 Production Architecture & Container Hardening
+The integrated platform deployment has been hardened for controlled cloud staging and production environments:
+- **Least-Privilege Execution:** All container images (`backend/Dockerfile`, `agent-service/Dockerfile`, `web/Dockerfile`) have been updated with non-root runtime users (`USER $APP_UID` in .NET, `USER appuser` in Python, minimal unprivileged Nginx in React).
+- **Automated Health Probes:** Standardized liveness (`/health`) and deep readiness (`/health/ready`) probes have been added across ASP.NET Core and FastAPI. Readiness probes actively verify database connectivity and upstream agent service reachability.
+- **Production Compose Specification (`compose.prod.yaml`):** Implements dual-network isolation (`internal-net` and `public-net`), restricting PostgreSQL and the Python Agent Service from public internet exposure. Hard resource limits (CPU/Memory constraints) are enforced per service.
+
+### 13.2 Application Security & Governance Controls
+- **Centralized Observability with Correlation IDs:** `CorrelationIdMiddleware` propagates `X-Correlation-ID` across HTTP requests, response headers, and structured JSON log scopes in both .NET and Python services.
+- **Hardened Security Headers:** `SecurityHeadersMiddleware` injects `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `X-XSS-Protection: 1; mode=block`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Content-Security-Policy`.
+- **Global Rate Limiting:** Built-in ASP.NET Core rate limiting with sliding window policies protects APIs from denial-of-service and credential stuffing attacks.
+- **Sanitized Error Handling:** `GlobalExceptionMiddleware` catches unhandled exceptions, logs them with correlation IDs, and returns sanitized RFC 7807 `ProblemDetails` responses preventing internal database schema or stack trace leakage in production.
+- **OpenUI Security Invariant:** Strict allowlisting guarantees that only the 16 sanctioned OpenUI archetypes can be rendered; all arbitrary component definitions safely fallback to sanitized plain-text narrative.
+- **Non-Clinical Safety Boundary:** Verified across intent classifiers and specialist agents; the platform exclusively coordinates logistical parameters (stock balances, expiry, deliveries, supply shocks) and rejects clinical prescribing or therapeutic diagnostic directives.
+
+### 13.3 Operational Runbooks Library
+Comprehensive operational runbooks have been established under `docs/operations/`:
+1. `deployment_runbook.md`: Architecture diagrams, port maps, environment separation matrix, and step-by-step staging/production deployment checklists.
+2. `backup_and_recovery.md`: RPO/RTO targets ($\le 15\text{m}$ / $\le 60\text{m}$), WAL archiving, encrypted automated snapshots, and sandbox restoration procedures.
+3. `monitoring_and_alerting.md`: Key operational metrics, P95 latency thresholds, structured logging format, and escalation paths.
+4. `security_hardening.md`: OWASP Top 10 alignment, header policies, rate limiting, and prompt injection controls.
+5. `incident_response.md`: P1-P4 severity triage playbooks for database outages and agent service fallbacks.
+6. `release_and_rollback.md`: Blue-green zero-downtime release workflows, health-gated cutovers, and additive database migration recovery.
