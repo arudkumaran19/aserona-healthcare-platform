@@ -35,11 +35,13 @@ All REST endpoints and SignalR hubs (except explicit public endpoints `/health` 
     }
   }
   ```
-- **JWT Claims:**
   - `sub`: User UUID
   - `email`: User email address
-  - `role`: Role assignment (`Admin`, `Manager`, `Pharmacist`, `LogisticsOfficer`)
-  - `facility_id`: Scoped hospital/facility UUID
+  - `role`: Role assignment (`Administrator`, `HospitalManager`, `Pharmacist`, `StoreOfficer`, `FieldOfficer`, `SupplierOfficer`)
+  - `tenant_type`: Tenant domain (`Hospital`, `Supplier`, `LogisticsPartner`, `RegulatoryAuthority`)
+  - `facility_id`: Scoped hospital/facility UUID (for hospital tenants)
+  - `supplier_id`: Scoped supplier company UUID (for supplier tenants)
+  - `facility_scope`: Comma-separated list of permitted facility UUIDs
   - `iss`: `Aserona.Api`
   - `aud`: `Aserona.Client`
 
@@ -225,3 +227,96 @@ Communication between ASP.NET Core and the Python FastAPI agent service uses an 
     "actions": []
   }
   ```
+
+---
+
+### 7. Supplier Collaboration Portal Endpoints (`/api/supplier`)
+
+Protected by `[Authorize(Policy = "SupplierPortalAccess")]`. Strictly isolates external suppliers to their own awarded purchase orders and advance shipping notices.
+
+#### 7.1 Get Supplier Profile
+- **Endpoint:** `GET /api/supplier/profile`
+- **Description:** Returns the authenticated supplier's company profile, address, contact person, and verified lead-time.
+- **Response (HTTP 200 OK):**
+  ```json
+  {
+    "id": "e1000000-0000-0000-0000-000000000001",
+    "name": "MedPharma Supplies Ltd",
+    "contactPerson": "Kasun Mendis",
+    "email": "orders@medpharma.lk",
+    "phone": "+94 11 234 5678",
+    "address": "120 Galle Road, Colombo 03",
+    "leadTimeDays": 3,
+    "isActive": true
+  }
+  ```
+
+#### 7.2 List Awarded Purchase Orders
+- **Endpoint:** `GET /api/supplier/purchase-orders`
+- **Description:** Returns all purchase orders awarded to the caller's supplier organization.
+- **Response (HTTP 200 OK):**
+  ```json
+  [
+    {
+      "id": "po-99120",
+      "facilityId": "f1000000-...",
+      "facilityName": "Colombo General Hospital",
+      "facilityAddress": "Regent Street, Colombo",
+      "status": "Approved",
+      "requestedAt": "2026-10-29T08:00:00Z",
+      "approvedAt": "2026-10-29T09:30:00Z",
+      "expectedAt": "2026-11-03T18:00:00Z",
+      "itemsCount": 3,
+      "totalAmount": 14500.00,
+      "deliveries": []
+    }
+  ]
+  ```
+
+#### 7.3 Get Purchase Order Detail
+- **Endpoint:** `GET /api/supplier/purchase-orders/{id}`
+- **Description:** Retrieves detailed line items and hospital delivery destination for an awarded order. Enforces cross-tenant barriers (returns 403 Forbidden if PO belongs to a different supplier).
+
+#### 7.4 Update Estimated Delivery Date
+- **Endpoint:** `PUT /api/supplier/purchase-orders/{id}/delivery-date`
+- **Description:** Allows suppliers to communicate accurate ETA updates for hospital planning. Validates that the estimated delivery date is in the future.
+- **Request:**
+  ```json
+  {
+    "expectedDeliveryDate": "2026-11-04T12:00:00Z",
+    "notes": "Customs clearance cleared; dispatching via refrigerated truck."
+  }
+  ```
+
+#### 7.5 Submit Advance Shipping Notice (ASN)
+- **Endpoint:** `POST /api/supplier/purchase-orders/{id}/asn`
+- **Description:** Formally dispatches ordered goods. Creates an authoritative `Delivery` in `Dispatched` state with carrier tracking telemetry.
+- **Invariant:** **Does NOT mutate hospital inventory or mark goods as `Received`**. Hospital store officers maintain physical receiving controls at the receiving dock.
+- **Request:**
+  ```json
+  {
+    "trackingNumber": "TRK-DHL-992819",
+    "carrierName": "DHL Global Forwarding",
+    "estimatedDeliveryDate": "2026-11-04T14:00:00Z",
+    "notes": "Cold-chain cargo (2-8 C)",
+    "items": [
+      {
+        "medicineId": "c1000000-0000-0000-0000-000000000001",
+        "batchNumber": "BAT-PAR-2026-A1",
+        "expiryDate": "2027-10-31T00:00:00Z",
+        "manufacturingDate": "2026-09-01T00:00:00Z",
+        "quantity": 500
+      }
+    ]
+  }
+  ```
+- **Validation Rules:**
+  - Carrier name and tracking number are mandatory.
+  - Tracking number cannot duplicate an existing active dispatched shipment (HTTP 409 Conflict).
+  - Shipped quantity cannot exceed ordered line-item quantity (HTTP 400 Bad Request).
+  - Batch expiry date must be at least 30 days in the future for clinical safety (HTTP 400 Bad Request).
+
+#### 7.6 List Dispatched Deliveries
+- **Endpoint:** `GET /api/supplier/deliveries`
+- **Description:** Returns all active and historical ASN shipments dispatched by the supplier.
+

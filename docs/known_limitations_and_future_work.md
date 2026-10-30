@@ -60,16 +60,26 @@ In accordance with Phase 10 engineering standards, this document establishes a r
 - **Assessment:** Does not impact functionality or correctness.
 - **Future Work:** Implement route-level code splitting using `React.lazy()` and dynamic imports for secondary views (`TrackingPage`, `AdminPage`).
 
+#### 4.3 Supplier Provisioning & Mobile Surface Boundaries (Phase 01 Scope)
+- **Current Capability:** In Phase 01, supplier organizations and officer credentials are administrative-provisioned with relational check constraint isolation (`CK_User_TenantExclusivity`). The Supplier Collaboration Portal is implemented as a desktop/tablet responsive web application.
+- **Future Work (Phase 02+):**
+  - Self-service external supplier registration portal with NMRA pharmaceutical license verification and automated approval workflows.
+  - Dedicated mobile application views for supplier dispatch and warehouse loading teams.
+
 ---
 
 ### 5. Future Engineering Roadmap (Post-Release)
 
-1. **Phase 11 (Proposed - Cloud Operations & Production Infrastructure):**
+1. **Phase 02 (Upcoming - Enterprise Supplier Lifecycle & Multi-Facility Governance):**
+   - Self-service supplier onboarding with document vault for NMRA certifications.
+   - Dynamic supplier performance scorecards (fill rate, on-time delivery %, shelf-life compliance).
+   - Dedicated warehouse dispatch views on mobile for freight handlers.
+2. **Phase 11 (Proposed - Cloud Operations & Production Infrastructure):**
    - Kubernetes Helm charts for auto-scaling agent and API workloads.
    - Off-site automated continuous database WAL archiving to S3/R2 storage.
    - Multi-tenant hospital network federation.
-2. **Phase 12 (Proposed - Advanced IoT Telemetry):**
+3. **Phase 12 (Proposed - Advanced IoT Telemetry):**
    - Cold-chain temperature and humidity sensor integration into the `Deliveries` schema.
    - Hardware GPS OBD-II tracker ingestion via MQTT broker.
-3. **Phase 13 (Proposed - Mobile Offline Synchronization):**
+4. **Phase 13 (Proposed - Mobile Offline Synchronization):**
    - SQLite / Drift offline caching for field officer mobile clients operating in areas with zero cellular reception, synchronizing with SignalR upon reconnect.

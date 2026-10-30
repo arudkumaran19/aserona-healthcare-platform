@@ -145,3 +145,48 @@ graph TD
    - Every status change, stock deduction, and delivery receipt logs an immutable audit event into `SystemAuditLogs` with actor identity, before/after states, and timestamp.
 4. **Clinical Boundary Enforcement:**
    - Platform explicitly restricted to logistics coordination. Non-clinical guardrails reject patient-specific clinical queries.
+
+---
+
+### 5. Multi-Tenant Isolation & Supplier B2B Collaboration Architecture
+
+A cornerstone architectural capability established in Phase 01 is enterprise multi-tenant isolation and secure B2B supplier collaboration.
+
+#### 5.1 Tenant Identity & Authorization Model
+- **`TenantType` Domain Hierarchy:**
+  - `Hospital (0)`: Healthcare provider facilities managing localized medicine inventory, dispensing stock, and participating in redistribution.
+  - `Supplier (1)`: External pharmaceutical manufacturers and distributors bidding on and fulfilling awarded purchase orders.
+  - `LogisticsPartner (2)`: Dedicated freight, cold-chain, and courier delivery operators.
+  - `RegulatoryAuthority (3)`: Ministry of Health and NMRA regulatory auditors with national global oversight.
+- **`ITenantContext` & Server-Side Claims:**
+  - Standardized contract implemented by `CurrentUserService` injected into ASP.NET Core DI.
+  - Evaluates `tenant_type`, `facility_id`, `supplier_id`, and `facility_scope` claims directly from validated JWT tokens.
+  - Exposes deterministic boolean boundary queries: `IsGlobalScope`, `IsInFacilityScope(Guid)`, and `IsInSupplierScope(Guid)`.
+- **Database Mutual Exclusivity Check Constraint:**
+  - `CK_User_TenantExclusivity` constraint on `AspNetUsers`:
+    `("TenantType" = 0 AND "SupplierId" IS NULL) OR ("TenantType" = 1 AND "SupplierId" IS NOT NULL AND "FacilityId" IS NULL) OR ("TenantType" NOT IN (0, 1))`
+  - Guarantees at the relational database level that no user can simultaneously belong to both a Hospital and a Supplier.
+
+#### 5.2 Data Layer Tenant Isolation (EF Core Query Filters)
+- **Purchase Order Query Filter:**
+  - `PurchaseOrder` queries automatically clamp supplier tenants to their own awarded purchase orders (`po.SupplierId == CurrentSupplierId`), and clamp hospital tenants to their facility's orders (`po.FacilityId == CurrentFacilityId`), while preserving global visibility for regulatory and system administration.
+- **Inventory Balance Query Filter:**
+  - `InventoryBalance` queries automatically exclude all supplier tenants (`!IsSupplierTenant`), guaranteeing zero leakage of hospital inventory balances to external pharmaceutical vendors.
+
+#### 5.3 Supplier Collaboration & Advance Shipping Notice (ASN) Workflow
+- **Awarded PO Inspection:** Suppliers authenticate via `SupplierPortalController` under policy `SupplierPortalAccess` to review purchase orders, delivery destinations, and line-item schedules.
+- **ETA Updates:** Suppliers can proactively revise `ExpectedDeliveryDate` on active deliveries with future date validation and audit logging.
+- **Advance Shipping Notice (`POST /api/supplier/purchase-orders/{id}/asn`):**
+  - Registers carrier name, tracking telemetry number, and estimated arrival date.
+  - Validates line items against approved purchase orders with quantity upper-bounds.
+  - Enforces clinical safety batch validation (expiry date must be at least 30 days in the future).
+  - Idempotency guard prevents duplicate tracking number collisions on active shipments.
+  - **Receiving Dock Invariant:** Creating an ASN transitions delivery to `Dispatched` state, but **never mutates `InventoryBalance` or marks goods as `Received`**. Physical inventory receiving remains strictly under hospital store staff control upon physical dock inspection.
+
+#### 5.4 AI Agent Tenant Security & Containment
+- **Tenant Context Extraction:** Python agent service (`agent-service/src/aserona_agents/safety/rbac.py`) extracts `tenant_type`, `facility_id`, `supplier_id`, and `is_global` from caller claims.
+- **`ToolGuard` Supplier Containment:**
+  - Defined `SUPPLIER_PROHIBITED_TOOLS` covering 17 internal clinical and inventory tools (`getInventory`, `auditFacilityStock`, `getConsumptionHistory`, `calculateForecast`, `getTransferRequest`, etc.).
+  - Rejects supplier tenant attempts to invoke clinical/inventory tools with `ToolNotAllowedError`.
+  - Automatically clamps tool arguments (`supplier_id` locked to caller's supplier, `facility_id` locked to authorized facility scope).
+
