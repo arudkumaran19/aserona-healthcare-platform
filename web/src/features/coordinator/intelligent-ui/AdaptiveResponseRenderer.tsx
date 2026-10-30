@@ -19,6 +19,11 @@ import { SafetyStockAnalysisPanel, type SafetyStockData } from "./SafetyStockAna
 import { ColdChainAlertCard, type ColdChainAlertData } from "./ColdChainAlertCard";
 import { MultiStopRoutePlanner, type MultiStopRouteData } from "./MultiStopRoutePlanner";
 import { ReceivingVerificationPanel, type ReceivingVerificationData } from "./ReceivingVerificationPanel";
+import { ProactiveRiskCard, type ProactiveRiskData } from "./ProactiveRiskCard";
+import { OperationalAlertTimeline, type AlertTimelineEntry } from "./OperationalAlertTimeline";
+import { NextBestActionPanel, type NextBestActionItem } from "./NextBestActionPanel";
+import { SupplyShockScenarioBuilder, type SupplyShockScenarioData } from "./SupplyShockScenarioBuilder";
+import { NationalSupplyExchangeDashboard, type NationalSupplyExchangeData } from "./NationalSupplyExchangeDashboard";
 import { Renderer as OpenUIRenderer } from "@openuidev/react-lang";
 import { aseronaOpenUILibrary } from "./openuiLibrary";
 import { AlertCircle, AlertTriangle, Sparkles } from "lucide-react";
@@ -59,6 +64,11 @@ const ALLOWED_COMPONENTS = new Set([
   "ColdChainAlertCard",
   "MultiStopRoutePlanner",
   "ReceivingVerificationPanel",
+  "ProactiveRiskCard",
+  "OperationalAlertTimeline",
+  "NextBestActionPanel",
+  "SupplyShockScenarioBuilder",
+  "NationalSupplyExchangeDashboard",
 ]);
 
 interface AdaptiveResponseRendererProps {
@@ -429,6 +439,37 @@ export function AdaptiveResponseRenderer({
           {resolvedComponent === "ReceivingVerificationPanel" && (
             <ReceivingVerificationPanel
               data={structuredUI.component_props as ReceivingVerificationData}
+            />
+          )}
+
+          {resolvedComponent === "ProactiveRiskCard" && (
+            <ProactiveRiskCard
+              data={structuredUI.component_props as ProactiveRiskData}
+            />
+          )}
+
+          {resolvedComponent === "OperationalAlertTimeline" && (
+            <OperationalAlertTimeline
+              alerts={structuredUI.component_props?.alerts || []}
+            />
+          )}
+
+          {resolvedComponent === "NextBestActionPanel" && (
+            <NextBestActionPanel
+              actions={structuredUI.component_props?.actions || []}
+              onActionClick={(act) => onSelectPrompt?.(`Execute action: ${act.title}`)}
+            />
+          )}
+
+          {resolvedComponent === "SupplyShockScenarioBuilder" && (
+            <SupplyShockScenarioBuilder
+              data={structuredUI.component_props as SupplyShockScenarioData}
+            />
+          )}
+
+          {resolvedComponent === "NationalSupplyExchangeDashboard" && (
+            <NationalSupplyExchangeDashboard
+              data={structuredUI.component_props as NationalSupplyExchangeData}
             />
           )}
         </div>

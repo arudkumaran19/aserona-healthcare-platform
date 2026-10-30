@@ -24,6 +24,11 @@ import { SafetyStockAnalysisPanel, type SafetyStockData } from "./SafetyStockAna
 import { ColdChainAlertCard, type ColdChainAlertData } from "./ColdChainAlertCard";
 import { MultiStopRoutePlanner, type MultiStopRouteData } from "./MultiStopRoutePlanner";
 import { ReceivingVerificationPanel, type ReceivingVerificationData } from "./ReceivingVerificationPanel";
+import { ProactiveRiskCard, type ProactiveRiskData } from "./ProactiveRiskCard";
+import { OperationalAlertTimeline, type AlertTimelineEntry } from "./OperationalAlertTimeline";
+import { NextBestActionPanel, type NextBestActionItem } from "./NextBestActionPanel";
+import { SupplyShockScenarioBuilder, type SupplyShockScenarioData } from "./SupplyShockScenarioBuilder";
+import { NationalSupplyExchangeDashboard, type NationalSupplyExchangeData } from "./NationalSupplyExchangeDashboard";
 
 // ─── Archetype A: MedicineStockCard ──────────────────────────────────────────
 
@@ -315,6 +320,110 @@ export const OpenUIReceivingVerificationPanel = defineComponent({
 
 // ─── Aserona OpenUI Library Instance ─────────────────────────────────────────
 
+// ─── Phase 05 Archetype L: ProactiveRiskCard ────────────────────────────────
+
+export const OpenUIProactiveRiskCard = defineComponent({
+  name: "ProactiveRiskCard",
+  description: "Displays proactive operational risk detected by background sweeps with severity, evidence, and recommended intervention.",
+  props: z.object({
+    id: z.string().describe("Risk identifier"),
+    facilityName: z.string().describe("Affected facility name"),
+    riskCategory: z.string().describe("Risk category: InventoryRisk, ExpiryRisk, etc."),
+    severity: z.string().describe("Severity: Critical, High, Moderate, Low, Informational"),
+    status: z.string().default("Detected").describe("Risk status"),
+    title: z.string().describe("Risk title"),
+    evidence: z.string().describe("Supporting factual evidence"),
+    detectionMethod: z.string().describe("Detection methodology"),
+    confidenceScore: z.number().default(0.95).describe("Confidence metric"),
+    recommendedAction: z.string().optional().describe("Recommended proactive action"),
+  }),
+  component: (props: any) => {
+    return React.createElement(ProactiveRiskCard, {
+      data: props as ProactiveRiskData,
+    });
+  },
+});
+
+// ─── Phase 05 Archetype M: OperationalAlertTimeline ─────────────────────────
+
+export const OpenUIOperationalAlertTimeline = defineComponent({
+  name: "OperationalAlertTimeline",
+  description: "Displays chronologically ordered autonomous sweep alerts and operational timeline.",
+  props: z.object({
+    alerts: z.array(z.any()).default([]).describe("Chronological operational alert entries"),
+    sweepInterval: z.string().optional().describe("Sweep frequency"),
+  }),
+  component: (props: any) => {
+    return React.createElement(OperationalAlertTimeline, {
+      alerts: props.alerts || [],
+    });
+  },
+});
+
+// ─── Phase 05 Archetype N: NextBestActionPanel ──────────────────────────────
+
+export const OpenUINextBestActionPanel = defineComponent({
+  name: "NextBestActionPanel",
+  description: "Displays role-tailored intelligent next-best actions grounded in active operational risks.",
+  props: z.object({
+    actions: z.array(z.any()).default([]).describe("List of next best action items"),
+    lastEvaluated: z.string().optional().describe("Evaluation timestamp"),
+  }),
+  component: (props: any) => {
+    return React.createElement(NextBestActionPanel, {
+      actions: props.actions || [],
+    });
+  },
+});
+
+// ─── Phase 05 Archetype O: SupplyShockScenarioBuilder ───────────────────────
+
+export const OpenUISupplyShockScenarioBuilder = defineComponent({
+  name: "SupplyShockScenarioBuilder",
+  description: "Interactive supply shock disruption simulation comparing baseline, shock, and mitigation trajectories.",
+  props: z.object({
+    scenarioName: z.string().describe("Scenario display name"),
+    disruptionType: z.string().describe("Disruption category"),
+    baselineRunwayDays: z.number().describe("Baseline stock runway"),
+    shockRunwayDays: z.number().describe("Disrupted stock runway"),
+    daysLost: z.number().describe("Days of runway lost"),
+    stockoutOccurred: z.boolean().describe("Whether a stockout occurs"),
+    estimatedStockoutDay: z.number().nullable().optional().describe("Day index of stockout"),
+    projectedShortfallUnits: z.number().describe("Cumulative shortfall"),
+    facilitiesAffectedCount: z.number().describe("Affected facilities count"),
+    dailyProjections: z.array(z.any()).optional().describe("30-day projection series"),
+    recommendedMitigation: z.string().describe("Evidence-backed mitigation strategy"),
+    mitigationEffectivenessScore: z.number().default(0.9).describe("Mitigation score"),
+    simulatedNotice: z.string().default("SIMULATION ONLY - NOT LIVE OPERATIONAL DATA").describe("Simulation notice"),
+  }),
+  component: (props: any) => {
+    return React.createElement(SupplyShockScenarioBuilder, {
+      data: props as SupplyShockScenarioData,
+    });
+  },
+});
+
+// ─── Phase 05 Archetype P: NationalSupplyExchangeDashboard ──────────────────
+
+export const OpenUINationalSupplyExchangeDashboard = defineComponent({
+  name: "NationalSupplyExchangeDashboard",
+  description: "Cross-organisation supply visibility dashboard showing participating facilities, surplus offers, and trends.",
+  props: z.object({
+    totalParticipatingFacilities: z.number().describe("Count of network facilities"),
+    activeSurplusOffersCount: z.number().describe("Surplus lots count"),
+    activeShortageAlertsCount: z.number().describe("Active shortages count"),
+    regionalRedistributionVelocity: z.number().describe("Redistribution SLA score"),
+    topSurplusMedicines: z.array(z.string()).default([]).describe("Top surplus medicines"),
+    topShortageMedicines: z.array(z.string()).default([]).describe("Top shortage medicines"),
+    surplusOffers: z.array(z.any()).optional().describe("Published surplus lots"),
+  }),
+  component: (props: any) => {
+    return React.createElement(NationalSupplyExchangeDashboard, {
+      data: props as NationalSupplyExchangeData,
+    });
+  },
+});
+
 export const aseronaOpenUILibrary = createLibrary({
   components: [
     OpenUIMedicineStockCard,
@@ -328,5 +437,10 @@ export const aseronaOpenUILibrary = createLibrary({
     OpenUIColdChainAlertCard,
     OpenUIMultiStopRoutePlanner,
     OpenUIReceivingVerificationPanel,
+    OpenUIProactiveRiskCard,
+    OpenUIOperationalAlertTimeline,
+    OpenUINextBestActionPanel,
+    OpenUISupplyShockScenarioBuilder,
+    OpenUINationalSupplyExchangeDashboard,
   ],
 });
