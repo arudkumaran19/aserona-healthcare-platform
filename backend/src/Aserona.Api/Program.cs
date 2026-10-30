@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.RateLimiting;
 using System.Text;
 using System.Text.Json.Serialization;
 using Aserona.Api.Common;
@@ -415,6 +416,20 @@ builder.Services.AddCors(options =>
     });
 });
 
+
+// Rate Limiting (Phase 06 Hardening)
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddFixedWindowLimiter("DefaultPolicy", opt =>
+    {
+        opt.PermitLimit = 120;
+        opt.Window = TimeSpan.FromMinutes(1);
+        opt.QueueProcessingOrder = System.Threading.RateLimiting.QueueProcessingOrder.OldestFirst;
+        opt.QueueLimit = 20;
+    });
+});
+
 // Swagger / OpenAPI
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
@@ -488,8 +503,10 @@ using (var scope = app.Services.CreateScope())
 
 await SeedUsers.SeedAsync(app.Services);
 
-// HTTP Pipeline
-app.UseExceptionHandler();
+// HTTP Pipeline (Phase 06 Hardening)
+app.UseMiddleware<GlobalExceptionMiddleware>();
+app.UseMiddleware<CorrelationIdMiddleware>();
+app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseMiddleware<RequestLoggingMiddleware>();
 
 // Swagger stays on in deployed builds: the assignment requires a working Swagger URL
@@ -506,6 +523,7 @@ if (app.Environment.IsDevelopment() || app.Configuration.GetValue("Swagger:Enabl
 app.UseRouting();
 
 app.UseCors("MobileApp");
+app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -514,7 +532,48 @@ app.MapControllers();
 app.MapHub<Aserona.Api.Features.Redistribution.Hubs.TransferHub>("/hubs/transfers").RequireCors("MobileApp").RequireAuthorization();
 
 app.MapGet("/", () => Results.Redirect("/swagger"));
-app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+app.MapGet("/health", () => Results.Ok(new { status = "Healthy", service = "Aserona.Api", timestamp = DateTime.UtcNow }));
+
+app.MapGet("/health/ready", async (Aserona.Api.Infrastructure.Persistence.AseronaDbContext dbContext, IServiceProvider sp, CancellationToken ct) =>
+{
+    var checks = new Dictionary<string, string>();
+    bool isHealthy = true;
+
+    try
+    {
+        bool dbCanConnect = await dbContext.Database.CanConnectAsync(ct);
+        checks["database"] = dbCanConnect ? "Healthy" : "Unhealthy";
+        if (!dbCanConnect) isHealthy = false;
+    }
+    catch (Exception ex)
+    {
+        checks["database"] = $"Unhealthy: {ex.Message}";
+        isHealthy = false;
+    }
+
+    try
+    {
+        var agentClient = sp.GetService<Aserona.Api.Infrastructure.AI.AgentServiceClient>();
+        if (agentClient != null)
+        {
+            var isAgentReachable = await agentClient.IsHealthyAsync(ct);
+            checks["agentService"] = isAgentReachable ? "Healthy" : "Degraded (Fallback Active)";
+        }
+    }
+    catch
+    {
+        checks["agentService"] = "Unavailable (Fallback Active)";
+    }
+
+    var result = new
+    {
+        status = isHealthy ? "Ready" : "Degraded",
+        timestamp = DateTime.UtcNow,
+        dependencies = checks
+    };
+
+    return isHealthy ? Results.Ok(result) : Results.Json(result, statusCode: StatusCodes.Status503ServiceUnavailable);
+});
 
 app.Run();
 
