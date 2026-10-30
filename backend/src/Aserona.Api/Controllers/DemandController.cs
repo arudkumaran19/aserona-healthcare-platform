@@ -433,6 +433,28 @@ public class DemandController : ControllerBase
         var result = await _calibrationService.CalibrateAsync(cancellationToken);
         return Ok(new ApiResponse<ForecastCalibrationResult>(result));
     }
+
+
+    [HttpGet("demand/safety-stock/{facilityId:guid}/{medicineId:guid}")]
+    [Authorize(Policy = "FacilityInventoryAccess")]
+    [ProducesResponseType(typeof(ApiResponse<SafetyStockAnalysisDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetSafetyStockAnalysis(
+        Guid facilityId,
+        Guid medicineId,
+        [FromQuery] decimal serviceLevelZ = 1.65m,
+        [FromQuery] int windowDays = 90,
+        [FromServices] ISafetyStockService? safetyStockService = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (safetyStockService == null)
+        {
+            return StatusCode(500, new { error = "SERVICE_UNAVAILABLE", message = "Safety stock service not available." });
+        }
+
+        var parameters = new SafetyStockQueryParameters(serviceLevelZ, windowDays);
+        var result = await safetyStockService.AnalyzeSafetyStockAsync(facilityId, medicineId, parameters, cancellationToken);
+        return Ok(new ApiResponse<SafetyStockAnalysisDto>(result));
+    }
 }
 
 /// <summary>Request body for POST /api/demand/agent/analyze.</summary>

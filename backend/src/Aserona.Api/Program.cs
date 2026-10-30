@@ -180,6 +180,7 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<RefreshTokenService>();
 builder.Services.AddScoped<SupplierService>();
 builder.Services.AddScoped<ProcurementService>();
+builder.Services.AddScoped<Aserona.Api.Features.Procurement.Services.IAsnVerificationService, Aserona.Api.Features.Procurement.Services.AsnVerificationService>();
 builder.Services.AddScoped<DeliveryService>();
 builder.Services.AddScoped<CurrentUserService>();
 builder.Services.AddScoped<ITenantContext>(sp => sp.GetRequiredService<CurrentUserService>());
@@ -312,12 +313,15 @@ builder.Services.AddScoped<InventoryService>();
 builder.Services.AddScoped<BatchService>();
 builder.Services.AddScoped<StockTransactionService>();
 builder.Services.AddScoped<MedicineService>();
+builder.Services.AddScoped<Aserona.Api.Features.Inventory.Services.IExpiryRescueService, Aserona.Api.Features.Inventory.Services.ExpiryRescueService>();
+builder.Services.AddScoped<Aserona.Api.Features.Inventory.Services.IColdChainService, Aserona.Api.Features.Inventory.Services.ColdChainService>();
 builder.Services.AddScoped<Aserona.Api.Features.Reporting.Services.ReportingService>();
 
 // Demand & Shortage Vertical Slice
 builder.Services.AddScoped<ConsumptionService>();
 builder.Services.AddScoped<ForecastService>();
 builder.Services.AddScoped<ShortageService>();
+builder.Services.AddScoped<Aserona.Api.Features.Demand.Services.ISafetyStockService, Aserona.Api.Features.Demand.Services.SafetyStockService>();
 builder.Services.AddScoped<ShortageEvaluationService>();
 builder.Services.AddScoped<DemandValidator>();
 builder.Services.AddSingleton<IForecastCalibrationStore, InMemoryForecastCalibrationStore>();
@@ -362,6 +366,7 @@ builder.Services.AddSingleton<Aserona.Api.Features.Redistribution.Validators.Tra
 builder.Services.AddScoped<Aserona.Api.Features.Redistribution.Services.ITransferNotificationService, Aserona.Api.Features.Redistribution.Services.TransferNotificationService>();
 builder.Services.AddScoped<Aserona.Api.Features.Redistribution.Services.ICandidateFacilityService, Aserona.Api.Features.Redistribution.Services.CandidateFacilityService>();
 builder.Services.AddScoped<Aserona.Api.Features.Redistribution.Services.ITransferService, Aserona.Api.Features.Redistribution.Services.TransferService>();
+builder.Services.AddScoped<Aserona.Api.Features.Redistribution.Services.IMultiStopRouteService, Aserona.Api.Features.Redistribution.Services.MultiStopRouteService>();
 builder.Services.AddScoped<Aserona.Api.Features.Workflow.Services.IWorkflowStateService, Aserona.Api.Features.Workflow.Services.WorkflowStateService>();
 builder.Services.AddScoped<Aserona.Api.Features.Workflow.Services.IApprovalService, Aserona.Api.Features.Workflow.Services.ApprovalService>();
 builder.Services.AddScoped<Aserona.Api.Features.Workflow.Services.IWorkflowService, Aserona.Api.Features.Workflow.Services.WorkflowService>();

@@ -52,6 +52,10 @@ public class AseronaDbContext
     public DbSet<StockTransaction> StockTransactions => Set<StockTransaction>();
     public DbSet<FacilityInventory> FacilityInventories => Set<FacilityInventory>();
 
+    // Cold-Chain Monitoring & Quarantine (Phase 04)
+    public DbSet<ColdChainObservation> ColdChainObservations => Set<ColdChainObservation>();
+    public DbSet<QuarantineRecord> QuarantineRecords => Set<QuarantineRecord>();
+
     // Procurement
     public DbSet<Supplier> Suppliers => Set<Supplier>();
     public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();

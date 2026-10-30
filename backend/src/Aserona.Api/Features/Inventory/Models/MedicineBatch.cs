@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using Aserona.Api.Domain.Entities;
 
 namespace Aserona.Api.Features.Inventory.Models;
@@ -10,6 +12,10 @@ public sealed class MedicineBatch
     public DateTime ExpiryDateUtc { get; set; }
     public DateTime ManufacturingDateUtc { get; set; }
     public int QuantityOnHand { get; set; }
+    public bool IsQuarantined { get; set; } = false;
+    public string? QuarantineReason { get; set; }
+    public DateTime? QuarantinedAtUtc { get; set; }
+    public string? StorageZone { get; set; }
     public Guid FacilityId { get; set; }
     public Medicine Medicine { get; set; } = null!;
     public Facility Facility { get; set; } = null!;
