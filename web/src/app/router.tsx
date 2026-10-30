@@ -14,6 +14,7 @@ import { PurchaseOrders } from "../features/procurement/PurchaseOrders";
 import { ProcurementPriority } from "../features/procurement/ProcurementPriority";
 import { ApprovalConsole } from "../features/procurement/ApprovalConsole";
 import { WorkflowMonitor } from "../features/procurement/WorkflowMonitor";
+import { SupplierPortalPage } from "../features/supplier/SupplierPortalPage";
 import { ProtectedRoute } from "../components/ProtectedRoute";
 import { DashboardLayout } from "../layouts/DashboardLayout";
 import { AdminPage } from "../pages/AdminPage";
@@ -99,6 +100,24 @@ export const router = createBrowserRouter([
     element: (
       <ProtectedRoute allowedRoles={["Administrator", "ADMIN", "FacilityManager", "FACILITY_MANAGER"]}>
         <DashboardLayout><ApprovalConsole /></DashboardLayout>
+      </ProtectedRoute>
+    ),
+  },
+
+  // Supplier Collaboration Portal (Stage E)
+  {
+    path: "/supplier/portal",
+    element: (
+      <ProtectedRoute allowedRoles={["SupplierOfficer", "SUPPLIER_OFFICER", "Administrator", "ADMIN"]}>
+        <DashboardLayout><SupplierPortalPage /></DashboardLayout>
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/supplier/orders",
+    element: (
+      <ProtectedRoute allowedRoles={["SupplierOfficer", "SUPPLIER_OFFICER", "Administrator", "ADMIN"]}>
+        <DashboardLayout><SupplierPortalPage /></DashboardLayout>
       </ProtectedRoute>
     ),
   },

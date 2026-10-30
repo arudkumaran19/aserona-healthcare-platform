@@ -23,6 +23,9 @@ export interface AuthUser {
   userId: string;
   email: string;
   roles: string[];
+  tenantType?: string;
+  facilityId?: string | null;
+  supplierId?: string | null;
   facilities?: UserFacilitySummary[];
 }
 
@@ -33,6 +36,9 @@ export interface LoginResponse {
   userId: string;
   email: string;
   roles: string[];
+  tenantType?: string;
+  facilityId?: string | null;
+  supplierId?: string | null;
 }
 
 export const authApi = {
@@ -48,6 +54,9 @@ export const authApi = {
         userId: data.userId,
         email: data.email,
         roles: data.roles,
+        tenantType: data.tenantType,
+        facilityId: data.facilityId,
+        supplierId: data.supplierId,
       })
     );
     return data;

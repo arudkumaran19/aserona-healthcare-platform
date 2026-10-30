@@ -28,6 +28,7 @@ import {
   BrainCircuit,
   PanelLeftClose,
   PanelLeft,
+  Truck,
 } from "lucide-react";
 import { useProcurementAgent } from "../features/procurement/ProcurementAgentContext";
 import { FloatingAIAssistant } from "../features/coordinator/FloatingAIAssistant";
@@ -156,6 +157,12 @@ const NAV_GROUPS: NavGroup[] = [
         path: "/procurement/approvals",
         icon: <BadgeCheck size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
         roles: ["FacilityManager", "FACILITY_MANAGER", "Administrator", "ADMIN"],
+      },
+      {
+        label: "Supplier Portal",
+        path: "/supplier/portal",
+        icon: <Truck size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
+        roles: ["SupplierOfficer", "SUPPLIER_OFFICER", "Administrator", "ADMIN"],
       },
       {
         label: "Workflow",
