@@ -547,3 +547,101 @@ The OpenUI catalog (`aseronaOpenUILibrary`) is extended with 5 specialized inter
 3. `ColdChainAlertCard`: Real-time temperature readout, threshold boundaries, telemetry provenance indicator (`LiveSensor` vs `ManualLog` vs `SimulatedDev`), and quarantine status.
 4. `MultiStopRoutePlanner`: Sequential waypoint schedule, total km/minutes, algorithm indicator, and human approval trigger.
 5. `ReceivingVerificationPanel`: Scanned vs expected line items, discrepancy warnings, and physical receiving confirmation button.
+
+
+---
+
+## 12. Phase 05: Autonomous Proactive Intelligence, Supply-Shock Simulation & National Healthcare Supply Exchange
+
+### 12.1 Architecture & Core Objectives
+
+Phase 05 establishes autonomous proactive operational monitoring, disruption stress-testing, and multi-tenant exchange collaboration while strictly maintaining authoritative backend control and non-clinical boundaries:
+
+```mermaid
+flowchart TD
+    subgraph Sweeps ["1. Autonomous Proactive Sweeps"]
+        S_BG["ProactiveSweepBackgroundService<br/>(Scheduled 1-hour cycle)"]
+        S_SVC["IProactiveSweepService<br/>(Inventory, Expiry, Cold-Chain, PO Sweeps)"]
+        S_RISK[("OperationalRisks & Recommendations<br/>(Deduplication Fingerprints)")]
+        S_BG --> S_SVC --> S_RISK
+    end
+
+    subgraph Actions ["2. Next-Best Actions & Notifications"]
+        NBA["INextBestActionService<br/>(Role-tailored Action Ranking)"]
+        NOTIF["INotificationService<br/>(SignalR & AppNotifications)"]
+        S_RISK --> NBA
+        S_RISK --> NOTIF
+    end
+
+    subgraph Sim ["3. Supply-Shock Simulator"]
+        SIM_SVC["ISupplyShockSimulatorService<br/>(Non-Mutating Discrete Projection)"]
+        SIM_RUN[("SimulationRuns<br/>(Isolated Scenario In-Memory State)")]
+        SIM_SVC --> SIM_RUN
+    end
+
+    subgraph Exchange ["4. National Healthcare Supply Exchange"]
+        EX_SVC["INationalSupplyExchangeService<br/>(Cross-Tenant Sharing Policies)"]
+        EX_POL[("OrganisationSharingPolicies & Offers")]
+        EX_SVC --> EX_POL
+    end
+
+    subgraph OpenUI ["5. Generative UI Archetypes (16 Total)"]
+        UI_PR["ProactiveRiskCard"]
+        UI_AT["OperationalAlertTimeline"]
+        UI_NBA["NextBestActionPanel"]
+        UI_SIM["SupplyShockScenarioBuilder"]
+        UI_EX["NationalSupplyExchangeDashboard"]
+    end
+
+    S_RISK --> UI_PR & UI_AT
+    NBA --> UI_NBA
+    SIM_RUN --> UI_SIM
+    EX_POL --> UI_EX
+```
+
+### 12.2 Proactive Sweep Engine & Operational Risk Lifecycle
+
+The sweep engine continuously scans operational balances and logistics events to identify emerging supply chain risks:
+- **Domains Monitored:**
+  1. *Inventory & Stockouts:* Balances at or below reorder point ($ROP$) or depleted to zero.
+  2. *Expiry Risk:* Batches with remaining shelf life $\le 30$ days (`Critical`) or $\le 60$ days (`High`).
+  3. *Cold-Chain Risk:* Active temperature excursions breaching $[2.0^\circ\text{C} - 8.0^\circ\text{C}]$ or unresolved quarantine records.
+  4. *Procurement Risk:* Overdue purchase orders and supplier delivery delays.
+- **Deduplication:** Enforces unique fingerprints (`$"{category}:{facilityId}:{relatedEntityId}"`) preventing duplicate active alerts for the same underlying issue.
+- **Lifecycle:** `Detected` $\to$ `Evaluated` $\to$ `RecommendationGenerated` $\to$ `AwaitingReview` $\to$ `Accepted` / `Rejected` $\to$ `InProgress` $\to$ `Resolved` / `Dismissed`.
+
+### 12.3 Supply-Shock Simulator
+
+Enables hospital executives and coordinators to stress-test resilience against potential disruptions:
+- **Disruption Types:** `SupplierDisruption` (capacity drop or total outage), `LogisticsDisruption`, `DemandShock` (epidemic consumption spikes), `InventoryQuarantine` (batch contamination), and `CombinedDisruption`.
+- **Absolute Non-Mutating Invariant:** Operates strictly in-memory or on isolated scenario tables (`SimulationRuns`). **Live inventory, purchase orders, deliveries, and balances are NEVER mutated.**
+- **Output Metrics:** 30-day discrete projection series comparing `Baseline`, `Shock`, and `Mitigated` trajectories; computes `DaysLost`, `EstimatedStockoutDay`, and cumulative `ProjectedShortfallUnits`.
+- **Mandatory Notice:** All simulation interfaces and outputs bear the prominent label:  
+  **`SIMULATION ONLY - NOT LIVE OPERATIONAL DATA`**.
+
+### 12.4 National Healthcare Supply Exchange
+
+Establishes a foundation for cross-organisation visibility without compromising privacy or tenant boundaries:
+- **Multi-Tenant Scoping:** Cross-tenant access is governed by explicit `OrganisationSharingPolicies` and `OrganisationSharingAgreements`.
+- **Sharing Levels:** `Private`, `SelectedFacilities`, `ApprovedPartner`, `ExchangeWideAggregate`.
+- **Exchange Surplus Marketplace:** Participating facilities publish surplus batches (`ExchangeSurplusOffers`) to prevent regional wastage and resolve emergency shortages under mutual consent.
+
+### 12.5 The 16 Generative UI Archetypes (OpenUI by Thesys)
+
+The complete Aserona OpenUI Component Library (`aseronaOpenUILibrary`) now comprises 16 verified archetypes:
+1. `MedicineStockCard` (Stock balances, reserves, safety threshold)
+2. `MultiFacilityCatalogueView` (Regional cross-facility catalogue matrix)
+3. `TransferLiveMap` (Live vehicle telemetry and Leaflet routing)
+4. `DualSignatureModal` (Separation-of-duties clinical approvals)
+5. `ExpiryBatchTable` (Multi-facility shelf life audit table)
+6. `ContextualFollowUps` (Actionable prompt chips)
+7. `ExpiryRescueRecommendationCard` (Wastage avoided and rescue transfer proposal)
+8. `SafetyStockAnalysisPanel` (Statistical dynamic safety stock and ROP runway)
+9. `ColdChainAlertCard` (Sensor telemetry readings and quarantine status)
+10. `MultiStopRoutePlanner` (Nearest-Neighbor + 2-Opt multi-stop delivery tours)
+11. `ReceivingVerificationPanel` (ASN scan verification against purchase orders)
+12. `ProactiveRiskCard` (Autonomous sweep finding with severity and proactive recommendation)
+13. `OperationalAlertTimeline` (Chronological history of background alerts and sweep events)
+14. `NextBestActionPanel` (Role-tailored intelligent action recommendations)
+15. `SupplyShockScenarioBuilder` (Interactive disruption stress-testing and mitigation comparison)
+16. `NationalSupplyExchangeDashboard` (Network facility participation, surplus offers, and exchange trends)
