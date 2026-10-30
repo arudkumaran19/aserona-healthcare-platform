@@ -1,25 +1,36 @@
-# Agentic AI service image for cloud deployment (Render web service, Docker runtime).
-# Build context: the agent-service/ folder.
-#
-# Configuration comes only from environment variables set on the host:
-#   ASERONA_API_BASE_URL, AGENT_SERVICE_TOKEN, GEMINI_API_KEY, GEMINI_MODEL,
-#   CORS_ALLOWED_ORIGINS.
-# No .env file is copied into the image.
+# Multi-stage production-hardened Dockerfile for Aserona Agentic AI Service
+FROM python:3.11-slim AS builder
 
-FROM python:3.11-slim
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /install
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+
+# Final minimal runtime
+FROM python:3.11-slim AS final
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONPATH=/app/src
 
+# Create non-root system user for least-privilege execution
+RUN groupadd -g 1000 appgroup && \
+    useradd -u 1000 -g appgroup -s /bin/sh -m appuser
+
 WORKDIR /app
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Copy dependencies and application source
+COPY --from=builder /install /usr/local
+COPY --chown=appuser:appgroup src/ src/
 
-COPY src/ src/
+USER appuser
 
 EXPOSE 8000
 
-# Render supplies the port in $PORT; 8000 is the local default.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')" || exit 1
+
 CMD ["sh", "-c", "uvicorn aserona_agents.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

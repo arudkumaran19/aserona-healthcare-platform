@@ -68,6 +68,32 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+import time
+import uuid
+from fastapi import Request
+
+@app.middleware("http")
+async def correlation_id_middleware(request: Request, call_next):
+    correlation_id = request.headers.get("X-Correlation-ID") or str(uuid.uuid4())
+    request.state.correlation_id = correlation_id
+
+    start_time = time.perf_counter()
+    response = await call_next(request)
+    duration_ms = round((time.perf_counter() - start_time) * 1000, 2)
+
+    response.headers["X-Correlation-ID"] = correlation_id
+    response.headers["X-Response-Time-Ms"] = str(duration_ms)
+    return response
+
+@app.get("/health/ready", tags=["Health"])
+def readiness():
+    return {
+        "status": "ready",
+        "service": "aserona-agent-service",
+        "langgraph": "operational",
+        "llm_provider": os.getenv("LLM_PROVIDER", "mock"),
+    }
+
 @app.get("/", include_in_schema=False)
 def root():
     return {
