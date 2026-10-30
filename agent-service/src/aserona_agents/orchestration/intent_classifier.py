@@ -51,6 +51,10 @@ ALLOWED_INTENTS: frozenset[str] = frozenset([
     "ColdChainMonitoring",
     "RouteOptimization",
     "AsnReceivingVerification",
+    "ProactiveRiskAnalysis",
+    "SupplyShockSimulation",
+    "NextBestAction",
+    "NationalSupplyExchange",
 ])
 
 # ---------------------------------------------------------------------------

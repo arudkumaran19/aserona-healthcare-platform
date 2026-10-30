@@ -36,6 +36,11 @@ ALLOWED_UI_COMPONENTS = {
     "ColdChainAlertCard",
     "MultiStopRoutePlanner",
     "ReceivingVerificationPanel",
+    "ProactiveRiskCard",
+    "OperationalAlertTimeline",
+    "NextBestActionPanel",
+    "SupplyShockScenarioBuilder",
+    "NationalSupplyExchangeDashboard",
 }
 
 SCHEMA_VERSION = "1.0"
@@ -271,6 +276,65 @@ class ReceivingVerificationPanelProps(BaseModel):
     destinationFacilityId: str = Field(..., max_length=100)
 
 
+# ─── C12: ProactiveRiskCard Props ─────────────────────────────────────────────
+
+class ProactiveRiskCardProps(BaseModel):
+    id: str = Field(..., max_length=60)
+    facilityName: str = Field(..., max_length=200)
+    riskCategory: Literal["InventoryRisk", "ExpiryRisk", "ProcurementRisk", "ColdChainRisk", "DeliveryRisk", "FacilityRisk"]
+    severity: Literal["Critical", "High", "Moderate", "Low", "Informational"]
+    status: str = Field("Detected", max_length=30)
+    title: str = Field(..., max_length=250)
+    evidence: str = Field(..., max_length=2000)
+    detectionMethod: str = Field(..., max_length=100)
+    confidenceScore: float = Field(0.95, ge=0.0, le=1.0)
+    recommendedAction: Optional[str] = Field(None, max_length=500)
+
+
+# ─── C13: OperationalAlertTimeline Props ──────────────────────────────────────
+
+class OperationalAlertTimelineProps(BaseModel):
+    alerts: List[Dict[str, Any]] = Field(default_factory=list, max_length=50)
+    sweepInterval: Optional[str] = Field(None, max_length=50)
+
+
+# ─── C14: NextBestActionPanel Props ───────────────────────────────────────────
+
+class NextBestActionPanelProps(BaseModel):
+    actions: List[Dict[str, Any]] = Field(default_factory=list, max_length=10)
+    lastEvaluated: Optional[str] = Field(None, max_length=50)
+
+
+# ─── C15: SupplyShockScenarioBuilder Props ────────────────────────────────────
+
+class SupplyShockScenarioBuilderProps(BaseModel):
+    scenarioName: str = Field(..., max_length=150)
+    disruptionType: str = Field(..., max_length=50)
+    baselineRunwayDays: float = Field(..., ge=0.0)
+    shockRunwayDays: float = Field(..., ge=0.0)
+    daysLost: float = Field(..., ge=0.0)
+    stockoutOccurred: bool = False
+    estimatedStockoutDay: Optional[int] = Field(None, ge=1)
+    projectedShortfallUnits: float = Field(..., ge=0.0)
+    facilitiesAffectedCount: int = Field(1, ge=0)
+    dailyProjections: Optional[List[Dict[str, Any]]] = Field(None, max_length=50)
+    recommendedMitigation: str = Field(..., max_length=1000)
+    mitigationEffectivenessScore: float = Field(0.9, ge=0.0, le=1.0)
+    simulatedNotice: str = Field("SIMULATION ONLY - NOT LIVE OPERATIONAL DATA", max_length=100)
+
+
+# ─── C16: NationalSupplyExchangeDashboard Props ───────────────────────────────
+
+class NationalSupplyExchangeDashboardProps(BaseModel):
+    totalParticipatingFacilities: int = Field(4, ge=1)
+    activeSurplusOffersCount: int = Field(0, ge=0)
+    activeShortageAlertsCount: int = Field(0, ge=0)
+    regionalRedistributionVelocity: float = Field(88.5, ge=0.0, le=100.0)
+    topSurplusMedicines: List[str] = Field(default_factory=list, max_length=10)
+    topShortageMedicines: List[str] = Field(default_factory=list, max_length=10)
+    surplusOffers: Optional[List[Dict[str, Any]]] = Field(None, max_length=50)
+
+
 # ─── Top-Level Response Metadata & Contract ───────────────────────────────────
 
 class ResponseMetadata(BaseModel):
@@ -328,6 +392,16 @@ class StructuredUIResponse(BaseModel):
                 MultiStopRoutePlannerProps(**props)
             elif self.ui_component == "ReceivingVerificationPanel":
                 ReceivingVerificationPanelProps(**props)
+            elif self.ui_component == "ProactiveRiskCard":
+                ProactiveRiskCardProps(**props)
+            elif self.ui_component == "OperationalAlertTimeline":
+                OperationalAlertTimelineProps(**props)
+            elif self.ui_component == "NextBestActionPanel":
+                NextBestActionPanelProps(**props)
+            elif self.ui_component == "SupplyShockScenarioBuilder":
+                SupplyShockScenarioBuilderProps(**props)
+            elif self.ui_component == "NationalSupplyExchangeDashboard":
+                NationalSupplyExchangeDashboardProps(**props)
         except Exception as ex:
             raise ValueError(f"Invalid component_props for '{self.ui_component}': {ex}") from ex
 
@@ -539,6 +613,65 @@ class OpenUILangSerializer:
                 cls._val(props.get("destinationFacilityId", "")),
             ]
             return f"root = ReceivingVerificationPanel({', '.join(args)})"
+
+        elif component_name == "ProactiveRiskCard":
+            args = [
+                cls._val(props.get("id", "")),
+                cls._val(props.get("facilityName", "")),
+                cls._val(props.get("riskCategory", "InventoryRisk")),
+                cls._val(props.get("severity", "Moderate")),
+                cls._val(props.get("status", "Detected")),
+                cls._val(props.get("title", "")),
+                cls._val(props.get("evidence", "")),
+                cls._val(props.get("detectionMethod", "AutonomousSweep")),
+                cls._val(props.get("confidenceScore", 0.95)),
+                cls._val(props.get("recommendedAction")),
+            ]
+            return f"root = ProactiveRiskCard({', '.join(args)})"
+
+        elif component_name == "OperationalAlertTimeline":
+            args = [
+                cls._val(props.get("alerts", [])),
+                cls._val(props.get("sweepInterval")),
+            ]
+            return f"root = OperationalAlertTimeline({', '.join(args)})"
+
+        elif component_name == "NextBestActionPanel":
+            args = [
+                cls._val(props.get("actions", [])),
+                cls._val(props.get("lastEvaluated")),
+            ]
+            return f"root = NextBestActionPanel({', '.join(args)})"
+
+        elif component_name == "SupplyShockScenarioBuilder":
+            args = [
+                cls._val(props.get("scenarioName", "")),
+                cls._val(props.get("disruptionType", "")),
+                cls._val(props.get("baselineRunwayDays", 0.0)),
+                cls._val(props.get("shockRunwayDays", 0.0)),
+                cls._val(props.get("daysLost", 0.0)),
+                cls._val(props.get("stockoutOccurred", False)),
+                cls._val(props.get("estimatedStockoutDay")),
+                cls._val(props.get("projectedShortfallUnits", 0.0)),
+                cls._val(props.get("facilitiesAffectedCount", 1)),
+                cls._val(props.get("dailyProjections")),
+                cls._val(props.get("recommendedMitigation", "")),
+                cls._val(props.get("mitigationEffectivenessScore", 0.9)),
+                cls._val(props.get("simulatedNotice", "SIMULATION ONLY - NOT LIVE OPERATIONAL DATA")),
+            ]
+            return f"root = SupplyShockScenarioBuilder({', '.join(args)})"
+
+        elif component_name == "NationalSupplyExchangeDashboard":
+            args = [
+                cls._val(props.get("totalParticipatingFacilities", 4)),
+                cls._val(props.get("activeSurplusOffersCount", 0)),
+                cls._val(props.get("activeShortageAlertsCount", 0)),
+                cls._val(props.get("regionalRedistributionVelocity", 88.5)),
+                cls._val(props.get("topSurplusMedicines", [])),
+                cls._val(props.get("topShortageMedicines", [])),
+                cls._val(props.get("surplusOffers")),
+            ]
+            return f"root = NationalSupplyExchangeDashboard({', '.join(args)})"
 
         raise ValueError(f"Unknown component '{component_name}' cannot be serialized to OpenUI Lang.")
 
@@ -924,6 +1057,99 @@ class UIEngine:
                 ],
                 "discrepancies": asnd.get("discrepancies") or [],
                 "destinationFacilityId": str(asnd.get("destinationFacilityId") or "Colombo General Hospital"),
+            }
+
+        # ── Rule 5g: Phase 05 Proactive Operational Risk ─────────────────
+        elif intent == "ProactiveRiskAnalysis" or final_state.get("proactive_risk_data") or any(k in lower_msg for k in ["proactive sweep", "operational risk", "detected risk", "emerging problem"]):
+            prd = final_state.get("proactive_risk_data") or {}
+            ui_component = "ProactiveRiskCard"
+            component_props = {
+                "id": str(prd.get("id") or "RISK-2026-001"),
+                "facilityName": str(prd.get("facilityName") or facility),
+                "riskCategory": str(prd.get("riskCategory") or "InventoryRisk"),
+                "severity": str(prd.get("severity") or "Critical"),
+                "status": str(prd.get("status") or "Detected"),
+                "title": str(prd.get("title") or f"Stockout Risk for {medicine} at {facility}"),
+                "evidence": str(prd.get("evidence") or f"Autonomous sweep identified usable stock below critical safety threshold for {medicine}."),
+                "detectionMethod": str(prd.get("detectionMethod") or "AutonomousInventoryBalanceSweep"),
+                "confidenceScore": float(prd.get("confidenceScore") or 0.98),
+                "recommendedAction": str(prd.get("recommendedAction") or "Initiate inter-hospital redistribution from regional donor facility."),
+            }
+
+        # ── Rule 5h: Phase 05 Next-Best Action Panel ───────────────────────
+        elif intent == "NextBestAction" or final_state.get("next_best_action_data") or any(k in lower_msg for k in ["next best action", "next-best", "what should i do", "recommended actions"]):
+            nbad = final_state.get("next_best_action_data") or {}
+            ui_component = "NextBestActionPanel"
+            component_props = {
+                "actions": nbad.get("actions") or [
+                    {
+                        "actionId": "ACT-001",
+                        "title": f"Authorize Redistribution for {medicine}",
+                        "category": "Inventory",
+                        "urgency": "Immediate",
+                        "actionType": "StockRedistribution",
+                        "description": f"Replenish 250 units of {medicine} from Central Depot to prevent stockout.",
+                        "requiredRole": "FacilityManager",
+                        "targetUrl": "/transfers",
+                        "priorityScore": 95.0,
+                    },
+                    {
+                        "actionId": "ACT-002",
+                        "title": "Review Expiry Rescue Batches",
+                        "category": "Expiry",
+                        "urgency": "Urgent",
+                        "actionType": "ExpiryRescue",
+                        "description": "2 lots nearing 30-day window eligible for transfer.",
+                        "requiredRole": "FacilityManager",
+                        "targetUrl": "/inventory",
+                        "priorityScore": 85.0,
+                    }
+                ],
+                "lastEvaluated": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            }
+
+        # ── Rule 5i: Phase 05 Supply-Shock Simulator ──────────────────────
+        elif intent == "SupplyShockSimulation" or final_state.get("supply_shock_data") or any(k in lower_msg for k in ["simulate disruption", "supply shock", "shock simulation", "disruption scenario", "simulate"]):
+            ssd = final_state.get("supply_shock_data") or {}
+            ui_component = "SupplyShockScenarioBuilder"
+            component_props = {
+                "scenarioName": str(ssd.get("scenarioName") or "Supplier Outage Stress Test (14-Day)"),
+                "disruptionType": str(ssd.get("disruptionType") or "SupplierDisruption"),
+                "baselineRunwayDays": float(ssd.get("baselineRunwayDays") or 24.0),
+                "shockRunwayDays": float(ssd.get("shockRunwayDays") or 11.5),
+                "daysLost": float(ssd.get("daysLost") or 12.5),
+                "stockoutOccurred": bool(ssd.get("stockoutOccurred", True)),
+                "estimatedStockoutDay": int(ssd.get("estimatedStockoutDay") or 12) if ssd.get("stockoutOccurred", True) else None,
+                "projectedShortfallUnits": float(ssd.get("projectedShortfallUnits") or 350.0),
+                "facilitiesAffectedCount": int(ssd.get("facilitiesAffectedCount") or 3),
+                "dailyProjections": ssd.get("dailyProjections") or [
+                    {"dayIndex": 1, "date": "2026-10-31", "baselineStock": 500, "shockStock": 475, "mitigatedStock": 475},
+                    {"dayIndex": 6, "date": "2026-11-05", "baselineStock": 400, "shockStock": 250, "mitigatedStock": 450},
+                    {"dayIndex": 12, "date": "2026-11-11", "baselineStock": 350, "shockStock": 0, "mitigatedStock": 300},
+                    {"dayIndex": 18, "date": "2026-11-17", "baselineStock": 300, "shockStock": 0, "mitigatedStock": 200},
+                    {"dayIndex": 24, "date": "2026-11-23", "baselineStock": 250, "shockStock": 0, "mitigatedStock": 150},
+                    {"dayIndex": 30, "date": "2026-11-29", "baselineStock": 200, "shockStock": 0, "mitigatedStock": 120},
+                ],
+                "recommendedMitigation": str(ssd.get("recommendedMitigation") or "Activate regional emergency buffer: Pre-allocate 200 units on Day 3 from Kandy Base Hospital and redirect tertiary orders to secondary supplier."),
+                "mitigationEffectivenessScore": float(ssd.get("mitigationEffectivenessScore") or 0.88),
+                "simulatedNotice": "SIMULATION ONLY - NOT LIVE OPERATIONAL DATA",
+            }
+
+        # ── Rule 5j: Phase 05 National Healthcare Supply Exchange ──────────
+        elif intent == "NationalSupplyExchange" or final_state.get("national_exchange_data") or any(k in lower_msg for k in ["supply exchange", "national exchange", "cross-organisation", "exchange surplus"]):
+            ned = final_state.get("national_exchange_data") or {}
+            ui_component = "NationalSupplyExchangeDashboard"
+            component_props = {
+                "totalParticipatingFacilities": int(ned.get("totalParticipatingFacilities") or 4),
+                "activeSurplusOffersCount": int(ned.get("activeSurplusOffersCount") or 8),
+                "activeShortageAlertsCount": int(ned.get("activeShortageAlertsCount") or 2),
+                "regionalRedistributionVelocity": float(ned.get("regionalRedistributionVelocity") or 88.5),
+                "topSurplusMedicines": ned.get("topSurplusMedicines") or ["Amoxicillin 500 mg", "Paracetamol 500 mg", "Ciprofloxacin 500 mg"],
+                "topShortageMedicines": ned.get("topShortageMedicines") or ["Insulin Regular", "Rabies Vaccine", "Salbutamol Inhaler"],
+                "surplusOffers": ned.get("surplusOffers") or [
+                    {"id": "off-1", "offeringFacilityName": "Kandy Base Hospital", "medicineName": "Amoxicillin 500 mg", "availableQuantity": 250, "expiryDate": "2027-04-15", "batchNumber": "BATCH-201", "status": "Available"},
+                    {"id": "off-2", "offeringFacilityName": "Jaffna Teaching Hospital", "medicineName": "Ciprofloxacin 500 mg", "availableQuantity": 180, "expiryDate": "2027-06-30", "batchNumber": "BATCH-301", "status": "Available"}
+                ],
             }
 
         # ── Rule 6: Conversational / Out-of-Domain / Fallback -> Text Only ───
