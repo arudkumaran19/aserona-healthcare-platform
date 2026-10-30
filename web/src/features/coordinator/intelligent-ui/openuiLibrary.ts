@@ -19,6 +19,11 @@ import { TransferLiveMap, type TransferLiveMapData } from "./TransferLiveMap";
 import { DualSignatureModalCard, type DualSignatureCardData } from "./DualSignatureModal";
 import { ExpiryBatchTable, type ExpiryAuditData } from "./ExpiryBatchTable";
 import { ContextualFollowUps } from "./ContextualFollowUps";
+import { ExpiryRescueRecommendationCard, type ExpiryRescueCardData } from "./ExpiryRescueRecommendationCard";
+import { SafetyStockAnalysisPanel, type SafetyStockData } from "./SafetyStockAnalysisPanel";
+import { ColdChainAlertCard, type ColdChainAlertData } from "./ColdChainAlertCard";
+import { MultiStopRoutePlanner, type MultiStopRouteData } from "./MultiStopRoutePlanner";
+import { ReceivingVerificationPanel, type ReceivingVerificationData } from "./ReceivingVerificationPanel";
 
 // ─── Archetype A: MedicineStockCard ──────────────────────────────────────────
 
@@ -177,6 +182,137 @@ export const OpenUIContextualFollowUps = defineComponent({
   },
 });
 
+// ─── Phase 04 Archetype G: ExpiryRescueRecommendationCard ───────────────────
+
+export const OpenUIExpiryRescueRecommendationCard = defineComponent({
+  name: "ExpiryRescueRecommendationCard",
+  description: "Presents proactive expiry rescue and redistribution recommendation with remaining shelf life and wastage avoided.",
+  props: z.object({
+    recommendation_id: z.string().optional().describe("Unique recommendation ID"),
+    medicine_code: z.string().describe("Medicine code/SKU"),
+    medicine_name: z.string().describe("Medicine display name"),
+    batch_number: z.string().describe("Batch number nearing expiry"),
+    days_until_expiry: z.number().describe("Days remaining until batch expires"),
+    risk_category: z.enum(["CRITICAL", "HIGH", "MODERATE", "NORMAL"]).describe("Expiry risk urgency tier"),
+    source_facility_id: z.string().optional().describe("Donor facility ID"),
+    source_facility: z.string().describe("Donor facility display name"),
+    destination_facility_id: z.string().optional().describe("Recipient facility ID"),
+    destination_facility: z.string().describe("Recipient facility display name"),
+    recommended_quantity: z.number().describe("Quantity recommended for transfer"),
+    estimated_transit_hours: z.number().describe("Transit duration in hours"),
+    remaining_shelf_life_days: z.number().describe("Days of shelf life remaining after transit"),
+    wastage_units_avoided: z.number().describe("Units rescued from imminent expiry"),
+    rationale: z.string().describe("Analytical rationale explaining recipient need and donor surplus"),
+    approval_status: z.string().optional().describe("Proposal status"),
+  }),
+  component: (props: any) => {
+    return React.createElement(ExpiryRescueRecommendationCard, {
+      data: props as ExpiryRescueCardData,
+    });
+  },
+});
+
+// ─── Phase 04 Archetype H: SafetyStockAnalysisPanel ─────────────────────────
+
+export const OpenUISafetyStockAnalysisPanel = defineComponent({
+  name: "SafetyStockAnalysisPanel",
+  description: "Displays dynamic safety stock calculations, reorder point, demand runway, and quarantined stock exclusion.",
+  props: z.object({
+    facility_name: z.string().describe("Facility name"),
+    medicine_name: z.string().describe("Medicine name"),
+    current_on_hand: z.number().describe("Physical stock on hand"),
+    current_reserved: z.number().describe("Stock reserved for existing orders"),
+    current_quarantined: z.number().describe("Stock strictly quarantined from availability"),
+    available_stock: z.number().describe("Usable unencumbered stock (on-hand - reserved - quarantined)"),
+    average_daily_demand: z.number().describe("Average daily consumption rate"),
+    lead_time_days: z.number().describe("Supplier or transfer lead time in days"),
+    service_level_pct: z.number().describe("Statistical service level percentage (e.g. 95)"),
+    safety_stock_units: z.number().describe("Calculated dynamic safety stock buffer"),
+    reorder_point: z.number().describe("Statistical Reorder Point threshold"),
+    expected_incoming: z.number().describe("Expected units from approved POs and active transfers"),
+    days_of_stock_remaining: z.number().describe("Days of runway remaining at current consumption"),
+    replenishment_required: z.boolean().describe("Whether stock is at or below ROP"),
+    recommended_action: z.enum(["REORDER_SUPPLIER", "REDISTRIBUTE", "SUFFICIENT"]).describe("Recommended action"),
+    confidence_score: z.number().describe("Confidence score of forecast"),
+  }),
+  component: (props: any) => {
+    return React.createElement(SafetyStockAnalysisPanel, {
+      data: props as SafetyStockData,
+    });
+  },
+});
+
+// ─── Phase 04 Archetype I: ColdChainAlertCard ───────────────────────────────
+
+export const OpenUIColdChainAlertCard = defineComponent({
+  name: "ColdChainAlertCard",
+  description: "Displays cold-chain telemetry observations, temperature excursion alerts, and automated quarantine status.",
+  props: z.object({
+    facility_name: z.string().describe("Facility name"),
+    medicine_name: z.string().describe("Medicine name"),
+    batch_number: z.string().nullable().optional().describe("Batch number"),
+    storage_zone: z.string().describe("Storage zone or compartment"),
+    recorded_temperature: z.number().describe("Current recorded temperature in Celsius"),
+    min_threshold: z.number().describe("Minimum safe threshold in Celsius"),
+    max_threshold: z.number().describe("Maximum safe threshold in Celsius"),
+    is_excursion: z.boolean().describe("Whether recorded temp breaches safe range"),
+    telemetry_source: z.enum(["LiveSensor", "ManualLog", "SimulatedDev"]).describe("Telemetry origin"),
+    quarantine_status: z.enum(["QUARANTINED", "UNDER_INVESTIGATION", "NORMAL"]).describe("Quarantine status"),
+    alert_severity: z.enum(["CRITICAL", "WARNING", "NORMAL"]).describe("Severity tier"),
+    notes: z.string().nullable().optional().describe("Telemetry notes"),
+  }),
+  component: (props: any) => {
+    return React.createElement(ColdChainAlertCard, {
+      data: props as ColdChainAlertData,
+    });
+  },
+});
+
+// ─── Phase 04 Archetype J: MultiStopRoutePlanner ────────────────────────────
+
+export const OpenUIMultiStopRoutePlanner = defineComponent({
+  name: "MultiStopRoutePlanner",
+  description: "Displays multi-stop distribution route optimization, sequence stops, transit times, and human approval workflow.",
+  props: z.object({
+    route_id: z.string().describe("Route proposal identifier"),
+    origin_facility: z.string().describe("Origin distribution hub or hospital"),
+    total_distance_km: z.number().describe("Total transit distance in km"),
+    total_duration_minutes: z.number().describe("Total transit duration in minutes"),
+    stop_count: z.number().describe("Number of delivery stops"),
+    stops: z.array(z.any()).describe("Ordered sequence of waypoints"),
+    optimization_method: z.string().describe("Heuristic algorithm applied (e.g. Nearest Neighbor + 2-Opt)"),
+    status: z.enum(["PROPOSED", "APPROVED", "ACTIVE"]).describe("Route approval status"),
+    is_approved: z.boolean().describe("Whether authorized by human coordinator"),
+    rationale: z.string().describe("Route efficiency rationale"),
+  }),
+  component: (props: any) => {
+    return React.createElement(MultiStopRoutePlanner, {
+      data: props as MultiStopRouteData,
+    });
+  },
+});
+
+// ─── Phase 04 Archetype K: ReceivingVerificationPanel ───────────────────────
+
+export const OpenUIReceivingVerificationPanel = defineComponent({
+  name: "ReceivingVerificationPanel",
+  description: "Presents advanced ASN receiving verification against PO, barcode scan discrepancy reconciliation, and receipt confirmation.",
+  props: z.object({
+    trackingNumber: z.string().describe("Shipment tracking number"),
+    purchaseOrderId: z.string().describe("Associated Purchase Order ID"),
+    supplierName: z.string().describe("Supplier organization"),
+    status: z.enum(["ReadyForReview", "Confirmed", "DiscrepancyPending", "Rejected"]).describe("Verification status"),
+    scannedItems: z.array(z.any()).describe("Items scanned at receiving dock"),
+    discrepancies: z.array(z.any()).describe("Detected discrepancies vs ASN/PO"),
+    destinationFacilityId: z.string().describe("Receiving hospital facility"),
+  }),
+  component: (props: any) => {
+    return React.createElement(ReceivingVerificationPanel, {
+      data: props as ReceivingVerificationData,
+    });
+  },
+});
+
 // ─── Aserona OpenUI Library Instance ─────────────────────────────────────────
 
 export const aseronaOpenUILibrary = createLibrary({
@@ -187,5 +323,10 @@ export const aseronaOpenUILibrary = createLibrary({
     OpenUIDualSignatureModal,
     OpenUIExpiryBatchTable,
     OpenUIContextualFollowUps,
+    OpenUIExpiryRescueRecommendationCard,
+    OpenUISafetyStockAnalysisPanel,
+    OpenUIColdChainAlertCard,
+    OpenUIMultiStopRoutePlanner,
+    OpenUIReceivingVerificationPanel,
   ],
 });

@@ -14,6 +14,11 @@ import { MultiFacilityCatalogueView } from "./MultiFacilityCatalogueView";
 import { ExpiryBatchTable, type ExpiryAuditData } from "./ExpiryBatchTable";
 import { TransferLiveMap, type TransferLiveMapData } from "./TransferLiveMap";
 import { DualSignatureModalCard as DualSignatureModal, type DualSignatureCardData } from "./DualSignatureModal";
+import { ExpiryRescueRecommendationCard, type ExpiryRescueCardData } from "./ExpiryRescueRecommendationCard";
+import { SafetyStockAnalysisPanel, type SafetyStockData } from "./SafetyStockAnalysisPanel";
+import { ColdChainAlertCard, type ColdChainAlertData } from "./ColdChainAlertCard";
+import { MultiStopRoutePlanner, type MultiStopRouteData } from "./MultiStopRoutePlanner";
+import { ReceivingVerificationPanel, type ReceivingVerificationData } from "./ReceivingVerificationPanel";
 import { Renderer as OpenUIRenderer } from "@openuidev/react-lang";
 import { aseronaOpenUILibrary } from "./openuiLibrary";
 import { AlertCircle, AlertTriangle, Sparkles } from "lucide-react";
@@ -49,6 +54,11 @@ const ALLOWED_COMPONENTS = new Set([
   "DualSignatureModal",
   "ExpiryBatchTable",
   "ContextualFollowUps",
+  "ExpiryRescueRecommendationCard",
+  "SafetyStockAnalysisPanel",
+  "ColdChainAlertCard",
+  "MultiStopRoutePlanner",
+  "ReceivingVerificationPanel",
 ]);
 
 interface AdaptiveResponseRendererProps {
@@ -389,6 +399,36 @@ export function AdaptiveResponseRenderer({
               onSelectMedicine={(medName) =>
                 onSelectPrompt?.(`What is the current stock of ${medName}?`)
               }
+            />
+          )}
+
+          {resolvedComponent === "ExpiryRescueRecommendationCard" && (
+            <ExpiryRescueRecommendationCard
+              data={structuredUI.component_props as ExpiryRescueCardData}
+            />
+          )}
+
+          {resolvedComponent === "SafetyStockAnalysisPanel" && (
+            <SafetyStockAnalysisPanel
+              data={structuredUI.component_props as SafetyStockData}
+            />
+          )}
+
+          {resolvedComponent === "ColdChainAlertCard" && (
+            <ColdChainAlertCard
+              data={structuredUI.component_props as ColdChainAlertData}
+            />
+          )}
+
+          {resolvedComponent === "MultiStopRoutePlanner" && (
+            <MultiStopRoutePlanner
+              data={structuredUI.component_props as MultiStopRouteData}
+            />
+          )}
+
+          {resolvedComponent === "ReceivingVerificationPanel" && (
+            <ReceivingVerificationPanel
+              data={structuredUI.component_props as ReceivingVerificationData}
             />
           )}
         </div>
