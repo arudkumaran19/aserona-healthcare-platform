@@ -374,6 +374,12 @@ builder.Services.AddScoped<Aserona.Api.Features.Demand.Services.ShortageNotifica
 builder.Services.AddScoped<Aserona.Api.Features.Demand.Services.IShortageRedistributionBridge, Aserona.Api.Features.Demand.Services.ShortageRedistributionBridge>();
 builder.Services.AddScoped<Aserona.Api.Features.Redistribution.Services.IOfficerAssignmentService, Aserona.Api.Features.Redistribution.Services.OfficerAssignmentService>();
 builder.Services.AddScoped<Aserona.Api.Features.Procurement.Services.IProcurementBridgeService, Aserona.Api.Features.Procurement.Services.ProcurementBridgeService>();
+// Phase 05: Proactive Intelligence, Supply-Shock Simulation & National Exchange
+builder.Services.AddScoped<Aserona.Api.Features.Proactive.Services.IProactiveSweepService, Aserona.Api.Features.Proactive.Services.ProactiveSweepService>();
+builder.Services.AddScoped<Aserona.Api.Features.Proactive.Services.INextBestActionService, Aserona.Api.Features.Proactive.Services.NextBestActionService>();
+builder.Services.AddHostedService<Aserona.Api.Features.Proactive.Services.ProactiveSweepBackgroundService>();
+builder.Services.AddScoped<Aserona.Api.Features.Simulation.Services.ISupplyShockSimulatorService, Aserona.Api.Features.Simulation.Services.SupplyShockSimulatorService>();
+builder.Services.AddScoped<Aserona.Api.Features.Exchange.Services.INationalSupplyExchangeService, Aserona.Api.Features.Exchange.Services.NationalSupplyExchangeService>();
 
 // Capability Registry (Phase 2 Architectural Foundation)
 builder.Services.AddSingleton<Aserona.Api.Common.Capabilities.ICapabilityRegistry, Aserona.Api.Common.Capabilities.CapabilityRegistry>();

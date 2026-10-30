@@ -88,6 +88,15 @@ public class AseronaDbContext
     public DbSet<SystemAuditLog> SystemAuditLogs => Set<SystemAuditLog>();
     public DbSet<AppNotification> AppNotifications => Set<AppNotification>();
 
+    // Phase 05: Proactive Intelligence, Supply-Shock Simulation & National Exchange
+    public DbSet<OperationalRisk> OperationalRisks => Set<OperationalRisk>();
+    public DbSet<ProactiveRecommendation> ProactiveRecommendations => Set<ProactiveRecommendation>();
+    public DbSet<SupplyShockScenario> SupplyShockScenarios => Set<SupplyShockScenario>();
+    public DbSet<SimulationRun> SimulationRuns => Set<SimulationRun>();
+    public DbSet<OrganisationSharingPolicy> OrganisationSharingPolicies => Set<OrganisationSharingPolicy>();
+    public DbSet<OrganisationSharingAgreement> OrganisationSharingAgreements => Set<OrganisationSharingAgreement>();
+    public DbSet<ExchangeSurplusOffer> ExchangeSurplusOffers => Set<ExchangeSurplusOffer>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
