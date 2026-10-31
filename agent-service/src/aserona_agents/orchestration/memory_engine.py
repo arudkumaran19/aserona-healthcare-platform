@@ -1,0 +1,83 @@
+"""Tiered Working Memory & Fact Graph for Aserona Agentic AI (Phase 10).
+
+Provides:
+- Tier 1: Ephemeral working scratchpad (holds immediate sub-agent hypotheses & transient state).
+- Tier 2: Incident Fact Graph (holds immutable grounded facts extracted from backend APIs).
+"""
+
+from __future__ import annotations
+
+import time
+from typing import Any, Dict, List, Optional
+from pydantic import BaseModel, Field
+
+
+class IncidentFact(BaseModel):
+    """An immutable, backend-verified fact captured during incident coordination."""
+    fact_id: str
+    entity_type: str  # e.g. "FACILITY", "MEDICINE", "SUPPLIER", "BATCH"
+    entity_id: str
+    property_key: str
+    property_value: Any
+    source_api: str
+    verified_at_utc: float = Field(default_factory=time.time)
+
+
+class WorkingMemoryScratchpad(BaseModel):
+    """Tier 1 transient memory scratchpad for LangGraph execution state."""
+    session_id: str
+    active_hypotheses: List[str] = Field(default_factory=list)
+    evaluated_pathway_ids: List[str] = Field(default_factory=list)
+    pending_approval_id: Optional[str] = None
+    transient_kv: Dict[str, Any] = Field(default_factory=dict)
+    last_updated_utc: float = Field(default_factory=time.time)
+
+    def set_transient(self, key: str, value: Any) -> None:
+        self.transient_kv[key] = value
+        self.last_updated_utc = time.time()
+
+    def get_transient(self, key: str, default: Any = None) -> Any:
+        return self.transient_kv.get(key, default)
+
+
+class CognitiveMemoryEngine:
+    """Manages working scratchpads and incident fact graphs across conversation turns."""
+
+    def __init__(self):
+        self._scratchpads: Dict[str, WorkingMemoryScratchpad] = {}
+        self._fact_store: Dict[str, List[IncidentFact]] = {}
+
+    def get_or_create_scratchpad(self, session_id: str) -> WorkingMemoryScratchpad:
+        if session_id not in self._scratchpads:
+            self._scratchpads[session_id] = WorkingMemoryScratchpad(session_id=session_id)
+        return self._scratchpads[session_id]
+
+    def record_fact(
+        self,
+        session_id: str,
+        entity_type: str,
+        entity_id: str,
+        property_key: str,
+        property_value: Any,
+        source_api: str,
+    ) -> IncidentFact:
+        fact = IncidentFact(
+            fact_id=f"fact_{int(time.time()*1000)}_{len(self._fact_store.get(session_id, []))}",
+            entity_type=entity_type,
+            entity_id=entity_id,
+            property_key=property_key,
+            property_value=property_value,
+            source_api=source_api,
+        )
+        if session_id not in self._fact_store:
+            self._fact_store[session_id] = []
+        self._fact_store[session_id].append(fact)
+        return fact
+
+    def get_facts_for_entity(self, session_id: str, entity_id: str) -> List[IncidentFact]:
+        return [f for f in self._fact_store.get(session_id, []) if f.entity_id == entity_id]
+
+    def clear_session(self, session_id: str) -> None:
+        self._scratchpads.pop(session_id, None)
+        self._fact_store.pop(session_id, None)
+

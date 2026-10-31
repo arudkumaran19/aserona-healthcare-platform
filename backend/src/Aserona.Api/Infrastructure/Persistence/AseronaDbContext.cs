@@ -5,6 +5,11 @@ using Aserona.Api.Features.Inventory.Models;
 using Aserona.Api.Features.Procurement.Models;
 using Aserona.Api.Features.Redistribution.Models;
 using Aserona.Api.Features.Workflow.Models;
+using Aserona.Api.Features.Traceability.Models;
+using Aserona.Api.Features.Traceability.Epcis.Models;
+using Aserona.Api.Features.Compliance.Audit;
+using Aserona.Api.Features.Compliance.DualApproval;
+using Aserona.Api.Features.Interoperability.Edi.Models;
 using Aserona.Api.Infrastructure.Persistence.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -96,6 +101,18 @@ public class AseronaDbContext
     public DbSet<OrganisationSharingPolicy> OrganisationSharingPolicies => Set<OrganisationSharingPolicy>();
     public DbSet<OrganisationSharingAgreement> OrganisationSharingAgreements => Set<OrganisationSharingAgreement>();
     public DbSet<ExchangeSurplusOffer> ExchangeSurplusOffers => Set<ExchangeSurplusOffer>();
+
+    // Phase 09: Healthcare Traceability & Serialization
+    public DbSet<TradeItem> TradeItems => Set<TradeItem>();
+    public DbSet<SerializedProduct> SerializedProducts => Set<SerializedProduct>();
+    public DbSet<LogisticsUnit> LogisticsUnits => Set<LogisticsUnit>();
+    public DbSet<EpcisEvent> EpcisEvents => Set<EpcisEvent>();
+    public DbSet<AuditHashEntry> AuditHashEntries => Set<AuditHashEntry>();
+    public DbSet<DualApprovalPolicy> DualApprovalPolicies => Set<DualApprovalPolicy>();
+    public DbSet<DualApprovalRequest> DualApprovalRequests => Set<DualApprovalRequest>();
+    public DbSet<EdiPartner> EdiPartners => Set<EdiPartner>();
+    public DbSet<EdiTransaction> EdiTransactions => Set<EdiTransaction>();
+    public DbSet<Aserona.Api.Features.Compliance.Governance.Models.CompliancePolicy> CompliancePolicies => Set<Aserona.Api.Features.Compliance.Governance.Models.CompliancePolicy>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

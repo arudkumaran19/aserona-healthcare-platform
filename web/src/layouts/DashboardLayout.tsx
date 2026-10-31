@@ -29,6 +29,7 @@ import {
   PanelLeftClose,
   PanelLeft,
   Truck,
+  Network,
 } from "lucide-react";
 import { useProcurementAgent } from "../features/procurement/ProcurementAgentContext";
 import { FloatingAIAssistant } from "../features/coordinator/FloatingAIAssistant";
@@ -197,6 +198,12 @@ const NAV_GROUPS: NavGroup[] = [
         path: "/admin/audit-logs",
         icon: <ShieldCheck size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
         roles: ["Administrator", "ADMIN"],
+      },
+      {
+        label: "Interoperability & Compliance",
+        path: "/admin/interoperability",
+        icon: <Network size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
+        roles: ["Administrator", "ADMIN", "FacilityManager", "FACILITY_MANAGER"],
       },
     ],
   },

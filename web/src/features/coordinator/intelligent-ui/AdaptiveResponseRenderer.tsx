@@ -24,6 +24,8 @@ import { OperationalAlertTimeline, type AlertTimelineEntry } from "./Operational
 import { NextBestActionPanel, type NextBestActionItem } from "./NextBestActionPanel";
 import { SupplyShockScenarioBuilder, type SupplyShockScenarioData } from "./SupplyShockScenarioBuilder";
 import { NationalSupplyExchangeDashboard, type NationalSupplyExchangeData } from "./NationalSupplyExchangeDashboard";
+import { DynamicOperationalCanvas } from "../dynamic-canvas/DynamicOperationalCanvas";
+import type { DynamicCanvasDSL } from "../dynamic-canvas/dynamicCanvasTypes";
 import { Renderer as OpenUIRenderer } from "@openuidev/react-lang";
 import { aseronaOpenUILibrary } from "./openuiLibrary";
 import { AlertCircle, AlertTriangle, Sparkles } from "lucide-react";
@@ -69,6 +71,7 @@ const ALLOWED_COMPONENTS = new Set([
   "NextBestActionPanel",
   "SupplyShockScenarioBuilder",
   "NationalSupplyExchangeDashboard",
+  "DynamicOperationalCanvas",
 ]);
 
 interface AdaptiveResponseRendererProps {
@@ -102,6 +105,21 @@ export function AdaptiveResponseRenderer({
   }, [message.workflowRun]);
 
   // Extract structured UI payload (Phase 03 contract)
+  // Extract Dynamic Canvas DSL (Phase 10 Composable UI Primitives)
+  const dynamicCanvasDsl: DynamicCanvasDSL | null = useMemo(() => {
+    if (!parsedData) return null;
+    if (parsedData.dynamic_canvas && parsedData.dynamic_canvas.canvasId) {
+      return parsedData.dynamic_canvas as DynamicCanvasDSL;
+    }
+    if (parsedData.canvas_dsl && parsedData.canvas_dsl.canvasId) {
+      return parsedData.canvas_dsl as DynamicCanvasDSL;
+    }
+    if (parsedData.component_props?.dynamic_canvas) {
+      return parsedData.component_props.dynamic_canvas as DynamicCanvasDSL;
+    }
+    return null;
+  }, [parsedData]);
+
   const structuredUI: StructuredUIResponse | null = useMemo(() => {
     if (!parsedData) return null;
     if (parsedData.schema_version && parsedData.message) {
@@ -346,6 +364,18 @@ export function AdaptiveResponseRenderer({
           <MarkdownMessage content={displayContent} />
         )}
       </div>
+
+      {/* 1. Primary: Dynamic Operational Canvas (Phase 10 Composable UI Primitives Engine) */}
+      {!isUser && dynamicCanvasDsl && (
+        <div className="my-2">
+          <DynamicOperationalCanvas
+            dsl={dynamicCanvasDsl}
+            onActionGateSubmit={(actionId, payload) => {
+              onSelectPrompt?.(`Authorize action ${actionId}: ${JSON.stringify(payload)}`);
+            }}
+          />
+        </div>
+      )}
 
       {/* 2. Primary: OpenUI by Thesys Generative UI Engine */}
       {!isUser && structuredUI?.openui_lang && !openUIParseError && (

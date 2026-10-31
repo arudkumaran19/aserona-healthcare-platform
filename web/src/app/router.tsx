@@ -19,6 +19,7 @@ import { ProtectedRoute } from "../components/ProtectedRoute";
 import { DashboardLayout } from "../layouts/DashboardLayout";
 import { AdminPage } from "../pages/AdminPage";
 import { AuditConsolePage } from "../pages/AuditConsolePage";
+import { InteroperabilityConsolePage } from "../pages/InteroperabilityConsolePage";
 import { ShortageDashboard } from "../features/demand/ShortageDashboard";
 import { ShortageDetail } from "../features/demand/ShortageDetail";
 import { ShortageForm } from "../features/demand/ShortageForm";
@@ -226,6 +227,14 @@ export const router = createBrowserRouter([
     element: (
       <ProtectedRoute requiredRole="Administrator">
         <DashboardLayout><AuditConsolePage /></DashboardLayout>
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/admin/interoperability",
+    element: (
+      <ProtectedRoute allowedRoles={["Administrator", "ADMIN", "FacilityManager", "FACILITY_MANAGER"]}>
+        <DashboardLayout><InteroperabilityConsolePage /></DashboardLayout>
       </ProtectedRoute>
     ),
   },

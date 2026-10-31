@@ -17,4 +17,7 @@ public sealed class Supplier
     public int LeadTimeDays { get; set; }
 
     public bool IsActive { get; set; } = true;
+
+    /// <summary>GS1 Global Location Number (GLN-13) for healthcare supply-chain interoperability.</summary>
+    public string? Gln { get; set; }
 }

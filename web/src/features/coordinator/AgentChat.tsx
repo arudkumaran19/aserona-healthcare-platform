@@ -4,6 +4,8 @@ import { MarkdownMessage } from "./MarkdownMessage";
 import { InChatApprovalCard } from "./InChatApprovalCard";
 import { ExecutionDetails } from "./ExecutionDetails";
 import { AdaptiveResponseRenderer } from "./intelligent-ui";
+import { MullingThinkingIndicator } from "./MullingThinkingIndicator";
+import { ExecutionStepsTrace } from "./ExecutionStepsTrace";
 import "./coordinator.css";
 import {
   BrainCircuit,
@@ -892,8 +894,13 @@ export function AgentChat({ compact = false, hideHeader = false, onOpenTimeline:
                     return null;
                   })()}
 
-                  {/* Expandable Execution Details */}
-                  {!isUser && msg.workflowRun?.steps && msg.workflowRun.steps.length > 0 && (
+                  {/* Expandable Execution Details (Phase 10 Deep Trace or Workflow Steps) */}
+                  {!isUser && msg.executionTrace && msg.executionTrace.length > 0 && (
+                    <div style={{ marginTop: 8 }}>
+                      <ExecutionStepsTrace subagents={msg.executionTrace} />
+                    </div>
+                  )}
+                  {!isUser && (!msg.executionTrace || msg.executionTrace.length === 0) && msg.workflowRun?.steps && msg.workflowRun.steps.length > 0 && (
                     <ExecutionDetails workflow={msg.workflowRun} compact={compact} />
                   )}
 
@@ -934,71 +941,37 @@ export function AgentChat({ compact = false, hideHeader = false, onOpenTimeline:
             );
           })}
 
-        {/* Running Live State — Premium typing indicator */}
+        {/* Running Live State — Phase 10 Cognitive Mulling & Shimmer Indicator */}
         {isRunning && (
-          <div style={{ display: "flex", gap: 10, alignItems: "flex-start", width: "100%" }}>
-            <div
-              style={{
-                width: 36,
-                height: 36,
-                borderRadius: 10,
-                background: "var(--gradient-primary)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0,
-                marginTop: 2,
-                boxShadow: "var(--shadow-brand)",
-              }}
-            >
-              <BrainCircuit size={18} strokeWidth={1.75} color="#fff" className="coord-pulse" />
-            </div>
-            <div
-              style={{
-                background: "#ffffff",
-                border: "1px solid var(--border-default)",
-                borderRadius: "4px 18px 18px 18px",
-                padding: "14px 18px",
-                maxWidth: "85%",
-                boxShadow: "var(--shadow-sm)",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-                <LoaderCircle size={13} strokeWidth={2} color="var(--color-primary-700)" className="coord-spin" />
-                <span style={{ fontSize: "0.8125rem", fontWeight: 700, color: "var(--color-primary-800)", fontFamily: "var(--font-sans)" }}>
-                  Orchestrating… <span style={{ fontWeight: 500, color: "var(--color-slate-500)" }}>({elapsedSeconds}s)</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={cancelExecution}
-                  title="Cancel execution"
-                  style={{
-                    background: "var(--color-danger-50)",
-                    border: "1px solid var(--color-danger-200)",
-                    borderRadius: 6,
-                    color: "var(--color-danger-600)",
-                    fontSize: "0.6875rem",
-                    fontWeight: 600,
-                    cursor: "pointer",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 3,
-                    marginLeft: 6,
-                    padding: "2px 8px",
-                  }}
-                >
-                  <StopCircle size={10} /> Cancel
-                </button>
-              </div>
-              {/* Typing dots */}
-              <div style={{ display: "flex", alignItems: "center", gap: 4, marginBottom: 4 }}>
-                <span className="coord-typing-dot" />
-                <span className="coord-typing-dot" />
-                <span className="coord-typing-dot" />
-              </div>
-              <p style={{ fontSize: "0.6875rem", color: "var(--color-slate-500)", margin: 0, fontStyle: "italic" }}>
-                {currentPhase}
-              </p>
+          <div style={{ display: "flex", flexDirection: "column", gap: 6, width: "100%", maxWidth: "85%" }}>
+            <MullingThinkingIndicator
+              phaseText={currentPhase || "Synthesizing operational strategy..."}
+              subagentName={activeWorkflow?.workflowType ? String(activeWorkflow.workflowType) : undefined}
+            />
+            <div style={{ display: "flex", alignItems: "center", gap: 8, paddingLeft: 44 }}>
+              <span style={{ fontSize: "0.6875rem", color: "var(--color-slate-500)", fontFamily: "monospace" }}>
+                Elapsed: {elapsedSeconds}s
+              </span>
+              <button
+                type="button"
+                onClick={cancelExecution}
+                title="Cancel execution"
+                style={{
+                  background: "var(--color-danger-50)",
+                  border: "1px solid var(--color-danger-200)",
+                  borderRadius: 6,
+                  color: "var(--color-danger-600)",
+                  fontSize: "0.6875rem",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 3,
+                  padding: "2px 8px",
+                }}
+              >
+                <StopCircle size={10} /> Cancel
+              </button>
             </div>
           </div>
         )}

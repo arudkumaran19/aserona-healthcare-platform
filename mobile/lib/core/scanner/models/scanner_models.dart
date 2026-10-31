@@ -14,6 +14,10 @@ class Gs1BarcodeData {
   final String? batchNumber;
   final DateTime? expirationDate;
   final String? serialNumber;
+  final String? sscc;
+  final DateTime? productionDate;
+  final DateTime? packagingDate;
+  final DateTime? bestBeforeDate;
   final Map<String, String> additionalAis;
   final bool isGs1Compliant;
   final String raw;
@@ -23,6 +27,10 @@ class Gs1BarcodeData {
     this.batchNumber,
     this.expirationDate,
     this.serialNumber,
+    this.sscc,
+    this.productionDate,
+    this.packagingDate,
+    this.bestBeforeDate,
     this.additionalAis = const {},
     this.isGs1Compliant = false,
     required this.raw,
@@ -30,7 +38,7 @@ class Gs1BarcodeData {
 
   @override
   String toString() =>
-      'Gs1BarcodeData(gtin: $gtin, batch: $batchNumber, exp: $expirationDate, sn: $serialNumber, compliant: $isGs1Compliant)';
+      'Gs1BarcodeData(gtin: $gtin, batch: $batchNumber, exp: $expirationDate, sn: $serialNumber, sscc: $sscc, compliant: $isGs1Compliant)';
 }
 
 @immutable
@@ -93,4 +101,3 @@ class ScannerConnectionStatus {
 
   bool get isReady => status == ScannerStatus.connected;
 }
-

@@ -25,6 +25,24 @@ void main() {
       expect(result.serialNumber, 'SN-7711');
     });
 
+    test('Correctly parses GS1 AI 00 SSCC-18 logistics unit barcode', () {
+      const raw = '(00)106141411234567890';
+      final result = Gs1DataMatrixParser.parse(raw);
+
+      expect(result.isGs1Compliant, isTrue);
+      expect(result.sscc, '106141411234567890');
+    });
+
+    test('Correctly parses continuous GS1 stream with SSCC and Production/Packaging dates', () {
+      const raw = '001061414112345678901126011513260120';
+      final result = Gs1DataMatrixParser.parse(raw);
+
+      expect(result.isGs1Compliant, isTrue);
+      expect(result.sscc, '106141411234567890');
+      expect(result.productionDate, DateTime(2026, 1, 15));
+      expect(result.packagingDate, DateTime(2026, 1, 20));
+    });
+
     test('Correctly handles GS1 date with 00 as day (end of month convention)', () {
       // 261100 -> November 2026 (last day: 30)
       const raw = '(01)00300933147012(17)261100(10)LOT-NOV';
@@ -67,4 +85,3 @@ void main() {
     });
   });
 }
-

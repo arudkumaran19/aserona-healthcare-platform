@@ -318,6 +318,15 @@ builder.Services.AddScoped<Aserona.Api.Features.Inventory.Services.IExpiryRescue
 builder.Services.AddScoped<Aserona.Api.Features.Inventory.Services.IColdChainService, Aserona.Api.Features.Inventory.Services.ColdChainService>();
 builder.Services.AddScoped<Aserona.Api.Features.Reporting.Services.ReportingService>();
 
+// Traceability & Serialization Slice (Phase 09)
+builder.Services.AddScoped<Aserona.Api.Features.Traceability.Services.ITraceabilityService, Aserona.Api.Features.Traceability.Services.TraceabilityService>();
+builder.Services.AddScoped<Aserona.Api.Features.Traceability.Epcis.Services.IEpcisEventService, Aserona.Api.Features.Traceability.Epcis.Services.EpcisEventService>();
+builder.Services.AddScoped<Aserona.Api.Features.Compliance.Audit.IAuditIntegrityService, Aserona.Api.Features.Compliance.Audit.AuditIntegrityService>();
+builder.Services.AddScoped<Aserona.Api.Features.Compliance.DualApproval.IDualApprovalService, Aserona.Api.Features.Compliance.DualApproval.DualApprovalService>();
+builder.Services.AddScoped<Aserona.Api.Features.Interoperability.Edi.Services.IEdiGatewayService, Aserona.Api.Features.Interoperability.Edi.Services.EdiGatewayService>();
+builder.Services.AddScoped<Aserona.Api.Features.Interoperability.Fhir.Services.IFhirMappingService, Aserona.Api.Features.Interoperability.Fhir.Services.FhirMappingService>();
+builder.Services.AddScoped<Aserona.Api.Features.Compliance.Governance.Services.ICompliancePolicyService, Aserona.Api.Features.Compliance.Governance.Services.CompliancePolicyService>();
+
 // Demand & Shortage Vertical Slice
 builder.Services.AddScoped<ConsumptionService>();
 builder.Services.AddScoped<ForecastService>();

@@ -46,6 +46,10 @@ class Gs1DataMatrixParser {
     String? batchNumber;
     DateTime? expirationDate;
     String? serialNumber;
+    String? sscc;
+    DateTime? productionDate;
+    DateTime? packagingDate;
+    DateTime? bestBeforeDate;
     final additional = <String, String>{};
 
     for (final m in matches) {
@@ -54,14 +58,26 @@ class Gs1DataMatrixParser {
       if (ai == null || value == null || value.isEmpty) continue;
 
       switch (ai) {
+        case '00':
+          sscc = value;
+          break;
         case '01':
           gtin = value;
           break;
-        case '17':
-          expirationDate = _parseGs1Date(value);
-          break;
         case '10':
           batchNumber = value;
+          break;
+        case '11':
+          productionDate = _parseGs1Date(value);
+          break;
+        case '13':
+          packagingDate = _parseGs1Date(value);
+          break;
+        case '15':
+          bestBeforeDate = _parseGs1Date(value);
+          break;
+        case '17':
+          expirationDate = _parseGs1Date(value);
           break;
         case '21':
           serialNumber = value;
@@ -72,13 +88,17 @@ class Gs1DataMatrixParser {
       }
     }
 
-    final isCompliant = gtin != null || batchNumber != null || expirationDate != null;
+    final isCompliant = gtin != null || batchNumber != null || expirationDate != null || sscc != null;
 
     return Gs1BarcodeData(
       gtin: gtin,
       batchNumber: batchNumber,
       expirationDate: expirationDate,
       serialNumber: serialNumber,
+      sscc: sscc,
+      productionDate: productionDate,
+      packagingDate: packagingDate,
+      bestBeforeDate: bestBeforeDate,
       additionalAis: additional,
       isGs1Compliant: isCompliant,
       raw: raw,
@@ -112,11 +132,15 @@ class Gs1DataMatrixParser {
   }
 
   static Gs1BarcodeData _parseContinuousStream(String raw) {
-    // Strip leading GS or FNC1 characters if present
+    // Strip leading GS, AIM prefixes (]d2, ]C1, ]e0)
     var cursor = 0;
     var clean = raw;
-    while (clean.isNotEmpty && (clean.startsWith(groupSeparator) || clean.startsWith(']d2') || clean.startsWith(']C1'))) {
-      if (clean.startsWith(']d2') || clean.startsWith(']C1')) {
+    while (clean.isNotEmpty &&
+        (clean.startsWith(groupSeparator) ||
+            clean.startsWith(']d2') ||
+            clean.startsWith(']C1') ||
+            clean.startsWith(']e0'))) {
+      if (clean.startsWith(']') && clean.length >= 3) {
         clean = clean.substring(3);
       } else {
         clean = clean.substring(1);
@@ -127,6 +151,10 @@ class Gs1DataMatrixParser {
     String? batchNumber;
     DateTime? expirationDate;
     String? serialNumber;
+    String? sscc;
+    DateTime? productionDate;
+    DateTime? packagingDate;
+    DateTime? bestBeforeDate;
     final additional = <String, String>{};
 
     while (cursor < clean.length) {
@@ -135,7 +163,17 @@ class Gs1DataMatrixParser {
         continue;
       }
 
-      // Check fixed length AI: 01 (GTIN-14)
+      // Check fixed length AI: 00 (SSCC-18: 18 digits)
+      if (cursor + 2 <= clean.length && clean.substring(cursor, cursor + 2) == '00') {
+        cursor += 2;
+        if (cursor + 18 <= clean.length) {
+          sscc = clean.substring(cursor, cursor + 18);
+          cursor += 18;
+          continue;
+        }
+      }
+
+      // Check fixed length AI: 01 (GTIN-14: 14 digits)
       if (cursor + 2 <= clean.length && clean.substring(cursor, cursor + 2) == '01') {
         cursor += 2;
         if (cursor + 14 <= clean.length) {
@@ -145,7 +183,37 @@ class Gs1DataMatrixParser {
         }
       }
 
-      // Check fixed length AI: 17 (Expiry date YYMMDD - 6 digits)
+      // Check fixed length AI: 11 (Production Date YYMMDD: 6 digits)
+      if (cursor + 2 <= clean.length && clean.substring(cursor, cursor + 2) == '11') {
+        cursor += 2;
+        if (cursor + 6 <= clean.length) {
+          productionDate = _parseGs1Date(clean.substring(cursor, cursor + 6));
+          cursor += 6;
+          continue;
+        }
+      }
+
+      // Check fixed length AI: 13 (Packaging Date YYMMDD: 6 digits)
+      if (cursor + 2 <= clean.length && clean.substring(cursor, cursor + 2) == '13') {
+        cursor += 2;
+        if (cursor + 6 <= clean.length) {
+          packagingDate = _parseGs1Date(clean.substring(cursor, cursor + 6));
+          cursor += 6;
+          continue;
+        }
+      }
+
+      // Check fixed length AI: 15 (Best Before Date YYMMDD: 6 digits)
+      if (cursor + 2 <= clean.length && clean.substring(cursor, cursor + 2) == '15') {
+        cursor += 2;
+        if (cursor + 6 <= clean.length) {
+          bestBeforeDate = _parseGs1Date(clean.substring(cursor, cursor + 6));
+          cursor += 6;
+          continue;
+        }
+      }
+
+      // Check fixed length AI: 17 (Expiry date YYMMDD: 6 digits)
       if (cursor + 2 <= clean.length && clean.substring(cursor, cursor + 2) == '17') {
         cursor += 2;
         if (cursor + 6 <= clean.length) {
@@ -156,7 +224,7 @@ class Gs1DataMatrixParser {
         }
       }
 
-      // Check variable length AI: 10 (Batch/Lot number - up to 20 chars, terminated by GS or end)
+      // Check variable length AI: 10 (Batch/Lot number - up to 20 chars)
       if (cursor + 2 <= clean.length && clean.substring(cursor, cursor + 2) == '10') {
         cursor += 2;
         final nextGs = clean.indexOf(groupSeparator, cursor);
@@ -170,7 +238,7 @@ class Gs1DataMatrixParser {
         continue;
       }
 
-      // Check variable length AI: 21 (Serial Number - up to 20 chars, terminated by GS or end)
+      // Check variable length AI: 21 (Serial Number - up to 20 chars)
       if (cursor + 2 <= clean.length && clean.substring(cursor, cursor + 2) == '21') {
         cursor += 2;
         final nextGs = clean.indexOf(groupSeparator, cursor);
@@ -184,17 +252,21 @@ class Gs1DataMatrixParser {
         continue;
       }
 
-      // If we cannot identify a standard healthcare AI at cursor, break to prevent infinite loop
+      // If cannot match standard healthcare AI at cursor, break to prevent infinite loop
       break;
     }
 
-    final isCompliant = gtin != null || batchNumber != null || expirationDate != null;
+    final isCompliant = gtin != null || batchNumber != null || expirationDate != null || sscc != null;
 
     return Gs1BarcodeData(
       gtin: gtin,
       batchNumber: batchNumber,
       expirationDate: expirationDate,
       serialNumber: serialNumber,
+      sscc: sscc,
+      productionDate: productionDate,
+      packagingDate: packagingDate,
+      bestBeforeDate: bestBeforeDate,
       additionalAis: additional,
       isGs1Compliant: isCompliant,
       raw: raw,
@@ -230,4 +302,3 @@ class Gs1DataMatrixParser {
     return DateTime.tryParse(dateStr);
   }
 }
-

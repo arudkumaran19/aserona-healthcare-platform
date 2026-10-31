@@ -54,5 +54,8 @@ public sealed class Facility
 
     public bool IsActive { get; set; } = true;
 
+    /// <summary>GS1 Global Location Number (GLN-13) for healthcare supply-chain interoperability.</summary>
+    public string? Gln { get; set; }
+
     public ICollection<FacilityInventory> Inventories { get; set; } = new List<FacilityInventory>();
 }
