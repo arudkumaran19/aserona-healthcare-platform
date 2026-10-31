@@ -57,6 +57,7 @@ public class TransferTestFactory : WebApplicationFactory<Program>
 
         builder.ConfigureServices(services =>
         {
+            services.AddMemoryCache();
             services.RemoveAll<DbContextOptions<AseronaDbContext>>();
             services.RemoveAll<AseronaDbContext>();
             services.AddDbContext<AseronaDbContext>(options =>
