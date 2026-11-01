@@ -30,6 +30,10 @@ The `docs/adr/` directory documents key design choices, alternatives evaluated, 
 - **[Entity Relationship Documentation](database/er-diagram.md)**: Structural mapping between facilities, medicines, batches, dispatches, and audit trails.
 
 ### 4. Operations, Deployment & Security Runbooks
+- **[Release Management & Versioning Guide](../RELEASE_GUIDE.md)**: SemVer 2.0.0 standards, release preparation checklists, tagging workflows, and hotfix rollback playbooks.
+- **[GitHub Container Registry (GHCR) Guide](../GHCR_GUIDE.md)**: Container image pulling, authentication, package visibility, and production container orchestration.
+- **[CI/CD Pipeline Architecture Guide](../CI_CD_GUIDE.md)**: GitHub Actions workflow triggers, BuildKit layer caching, matrix builds, and security isolation.
+- **[Zero-Build Production Compose Manifest](../compose.ghcr.yaml)**: Standalone production Docker Compose specification pulling pre-built GHCR images directly.
 - **[Deployment Runbook](operations/deployment_runbook.md)**: Step-by-step instructions for zero-downtime deployment, database migration execution, and container startup ordering.
 - **[Monitoring & Alerting](operations/monitoring_and_alerting.md)**: Health check endpoints, SignalR connection telemetry, and Prometheus/Grafana metric definitions.
 - **[Backup & Disaster Recovery](operations/backup_and_recovery.md)**: Point-in-time recovery strategies, automated WAL archiving, and failover validation.

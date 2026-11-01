@@ -1,5 +1,6 @@
 # ASERONA: Enterprise Healthcare Supply Coordination & Intelligence Platform
 
+[![Latest Release](https://img.shields.io/github/v/release/arudkumaran19/aserona-healthcare-platform?logo=github&color=blue)](https://github.com/arudkumaran19/aserona-healthcare-platform/releases/latest)
 [![Build & Test React Web](https://github.com/arudkumaran19/aserona-healthcare-platform/actions/workflows/web-ci.yml/badge.svg)](https://github.com/arudkumaran19/aserona-healthcare-platform/actions/workflows/web-ci.yml)
 [![Backend CI](https://github.com/arudkumaran19/aserona-healthcare-platform/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/arudkumaran19/aserona-healthcare-platform/actions/workflows/backend-ci.yml)
 [![Publish Container Images (GHCR)](https://github.com/arudkumaran19/aserona-healthcare-platform/actions/workflows/publish-images.yml/badge.svg)](https://github.com/arudkumaran19/aserona-healthcare-platform/actions/workflows/publish-images.yml)
@@ -10,9 +11,9 @@
 [![Flutter 3.24](https://img.shields.io/badge/Flutter-3.24-02569B?logo=flutter)](https://flutter.dev/)
 [![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql)](https://www.postgresql.org/)
 [![GHCR Registry](https://img.shields.io/badge/GHCR-Container%20Packages-24292e?logo=github)](GHCR_GUIDE.md)
-[![Compliance](https://img.shields.io/badge/Compliance-21%20CFR%20Part%2011%20%7C%20GS1%20EPCIS%202.0-0f766e)](#9-regulatory-compliance-data-governance--security)
-[![WCAG](https://img.shields.io/badge/Accessibility-WCAG%202.2%20AA-success)](#9-regulatory-compliance-data-governance--security)
-[![Tests](https://img.shields.io/badge/Tests-1%2C371%20Passed-brightgreen)](#8-quality-assurance-test-coverage--quality-gates)
+[![Compliance](https://img.shields.io/badge/Compliance-21%20CFR%20Part%2011%20%7C%20GS1%20EPCIS%202.0-0f766e)](#11-regulatory-compliance-data-governance--security)
+[![WCAG](https://img.shields.io/badge/Accessibility-WCAG%202.2%20AA-success)](#11-regulatory-compliance-data-governance--security)
+[![Tests](https://img.shields.io/badge/Tests-1%2C371%20Passed-brightgreen)](#10-quality-assurance--automated-test-matrix-1371-tests)
 
 > **Essential supplies. Connected care.**  
 > A distributed, fault-tolerant healthcare supply chain management and multi-agent cognitive operations platform engineered for regional hospital networks, central pharmaceutical depots, and healthcare logistics authorities.
