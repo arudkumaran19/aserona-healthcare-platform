@@ -1,5 +1,5 @@
 /**
- * useViewportContext — Active Viewport Context Hook (Phase 02 Stage E)
+ * useViewportContext: Active Viewport Context Hook (Phase 02 Stage E)
  *
  * Captures the user's current operational context from the React Router location
  * and any focused entity state, so the Coordinator can resolve contextual pronoun
@@ -61,7 +61,7 @@ function extractFocusedEntity(pathname: string, searchParams: URLSearchParams): 
   type: ViewportContext["focusedEntityType"];
   name: string | null;
 } {
-  // /inventory/:medicineId — extract from query param or route segment
+  // /inventory/:medicineId: extract from query param or route segment
   const medicineId = searchParams.get("medicineId");
   const medicineName = searchParams.get("medicineName");
   if (medicineId) {

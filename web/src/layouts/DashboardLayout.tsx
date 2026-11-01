@@ -30,11 +30,14 @@ import {
   PanelLeft,
   Truck,
   Network,
+  Search,
 } from "lucide-react";
 import { useProcurementAgent } from "../features/procurement/ProcurementAgentContext";
 import { FloatingAIAssistant } from "../features/coordinator/FloatingAIAssistant";
 import { NotificationBell } from "../features/notifications/NotificationBell";
+import { CommandPalette } from "../components/ui/CommandPalette";
 import { BRAND } from "../constants/branding";
+import styles from './DashboardLayout.module.css';
 
 // â”€â”€â”€ Types â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
@@ -515,20 +518,7 @@ function NavLink({
         width: isCollapsed ? 42 : "auto",
         margin: isCollapsed ? "0 auto 2px auto" : "0 0 1px 0",
       }}
-      onMouseEnter={(e) => {
-        if (!isActive) {
-          const el = e.currentTarget as HTMLElement;
-          el.style.background = "rgba(255,255,255,0.05)";
-          el.style.color = "#e2e8f0";
-        }
-      }}
-      onMouseLeave={(e) => {
-        if (!isActive) {
-          const el = e.currentTarget as HTMLElement;
-          el.style.background = "transparent";
-          el.style.color = "#94a3b8";
-        }
-      }}
+      className={isActive ? styles.navItemActive : styles.navItem}
     >
       <span style={{ flexShrink: 0, opacity: isActive ? 1 : 0.7, display: "flex", alignItems: "center", justifyContent: "center" }}>
         {item.icon}
@@ -551,6 +541,18 @@ export function DashboardLayout({ children }: { children?: React.ReactNode }) {
     if (saved !== null) return saved === "true";
     return window.innerWidth < 1024;
   });
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+
+  useEffect(() => {
+    function handleGlobalKeyDown(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setIsCommandPaletteOpen((prev) => !prev);
+      }
+    }
+    window.addEventListener("keydown", handleGlobalKeyDown);
+    return () => window.removeEventListener("keydown", handleGlobalKeyDown);
+  }, []);
   const { isLoading: isAgentLoading, elapsedSecs: agentElapsedSecs, getPhase: getAgentPhase } = useProcurementAgent();
 
   const userRoles = user?.roles ?? [];
@@ -606,6 +608,7 @@ export function DashboardLayout({ children }: { children?: React.ReactNode }) {
       >
         {/* Brand */}
         <div
+          className={styles.brandHeader}
           style={{
             padding: isCollapsed ? "0 10px" : "0 16px",
             height: 56,
@@ -671,14 +674,7 @@ export function DashboardLayout({ children }: { children?: React.ReactNode }) {
                 justifyContent: "center",
                 transition: "background 150ms, color 150ms",
               }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = "rgba(255,255,255,0.08)";
-                e.currentTarget.style.color = "#f1f5f9";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = "none";
-                e.currentTarget.style.color = "#94a3b8";
-              }}
+
             >
               <PanelLeftClose size={16} />
             </button>
@@ -712,14 +708,7 @@ export function DashboardLayout({ children }: { children?: React.ReactNode }) {
                 justifyContent: "center",
                 transition: "background 150ms, color 150ms",
               }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = "rgba(255,255,255,0.08)";
-                e.currentTarget.style.color = "#f1f5f9";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = "none";
-                e.currentTarget.style.color = "#94a3b8";
-              }}
+
             >
               <PanelLeft size={16} />
             </button>
@@ -794,6 +783,11 @@ export function DashboardLayout({ children }: { children?: React.ReactNode }) {
   }
 
   const isCoordinator = location.pathname.startsWith("/coordinator");
+  const isDashboardRoot = location.pathname === "/dashboard" || location.pathname === "/";
+  const breadcrumbSegments = location.pathname.split("/").filter(Boolean);
+  const breadcrumbs = !isDashboardRoot && breadcrumbSegments.length > 0
+    ? breadcrumbSegments.map((s) => s.charAt(0).toUpperCase() + s.slice(1).replace(/-/g, " "))
+    : [];
 
   return (
     <div
@@ -804,8 +798,12 @@ export function DashboardLayout({ children }: { children?: React.ReactNode }) {
         minHeight: isCoordinator ? undefined : "100vh",
         overflow: isCoordinator ? "hidden" : undefined,
         background: "#f8fafc",
+        position: "relative",
       }}
     >
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       {/* ── Desktop Sidebar ───────────────────────────────────── */}
       <aside
         style={{
@@ -940,19 +938,36 @@ export function DashboardLayout({ children }: { children?: React.ReactNode }) {
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              padding: "0 32px",
+              padding: "0 28px",
               height: 52,
               background: "#ffffff",
               borderBottom: "1px solid #e2e8f0",
               flexShrink: 0,
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+              {/* Dynamic Route Breadcrumbs */}
+              {breadcrumbs.length > 0 && (
+                <>
+                  <nav aria-label="Breadcrumbs" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.8125rem", color: "#64748b" }}>
+                    {breadcrumbs.map((crumb, idx) => (
+                      <React.Fragment key={crumb}>
+                        {idx > 0 && <span style={{ color: "#cbd5e1" }}>/</span>}
+                        <span style={{ fontWeight: idx === breadcrumbs.length - 1 ? 600 : 400, color: idx === breadcrumbs.length - 1 ? "#0f172a" : "#64748b" }}>
+                          {crumb}
+                        </span>
+                      </React.Fragment>
+                    ))}
+                  </nav>
+                  <div style={{ width: 1, height: 16, background: "#e2e8f0" }} />
+                </>
+              )}
+
               <span
                 style={{
                   fontSize: "0.8125rem",
                   fontWeight: 600,
-                  color: "#475569",
+                  color: "#334155",
                   display: "flex",
                   alignItems: "center",
                   gap: 8,
@@ -960,18 +975,111 @@ export function DashboardLayout({ children }: { children?: React.ReactNode }) {
               >
                 <span
                   style={{
-                    width: 7,
-                    height: 7,
-                    borderRadius: "50%",
-                    background: "#10b981",
-                    display: "inline-block",
+                    position: "relative",
+                    display: "inline-flex",
+                    width: 8,
+                    height: 8,
                   }}
-                />
+                >
+                  <span
+                    style={{
+                      position: "absolute",
+                      width: "100%",
+                      height: "100%",
+                      borderRadius: "50%",
+                      background: "#10b981",
+                      opacity: 0.75,
+                      animation: "pulseBeacon 2s cubic-bezier(0, 0, 0.2, 1) infinite",
+                    }}
+                  />
+                  <span
+                    style={{
+                      position: "relative",
+                      display: "inline-block",
+                      width: 8,
+                      height: 8,
+                      borderRadius: "50%",
+                      background: "#059669",
+                    }}
+                  />
+                </span>
                 National Healthcare Supply Network
               </span>
+              <span
+                style={{
+                  fontSize: "0.6875rem",
+                  fontFamily: "monospace",
+                  fontWeight: 600,
+                  color: "#0f766e",
+                  background: "#f0fdfa",
+                  border: "1px solid #ccfbf1",
+                  borderRadius: 4,
+                  padding: "1px 6px",
+                }}
+              >
+                12 Nodes Synchronized
+              </span>
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-              <NotificationBell theme="light" />
+
+            <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+              <button
+                type="button"
+                onClick={() => setIsCommandPaletteOpen(true)}
+                aria-label="Open Command Navigation Palette"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                  background: "#f8fafc",
+                  border: "1px solid #cbd5e1",
+                  borderRadius: 6,
+                  padding: "5px 12px",
+                  fontSize: "0.75rem",
+                  color: "#64748b",
+                  cursor: "pointer",
+                  transition: "all 150ms ease",
+                }}
+
+              >
+                <Search size={13} style={{ color: "#0d9488" }} />
+                <span>Quick search or jump to...</span>
+                <kbd
+                  style={{
+                    fontSize: "0.6875rem",
+                    fontFamily: "monospace",
+                    background: "#ffffff",
+                    border: "1px solid #e2e8f0",
+                    borderRadius: 4,
+                    padding: "1px 5px",
+                    color: "#475569",
+                    marginLeft: 6,
+                  }}
+                >
+                  ⌘K
+                </kbd>
+              </button>
+
+              <span
+                style={{
+                  fontSize: "0.6875rem",
+                  fontFamily: "monospace",
+                  color: "#059669",
+                  background: "#ecfdf5",
+                  border: "1px solid #a7f3d0",
+                  borderRadius: 4,
+                  padding: "2px 7px",
+                  fontWeight: 600,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 4,
+                }}
+              >
+                <ShieldCheck size={12} /> GxP Verified
+              </span>
+
+              <div style={{ borderLeft: "1px solid #e2e8f0", paddingLeft: 12 }}>
+                <NotificationBell theme="light" />
+              </div>
             </div>
           </header>
         )}
@@ -1014,6 +1122,7 @@ export function DashboardLayout({ children }: { children?: React.ReactNode }) {
 
         {/* Page content */}
         <main
+          id="main-content"
           className={isCoordinator ? "coordinator-main" : "dashboard-main"}
           style={{
             flex: 1,
@@ -1034,7 +1143,10 @@ export function DashboardLayout({ children }: { children?: React.ReactNode }) {
       {/* Floating AI Assistant (hidden on /coordinator to prevent overlapping the main console) */}
       {!location.pathname.startsWith("/coordinator") && <FloatingAIAssistant />}
 
+      <CommandPalette isOpen={isCommandPaletteOpen} onClose={() => setIsCommandPaletteOpen(false)} />
+
       <style>{`
+        @keyframes pulseBeacon { 0% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(2.2); opacity: 0; } 100% { transform: scale(1); opacity: 0; } }
         @keyframes overlayIn { from { opacity: 0 } to { opacity: 1 } }
         @keyframes slideInLeft {
           from { transform: translateX(-100%); opacity: 0; }

@@ -1,0 +1,225 @@
+/* ============================================================
+   Aserona Design Tokens 2.0
+   Enterprise Clinical Precision & International Regulatory Trust
+   Strict Standard: No Em-Dashes Used in Tokens or Copy
+   ============================================================ */
+
+:root {
+  /* Color Palette: Brand Teal */
+  --brand-teal-50: #f0fdfa;
+  --brand-teal-100: #ccfbf1;
+  --brand-teal-200: #99f6e4;
+  --brand-teal-300: #5eead4;
+  --brand-teal-400: #2dd4bf;
+  --brand-teal-500: #14b8a6;
+  --brand-teal-600: #0d9488;
+  --brand-teal-700: #0f766e;
+  --brand-teal-800: #115e59;
+  --brand-teal-900: #134e4a;
+  --brand-teal-950: #042f2e;
+
+  /* Color Palette: Institutional Slate */
+  --slate-50: #f8fafc;
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-300: #cbd5e1;
+  --slate-400: #94a3b8;
+  --slate-500: #64748b;
+  --slate-600: #475569;
+  --slate-700: #334155;
+  --slate-800: #1e293b;
+  --slate-900: #0f172a;
+  --slate-950: #020617;
+
+  /* Surfaces & Canvas */
+  --surface-canvas: #f8fafc;
+  --surface-card: #ffffff;
+  --surface-elevated: #ffffff;
+  --surface-muted: #f1f5f9;
+  --surface-dark-canvas: #090d16;
+  --surface-dark-card: #111827;
+
+  /* Subpixel Hairline Borders */
+  --border-hairline: rgba(226, 232, 240, 0.85);
+  --border-hairline-dark: rgba(51, 65, 85, 0.65);
+  --border-subtle: rgba(241, 245, 249, 0.9);
+  --border-focus: #0d9488;
+
+  /* Status Tokens: Optimal, Warning, Critical, Staged, Transit */
+  --status-optimal-bg: #ecfdf5;
+  --status-optimal-border: #a7f3d0;
+  --status-optimal-text: #059669;
+
+  --status-warning-bg: #fffbeb;
+  --status-warning-border: #fde68a;
+  --status-warning-text: #d97706;
+
+  --status-critical-bg: #fff1f2;
+  --status-critical-border: #fecdd3;
+  --status-critical-text: #e11d48;
+
+  --status-staged-bg: #eef2ff;
+  --status-staged-border: #c7d2fe;
+  --status-staged-text: #4f46e5;
+
+  --status-transit-bg: #f0f9ff;
+  --status-transit-border: #bae6fd;
+  --status-transit-text: #0284c7;
+
+  /* Typography Stacks */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+  --radius-full: 9999px;
+
+  /* Table Density Component Tokens */
+  --table-row-h-compact: 32px;
+  --table-row-h-normal: 40px;
+  --table-row-h-relaxed: 48px;
+
+  /* Glassmorphism Chrome */
+  --glass-surface: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(226, 232, 240, 0.8);
+  --glass-backdrop-blur: blur(16px) saturate(180%);
+
+  /* Dual-Layer Ambient Shadows */
+  --shadow-micro: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+  --shadow-ambient: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 6px 12px -2px rgba(15, 23, 42, 0.02);
+  --shadow-elevated: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+}
+
+/* Tabular Figures for Clinical Dosages and Telemetry */
+.tabular-nums,
+.font-tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1, 'zero' 1;
+}
+
+/* Zero Cumulative Layout Shift (CLS) Shimmer Sweep */
+@keyframes shimmer-sweep {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 50%, #f1f5f9 100%);
+  background-size: 200% 100%;
+  animation: shimmer-sweep 1.8s infinite cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.skeleton-shimmer-dark {
+  background: linear-gradient(90deg, #1e293b 0%, #334155 50%, #1e293b 100%);
+  background-size: 200% 100%;
+  animation: shimmer-sweep 1.8s infinite cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Deep Navy Institutional Map Tiles (Watermark-Free Dark Basemap Filter) */
+.map-tiles-night img,
+.leaflet-tiles-night img,
+.map-tiles-night,
+.leaflet-tiles-night {
+  filter: brightness(0.65) invert(1) contrast(2.6) hue-rotate(200deg) saturate(0.35) brightness(0.75) !important;
+}
+
+/* Login Split-Screen Responsive Shell */
+.login-split-container {
+  display: flex;
+  min-height: 100vh;
+  background: var(--slate-950, #0c1524);
+}
+
+.login-hero-pane {
+  flex: 1 1 52%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 48px 56px;
+  overflow: hidden;
+}
+
+@media (max-width: 900px) {
+  .login-split-container {
+    flex-direction: column !important;
+  }
+  .login-hero-pane {
+    display: none !important;
+  }
+}
+
+/* Tactile Clinical Slider Instrumentation */
+.supply-shock-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  background: linear-gradient(90deg, #0d9488 0%, #0284c7 50%, #f43f5e 100%);
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.supply-shock-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 3px solid #0d9488;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.supply-shock-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  box-shadow: 0 0 0 6px rgba(13, 148, 136, 0.25);
+}
+
+.supply-shock-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 3px solid #0d9488;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+}
+
+/* Accessible Skip to Content Link (WCAG 2.2 AA) */
+.skip-link {
+  position: absolute;
+  top: -60px;
+  left: 16px;
+  background: var(--brand-teal-600, #0d9488);
+  color: #ffffff;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.875rem;
+  z-index: 10000;
+  transition: top 150ms ease;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 16px;
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* Strict No Em-Dash Enforcement Guard */
+/* Use colons, hyphens, or commas for punctuation */

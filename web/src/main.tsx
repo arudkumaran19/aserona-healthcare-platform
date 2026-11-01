@@ -8,7 +8,9 @@ import { ToastProvider } from "./components/Toast";
 import { ProcurementAgentProvider } from "./features/procurement/ProcurementAgentContext";
 import { CoordinatorProvider } from "./features/coordinator/CoordinatorContext";
 import "./styles/design-system-v2.css";
+import "./styles/tokens.css";
 import "./styles/globals.css";
+import "./styles/utilities.css";
 import "./styles/components.css";
 
 const queryClient = new QueryClient();

@@ -1,5 +1,5 @@
 /* ============================================================
-   Aserona Design System — Single Source of Truth
+   Aserona Design System: Single Source of Truth
    Healthcare Enterprise SaaS
    ============================================================ */
 
@@ -7,7 +7,7 @@
 
 /* ─── Color Palette ────────────────────────────────────────── */
 :root {
-  /* Primary — Clinical Teal */
+  /* Primary: Clinical Teal */
   --color-primary-50:  #f0fdfa;
   --color-primary-100: #ccfbf1;
   --color-primary-200: #99f6e4;
@@ -19,7 +19,7 @@
   --color-primary-800: #115e59;
   --color-primary-900: #134e4a;
 
-  /* Neutral — Slate */
+  /* Neutral: Slate */
   --color-slate-50:  #f8fafc;
   --color-slate-100: #f1f5f9;
   --color-slate-200: #e2e8f0;
@@ -31,7 +31,7 @@
   --color-slate-800: #1e293b;
   --color-slate-900: #0f172a;
 
-  /* Semantic — Success */
+  /* Semantic: Success */
   --color-success-50:  #f0fdf4;
   --color-success-100: #dcfce7;
   --color-success-200: #bbf7d0;
@@ -39,7 +39,7 @@
   --color-success-700: #15803d;
   --color-success-800: #166534;
 
-  /* Semantic — Warning */
+  /* Semantic: Warning */
   --color-warning-50:  #fffbeb;
   --color-warning-100: #fef3c7;
   --color-warning-200: #fde68a;
@@ -47,7 +47,7 @@
   --color-warning-700: #b45309;
   --color-warning-800: #92400e;
 
-  /* Semantic — Danger */
+  /* Semantic: Danger */
   --color-danger-50:  #fef2f2;
   --color-danger-100: #fee2e2;
   --color-danger-200: #fecaca;
@@ -55,7 +55,7 @@
   --color-danger-700: #b91c1c;
   --color-danger-800: #991b1b;
 
-  /* Semantic — Info */
+  /* Semantic: Info */
   --color-info-50:  #eff6ff;
   --color-info-100: #dbeafe;
   --color-info-200: #bfdbfe;
@@ -69,7 +69,7 @@
   --color-ai-600: #4f46e5;
   --color-ai-700: #4338ca;
 
-  /* Purple — Admin */
+  /* Purple: Admin */
   --color-purple-50:  #faf5ff;
   --color-purple-100: #f3e8ff;
   --color-purple-600: #9333ea;

@@ -183,7 +183,7 @@ export function KPICard({ label, value, context, icon, accent = "var(--color-pri
       ? "▲"
       : trend.value < 0
       ? "▼"
-      : "–"
+      : "-"
     : null;
 
   return (

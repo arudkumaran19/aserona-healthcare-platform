@@ -1,14 +1,9 @@
-/**
- * SHARED REACT DESIGN SYSTEM - primary owner: Aserona Core Platform.
- * Placeholder created by the Demand vertical (Aserona Demand Service).
- *
- * The heading explains the failure in plain language; the raw message is kept
- * underneath as supporting detail, so a reader gets the meaning first and the
- * diagnostic second rather than a bare exception.
- */
+import React from "react";
+import { AlertCircle, RotateCcw } from "lucide-react";
+
 export function ErrorState({
   message,
-  title = 'Something went wrong',
+  title = "Something went wrong",
   onRetry,
 }: {
   message: string;
@@ -16,28 +11,75 @@ export function ErrorState({
   onRetry?: () => void;
 }) {
   return (
-    <div className="state state--error" role="alert">
-      <span className="state__icon" aria-hidden="true">
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.75"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+    <div
+      className="state state--error"
+      role="alert"
+      style={{
+        padding: "20px 24px",
+        borderRadius: "10px",
+        background: "var(--color-danger-50, #fef2f2)",
+        border: "1px solid var(--color-danger-200, #fecaca)",
+        display: "flex",
+        flexDirection: "column",
+        gap: "10px",
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "flex-start", gap: "10px" }}>
+        <span
+          className="state__icon"
+          aria-hidden="true"
+          style={{ color: "var(--color-danger-600, #dc2626)", marginTop: "2px" }}
         >
-          <circle cx="12" cy="12" r="9" />
-          <path d="M12 8v4M12 16h.01" />
-        </svg>
-      </span>
-      <p className="state__title">{title}</p>
-      <p className="state__message">{message}</p>
+          <AlertCircle size={20} />
+        </span>
+        <div>
+          <p
+            className="state__title"
+            style={{
+              margin: "0 0 4px 0",
+              fontSize: "0.875rem",
+              fontWeight: 600,
+              color: "var(--color-danger-900, #7f1d1d)",
+            }}
+          >
+            {title}
+          </p>
+          <p
+            className="state__message"
+            style={{
+              margin: 0,
+              fontSize: "0.8125rem",
+              color: "var(--color-slate-700, #334155)",
+              lineHeight: 1.4,
+            }}
+          >
+            {message}
+          </p>
+        </div>
+      </div>
       {onRetry && (
-        <button type="button" onClick={onRetry}>
-          Try again
-        </button>
+        <div style={{ marginTop: "6px" }}>
+          <button
+            type="button"
+            onClick={onRetry}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px",
+              padding: "6px 12px",
+              borderRadius: "6px",
+              background: "var(--color-danger-600, #dc2626)",
+              color: "#ffffff",
+              border: "none",
+              fontSize: "0.75rem",
+              fontWeight: 600,
+              cursor: "pointer",
+            }}
+          >
+            <RotateCcw size={13} />
+            Try again
+          </button>
+        </div>
       )}
     </div>
   );

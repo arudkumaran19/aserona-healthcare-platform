@@ -84,6 +84,7 @@ export function RegisterPage() {
 
   return (
     <div
+      className="login-split-container"
       style={{
         minHeight: "100vh",
         display: "flex",
@@ -124,17 +125,28 @@ export function RegisterPage() {
               "linear-gradient(135deg, rgba(12, 21, 36, 0.94) 0%, rgba(15, 118, 110, 0.72) 55%, rgba(9, 19, 28, 0.96) 100%)",
           }}
         />
-        {/* Grid pattern */}
-        <div
+        {/* Medical lattice SVG and grid mesh */}
+        <svg
           style={{
             position: "absolute",
             inset: 0,
-            backgroundImage:
-              "linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px)",
-            backgroundSize: "48px 48px",
+            width: "100%",
+            height: "100%",
+            opacity: 0.15,
             pointerEvents: "none",
           }}
-        />
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <pattern id="medical-lattice-reg" width="60" height="60" patternUnits="userSpaceOnUse">
+              <path d="M30 0 L60 30 L30 60 L0 30 Z" fill="none" stroke="#2dd4bf" strokeWidth="1" opacity="0.6" />
+              <circle cx="30" cy="30" r="3" fill="#0d9488" opacity="0.8" />
+              <line x1="0" y1="30" x2="60" y2="30" stroke="#0f766e" strokeWidth="0.5" opacity="0.4" />
+              <line x1="30" y1="0" x2="30" y2="60" stroke="#0f766e" strokeWidth="0.5" opacity="0.4" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#medical-lattice-reg)" />
+        </svg>
 
         {/* Top Brand Emblem */}
         <div style={{ position: "relative", zIndex: 2, display: "flex", alignItems: "center", gap: 14 }}>

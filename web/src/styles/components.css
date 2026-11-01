@@ -785,7 +785,7 @@
 }
 
 /* ==========================================================================
-   Shortage reasoning — the arithmetic, shown
+   Shortage reasoning: the arithmetic, shown
    ========================================================================== */
 
 .reasoning {
@@ -1292,4 +1292,42 @@
   .agent-value {
     margin-left: 0;
   }
+}
+
+
+/* ==========================================================================
+   Micro-interactions & Slim Custom Scrollbars (Sprint 12)
+   ========================================================================== */
+
+/* 6px custom slim scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-base, #cbd5e1);
+  border-radius: 9999px;
+  transition: background 150ms ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted, #94a3b8);
+}
+
+/* Firefox scrollbar support */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-base, #cbd5e1) transparent;
+}
+
+/* Standardized active button depression */
+button:active:not(:disabled),
+.btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.99);
+  transition: transform 50ms ease;
 }

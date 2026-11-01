@@ -874,7 +874,7 @@ a:hover {
   .toast { max-width: 100%; }
 }
 
-/* ─── Page Container (inner padding reset — layout provides padding) ─ */
+/* ─── Page Container (inner padding reset: layout provides padding) ─ */
 .page-container {
   padding: 0;
   max-width: 100%;
