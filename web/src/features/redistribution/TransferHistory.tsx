@@ -196,7 +196,7 @@ export const TransferHistory: React.FC = () => {
                     </td>
 
                     <td style={{ padding: '16px 18px', fontSize: '0.85rem' }}>
-                      {t.distanceKm > 0 ? `${t.distanceKm} km` : '—'}
+                      {t.distanceKm > 0 ? `${t.distanceKm} km` : '-'}
                     </td>
 
                     <td style={{ padding: '16px 18px', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>

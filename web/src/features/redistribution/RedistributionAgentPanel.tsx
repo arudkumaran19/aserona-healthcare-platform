@@ -76,7 +76,7 @@ export function RedistributionAgentPanel({ transfer }: { transfer: Transfer }) {
           <ul style={{ margin: 0, paddingLeft: 18 }}>
             {result.findings.map((f) => (
               <li key={f.code}>
-                <span className="cell-secondary">{f.code}</span> — {f.summary}
+                <span className="cell-secondary">{f.code}</span>: {f.summary}
               </li>
             ))}
           </ul>

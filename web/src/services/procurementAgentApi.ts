@@ -95,7 +95,7 @@ export const procurementAgentApi = {
       return (await response.json()) as ProcurementAgentResponse;
     } catch (e) {
       if (e instanceof Error && e.name === "AbortError") {
-        throw new Error("The AI assistant took too long to respond. The system is under load — please try again in a moment.", { cause: e });
+        throw new Error("The AI assistant took too long to respond. The system is under load: please try again in a moment.", { cause: e });
       }
       if (e instanceof Error && (e.message.includes("Failed to fetch") || e.message.includes("NetworkError") || e.message.includes("fetch failed"))) {
         throw new Error("Unable to connect to the procurement AI assistant. The manual procurement system is active and ready to use.", { cause: e });

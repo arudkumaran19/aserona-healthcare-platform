@@ -132,7 +132,7 @@ export function ConsumptionAnalytics({
       render: (row) => <span className="cell-emphasis">{formatNumber(row.quantityUsed)}</span>,
     },
     { key: 'source', header: 'Source', render: (row) => row.source },
-    { key: 'notes', header: 'Notes', render: (row) => row.notes ?? '—' },
+    { key: 'notes', header: 'Notes', render: (row) => row.notes ?? '-' },
     {
       key: 'actions',
       header: 'Actions',
@@ -260,7 +260,7 @@ export function ConsumptionAnalytics({
             icon="activity"
             label="Average per record"
             value={Math.round(averageOnPage)}
-            note="Not the daily rate — the backend derives that"
+            note="Not the daily rate: the backend derives that"
           />
         </div>
       )}

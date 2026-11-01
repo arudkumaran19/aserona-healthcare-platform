@@ -141,7 +141,7 @@ export interface ShortageDismissRequest {
   reason: string;
 }
 
-/** GET /api/shortages/current-stock — Inventory balance, read-only. */
+/** GET /api/shortages/current-stock: Inventory balance, read-only. */
 export interface CurrentStock {
   facilityId: string;
   medicineId: string;
@@ -247,7 +247,7 @@ export interface ShortageRecalculateRequest {
 }
 
 /**
- * Body of POST /api/shortages — raise an alert directly. Raising again for a
+ * Body of POST /api/shortages: raise an alert directly. Raising again for a
  * facility and medicine with an active alert updates that alert instead.
  */
 export interface ShortageCreateRequest {
@@ -263,8 +263,8 @@ export interface ShortageCreateRequest {
 /**
  * Body of PUT /api/shortages/{id}.
  *
- * Only status, stock and lead time are settable. The derived figures — days of cover,
- * projected stockout, risk level — are recalculated by the backend and can never be
+ * Only status, stock and lead time are settable. The derived figures: days of cover,
+ * projected stockout, risk level: are recalculated by the backend and can never be
  * supplied by the client.
  */
 export interface ShortageUpdateRequest {

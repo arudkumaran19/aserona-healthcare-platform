@@ -1,3 +1,4 @@
+import { DataTablePrimitive, ColumnDef } from "../../components/ui/DataTablePrimitive";
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -68,6 +69,7 @@ export const TransferDashboard: React.FC = () => {
     const interval = setInterval(() => {
       fetchTransfers(true);
     }, 5000);
+  
     return () => clearInterval(interval);
   }, [fetchTransfers, isConnected]);
 
@@ -92,6 +94,102 @@ export const TransferDashboard: React.FC = () => {
   const approvedCount = transfers.filter((t) => t.status === 'Approved' || t.status === 'Reserved').length;
   const inTransitCount = transfers.filter((t) => t.status === 'InTransit' || t.status === 'Dispatched').length;
   const deliveredCount = transfers.filter((t) => t.status === 'Delivered' || t.status === 'Received').length;
+
+  const transferColumns: ColumnDef<TransferDto>[] = [
+    {
+      key: 'transferNumber',
+      header: 'Transfer #',
+      sortable: true,
+      render: (t) => (
+        <span style={{ color: 'var(--color-cyan)', fontFamily: 'monospace', fontWeight: 600 }}>
+          {t.transferNumber}
+        </span>
+      ),
+    },
+    {
+      key: 'medicineName',
+      header: 'Medicine',
+      sortable: true,
+      render: (t) => (
+        <div>
+          <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{t.medicineName}</div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+            Batch: {t.medicineBatchNumber || 'Pending Allocation'}
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'sourceFacilityName',
+      header: 'Source Facility',
+      render: (t) => (
+        <div style={{ color: 'var(--text-primary)' }}>
+          {t.sourceFacilityName || (
+            <span style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>Unassigned</span>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'destinationFacilityName',
+      header: 'Destination',
+      render: (t) => <div style={{ color: 'var(--text-primary)' }}>{t.destinationFacilityName}</div>,
+    },
+    {
+      key: 'quantity',
+      header: 'Quantity',
+      isNumeric: true,
+      render: (t) => (
+        <div style={{ fontWeight: 700 }} className="tabular-nums">
+          {t.allocatedQuantity > 0 ? t.allocatedQuantity : t.requestedQuantity}{' '}
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>units</span>
+        </div>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (t) => <StatusBadge status={t.status} />,
+    },
+    {
+      key: 'priority',
+      header: 'Priority',
+      render: (t) => <PriorityBadge priority={t.priority} />,
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      align: 'right',
+      render: (t) => (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px' }}>
+          <button
+            onClick={() => navigate(`/transfers/${t.id}`)}
+            className="btn btn-secondary"
+            style={{ padding: '6px 10px', fontSize: '0.8rem' }}
+            title="View transfer details"
+          >
+            Details
+          </button>
+          <button
+            onClick={() => navigate(`/transfers/${t.id}/candidates`)}
+            className="btn btn-secondary"
+            style={{ padding: '6px 10px', fontSize: '0.8rem' }}
+            title="Evaluate CandidateFacilities comparison console"
+          >
+            Candidates
+          </button>
+          <button
+            onClick={() => navigate(`/transfers/${t.id}/route`)}
+            className="btn btn-secondary"
+            style={{ padding: '6px 10px', fontSize: '0.8rem' }}
+            title="Inspect road route and waypoints"
+          >
+            Waypoints
+          </button>
+        </div>
+      ),
+    },
+  ];
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
@@ -268,135 +366,14 @@ export const TransferDashboard: React.FC = () => {
           }
         />
       ) : (
-        <div className="glass-panel" style={{ overflow: 'hidden' }}>
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-              <thead>
-                <tr
-                  style={{
-                    borderBottom: '1px solid var(--border-subtle)',
-                    backgroundColor: 'rgba(15, 23, 42, 0.6)',
-                    color: 'var(--text-secondary)',
-                    fontSize: '0.75rem',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.05em',
-                  }}
-                >
-                  <th style={{ padding: '14px 18px' }}>Transfer #</th>
-                  <th style={{ padding: '14px 18px' }}>Medicine</th>
-                  <th style={{ padding: '14px 18px' }}>Source Facility</th>
-                  <th style={{ padding: '14px 18px' }}>Destination</th>
-                  <th style={{ padding: '14px 18px' }}>Quantity</th>
-                  <th style={{ padding: '14px 18px' }}>Status</th>
-                  <th style={{ padding: '14px 18px' }}>Priority</th>
-                  <th style={{ padding: '14px 18px', textAlign: 'right' }}>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredTransfers.map((t) => (
-                  <tr
-                    key={t.id}
-                    style={{
-                      borderBottom: '1px solid var(--border-subtle)',
-                      transition: 'background-color var(--transition-fast)',
-                    }}
-                    onMouseEnter={(e) =>
-                      (e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.03)')
-                    }
-                    onMouseLeave={(e) =>
-                      (e.currentTarget.style.backgroundColor = 'transparent')
-                    }
-                  >
-                    <td style={{ padding: '16px 18px', fontWeight: 600 }}>
-                      <span style={{ color: 'var(--color-cyan)', fontFamily: 'monospace' }}>
-                        {t.transferNumber}
-                      </span>
-                    </td>
-
-                    <td style={{ padding: '16px 18px' }}>
-                      <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
-                        {t.medicineName}
-                      </div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                        Batch: {t.medicineBatchNumber || 'Pending Allocation'}
-                      </div>
-                    </td>
-
-                    <td style={{ padding: '16px 18px' }}>
-                      <div style={{ color: 'var(--text-primary)' }}>
-                        {t.sourceFacilityName || (
-                          <span style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>
-                            Unassigned
-                          </span>
-                        )}
-                      </div>
-                    </td>
-
-                    <td style={{ padding: '16px 18px' }}>
-                      <div style={{ color: 'var(--text-primary)' }}>
-                        {t.destinationFacilityName}
-                      </div>
-                    </td>
-
-                    <td style={{ padding: '16px 18px' }}>
-                      <div style={{ fontWeight: 700 }}>
-                        {t.allocatedQuantity > 0 ? t.allocatedQuantity : t.requestedQuantity}{' '}
-                        <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                          units
-                        </span>
-                      </div>
-                    </td>
-
-                    <td style={{ padding: '16px 18px' }}>
-                      <StatusBadge status={t.status} />
-                    </td>
-
-                    <td style={{ padding: '16px 18px' }}>
-                      <PriorityBadge priority={t.priority} />
-                    </td>
-
-                    <td style={{ padding: '16px 18px', textAlign: 'right' }}>
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'flex-end',
-                          gap: '8px',
-                        }}
-                      >
-                        <button
-                          onClick={() => navigate(`/transfers/${t.id}`)}
-                          className="btn btn-secondary"
-                          style={{ padding: '6px 10px', fontSize: '0.8rem' }}
-                          title="View transfer details"
-                        >
-                          Details
-                        </button>
-
-                        <button
-                          onClick={() => navigate(`/transfers/${t.id}/candidates`)}
-                          className="btn btn-secondary"
-                          style={{ padding: '6px 10px', fontSize: '0.8rem' }}
-                          title="Evaluate candidate facilities"
-                        >
-                          Candidates
-                        </button>
-
-                        <button
-                          onClick={() => navigate(`/transfers/${t.id}/route`)}
-                          className="btn btn-secondary"
-                          style={{ padding: '6px 10px', fontSize: '0.8rem' }}
-                          title="Inspect road route"
-                        >
-                          Route
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        <div className="glass-panel" style={{ overflow: 'hidden', padding: 0 }}>
+          <DataTablePrimitive
+            columns={transferColumns}
+            data={filteredTransfers}
+            keyExtractor={(t) => t.id}
+            defaultDensity="normal"
+            showDensityToggle={true}
+          />
         </div>
       )}
     </div>

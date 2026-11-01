@@ -1,20 +1,20 @@
 /**
- * Procurement feature — unified barrel export.
+ * Procurement feature: unified barrel export.
  *
  * All procurement domain logic, API clients, context, agent panel, and
  * page-level route components live in this directory, following the same
  * vertical-slice convention as features/demand/ and features/redistribution/.
  *
  * Directory contents:
- *   ProcurementAgentContext.tsx  — React context + useProcurementAgent hook
- *   ProcurementAgentPanel.tsx    — AI agent side-panel component
- *   ApprovalConsole.tsx          — Manager approval queue page
- *   ProcurementPriority.tsx      — AI-ranked procurement priority page
- *   PurchaseOrders.tsx           — Purchase order CRUD page
- *   SupplierDashboard.tsx        — Supplier listing page
- *   SupplierDetail.tsx           — Single-supplier detail page
- *   WorkflowMonitor.tsx          — Delivery/order workflow tracker page
- *   ProcurementPages.module.css  — Shared CSS module for above pages
+ *   ProcurementAgentContext.tsx : React context + useProcurementAgent hook
+ *   ProcurementAgentPanel.tsx   : AI agent side-panel component
+ *   ApprovalConsole.tsx         : Manager approval queue page
+ *   ProcurementPriority.tsx     : AI-ranked procurement priority page
+ *   PurchaseOrders.tsx          : Purchase order CRUD page
+ *   SupplierDashboard.tsx       : Supplier listing page
+ *   SupplierDetail.tsx          : Single-supplier detail page
+ *   WorkflowMonitor.tsx         : Delivery/order workflow tracker page
+ *   ProcurementPages.module.css : Shared CSS module for above pages
  *
  * Consumers import from this barrel:
  *   import { procurementApi, useProcurementAgent } from '@/features/procurement';
@@ -63,3 +63,4 @@ export { WorkflowMonitor } from './WorkflowMonitor';
 
 // ── Shared UI component ───────────────────────────────────────────────────────
 export { ProcurementAgentPanel } from './ProcurementAgentPanel';
+export { DualSignatureModal } from './DualSignatureModal';

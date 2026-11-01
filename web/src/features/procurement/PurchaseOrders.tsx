@@ -467,7 +467,7 @@ export function PurchaseOrders() {
                       ) : order.status === "Approved" ? (
                         <span style={{ color: "#94a3b8", fontSize: "0.75rem", whiteSpace: "nowrap" }}>Not scheduled</span>
                       ) : (
-                        <span style={{ color: "#94a3b8", fontSize: "0.75rem" }}>—</span>
+                        <span style={{ color: "#94a3b8", fontSize: "0.75rem" }}>-</span>
                       )}
                     </td>
                     <td className={styles.td}>
@@ -606,7 +606,7 @@ export function PurchaseOrders() {
           <div className={styles.modalDialog} style={{ maxWidth: 520 }}>
             <div className={styles.modalHeader}>
               <h3 style={{ margin: 0 }}>
-                Schedule Delivery — PO {scheduleDeliveryOrder.id.slice(0, 8)}…
+                Schedule Delivery: PO {scheduleDeliveryOrder.id.slice(0, 8)}…
               </h3>
               <button
                 type="button"
@@ -675,7 +675,7 @@ export function PurchaseOrders() {
           <div className={styles.modalDialog} style={{ maxWidth: 700 }}>
             <div className={styles.modalHeader}>
               <h3 style={{ margin: 0 }}>
-                Confirm Delivery & Stock Receipt — PO {deliverOrder.id.slice(0, 8)}…
+                Confirm Delivery & Stock Receipt: PO {deliverOrder.id.slice(0, 8)}…
               </h3>
               <button
                 type="button"

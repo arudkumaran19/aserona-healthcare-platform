@@ -1,3 +1,4 @@
+import { DualSignatureModal } from "./DualSignatureModal";
 import React, { useState, useEffect, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -7,6 +8,8 @@ import {
   type PolicyRule,
 } from "../../services/procurementApi";
 import { PageHeader, KPICard } from "../../components/ui";
+import { TableSkeleton } from "../../components/ui/SkeletonPrimitive";
+import { EmptyStatePrimitive } from "../../components/ui/EmptyStatePrimitive";
 import styles from "./ProcurementPages.module.css";
 import {
   CheckCircle2,
@@ -23,6 +26,10 @@ import {
 export function ApprovalConsole() {
   const queryClient = useQueryClient();
 
+
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+  const [isDualSigOpen, setIsDualSigOpen] = useState(false);
+  const [orderForDualSig, setOrderForDualSig] = useState<PurchaseOrder | null>(null);
   const [activeFilter, setActiveFilter] = useState<"all" | "high-value" | "bulk" | "standard">("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -202,6 +209,41 @@ export function ApprovalConsole() {
         />
       </div>
 
+      
+      {/* Split Pane Master-Detail Control Bar */}
+      <div
+        className="po-queue-controls"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "12px",
+          marginBottom: "16px",
+          flexWrap: "wrap",
+        }}
+      >
+        <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+          <span style={{ fontSize: "0.75rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "#64748b", marginRight: 4 }}>
+            Status Filters:
+          </span>
+          <button
+            type="button"
+            className="filter-pill"
+            style={{
+              padding: "5px 12px",
+              borderRadius: "6px",
+              fontSize: "0.8125rem",
+              fontWeight: 600,
+              background: "#0f766e",
+              color: "#ffffff",
+              border: "none",
+            }}
+          >
+            Pending Approval ({pendingOrders.length})
+          </button>
+        </div>
+      </div>
+
       {/* Filter and Search Bar */}
       <div
         style={{
@@ -311,24 +353,23 @@ export function ApprovalConsole() {
         </div>
       </div>
 
-      <div className={styles.tableWrap}>
+      <div className="split-pane" style={{ display: "grid", gridTemplateColumns: "1fr", gap: "20px" }}>
+        <div className="po-queue">
         {isLoading ? (
-          <div className={styles.emptyState}>
-            <div className="spinner mb-2" style={{ margin: "0 auto" }} />
-            <p>Loading authoritative pending authorizations…</p>
+          <div style={{ padding: "16px" }}>
+            <TableSkeleton rows={4} columns={6} hasCheckbox={false} />
+            <span className="sr-only">Loading authoritative pending authorizations…</span>
           </div>
         ) : filteredOrders.length === 0 ? (
-          <div className={styles.emptyState}>
-            <div style={{ color: "#166534", marginBottom: 8 }}>
-              <CheckCircle2 size={32} style={{ margin: "0 auto" }} />
-            </div>
-            <strong>No Pending Orders Awaiting Review</strong>
-            <p style={{ margin: "6px 0 0", color: "#64748b" }}>
-              {pendingOrders.length === 0
+          <EmptyStatePrimitive
+            title="No Pending Orders Awaiting Review."
+            description={
+              pendingOrders.length === 0
                 ? "All submitted purchase requisitions have been evaluated and authorized across all facilities."
-                : "No pending purchase orders match the selected category filter."}
-            </p>
-          </div>
+                : "No pending purchase orders match the selected category filter."
+            }
+            archetype="clean-compliance"
+          />
         ) : (
           <table className={styles.table}>
             <thead>
@@ -435,6 +476,7 @@ export function ApprovalConsole() {
             </tbody>
           </table>
         )}
+        </div>
       </div>
 
       {/* Rejection / Revision Reason Modal */}

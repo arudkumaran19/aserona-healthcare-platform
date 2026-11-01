@@ -321,6 +321,32 @@ export function ForecastPage({
           overall.
         */}
         <form onSubmit={handleGenerate} aria-label="Generate forecast" noValidate>
+          
+            <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 12 }}>
+              <span style={{ fontSize: 12, fontWeight: 600, color: '#64748b' }}>Quick Horizons:</span>
+              <button
+                type="button"
+                style={{ padding: '3px 8px', fontSize: 11, fontWeight: 600, borderRadius: 4, border: '1px solid #cbd5e1', background: horizonDays === 30 ? '#0d9488' : '#fff', color: horizonDays === 30 ? '#fff' : '#334155', cursor: 'pointer' }}
+                onClick={() => { setWindowDays(30); setHorizonDays(30); }}
+              >
+                30 Days
+              </button>
+              <button
+                type="button"
+                style={{ padding: '3px 8px', fontSize: 11, fontWeight: 600, borderRadius: 4, border: '1px solid #cbd5e1', background: horizonDays === 60 ? '#0d9488' : '#fff', color: horizonDays === 60 ? '#fff' : '#334155', cursor: 'pointer' }}
+                onClick={() => { setWindowDays(60); setHorizonDays(60); }}
+              >
+                60 Days
+              </button>
+              <button
+                type="button"
+                style={{ padding: '3px 8px', fontSize: 11, fontWeight: 600, borderRadius: 4, border: '1px solid #cbd5e1', background: horizonDays === 90 ? '#0d9488' : '#fff', color: horizonDays === 90 ? '#fff' : '#334155', cursor: 'pointer' }}
+                onClick={() => { setWindowDays(90); setHorizonDays(90); }}
+              >
+                90 Days
+              </button>
+            </div>
+
           <div className="toolbar">
             <label className="field">
               Facility
@@ -419,9 +445,16 @@ export function ForecastPage({
         )}
       </Panel>
 
-      {/* Forecast summary — every figure comes from the stored forecast. */}
+      {/* Forecast summary: every figure comes from the stored forecast. */}
       {latest && (
         <div className="metrics">
+                    <MetricCard
+            index={-1}
+            icon="activity"
+            label="Total Consumed"
+            value={formatNumber(rawConsumption.reduce((acc, curr) => acc + curr.qty, 0))}
+            note="Observed period consumption"
+          />
           <MetricCard
             index={0}
             icon="activity"
@@ -604,8 +637,18 @@ export function ForecastPage({
                     />
                     <Line
                       type="monotone"
+                      dataKey="upperConfidence"
+                      name="P90 Pessimistic Upper Bound"
+                      stroke="#f59e0b"
+                      strokeWidth={1.5}
+                      strokeDasharray="3 3"
+                      dot={false}
+                      connectNulls={true}
+                    />
+                    <Line
+                      type="monotone"
                       dataKey="projectedDemand"
-                      name="Projected Demand Run-Rate"
+                      name="P50 Median Projection"
                       stroke="#0284c7"
                       strokeWidth={2}
                       strokeDasharray="4 4"
@@ -614,21 +657,11 @@ export function ForecastPage({
                     />
                     <Line
                       type="monotone"
-                      dataKey="upperConfidence"
-                      name="Upper Uncertainty Range"
-                      stroke="#94a3b8"
-                      strokeWidth={1}
-                      strokeDasharray="2 2"
-                      dot={false}
-                      connectNulls={true}
-                    />
-                    <Line
-                      type="monotone"
                       dataKey="lowerConfidence"
-                      name="Lower Uncertainty Range"
-                      stroke="#94a3b8"
-                      strokeWidth={1}
-                      strokeDasharray="2 2"
+                      name="P10 Optimistic Lower Bound"
+                      stroke="#10b981"
+                      strokeWidth={1.5}
+                      strokeDasharray="3 3"
                       dot={false}
                       connectNulls={true}
                     />

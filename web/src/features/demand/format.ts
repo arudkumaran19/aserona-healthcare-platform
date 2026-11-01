@@ -8,17 +8,17 @@ import type { ShortageAlert, ShortageScanResult } from '@/types/demand';
 
 export function formatDate(value: string | null | undefined): string {
   if (!value) {
-    return '—';
+    return '-';
   }
 
   const date = new Date(value);
 
-  return Number.isNaN(date.getTime()) ? '—' : date.toISOString().slice(0, 10);
+  return Number.isNaN(date.getTime()) ? '-' : date.toISOString().slice(0, 10);
 }
 
 export function formatNumber(value: number | null | undefined, fractionDigits = 2): string {
   if (value === null || value === undefined) {
-    return '—';
+    return '-';
   }
 
   return value.toLocaleString(undefined, {
@@ -29,7 +29,7 @@ export function formatNumber(value: number | null | undefined, fractionDigits = 
 
 export function formatPercent(value: number | null | undefined): string {
   if (value === null || value === undefined) {
-    return '—';
+    return '-';
   }
 
   return `${Math.round(value * 100)}%`;

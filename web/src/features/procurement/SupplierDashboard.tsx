@@ -218,8 +218,8 @@ export function SupplierDashboard() {
                     <strong>{supplier.name}</strong>
                   </td>
                   <td className={styles.td}>{supplier.contactPerson || "Primary Contact"}</td>
-                  <td className={styles.td} style={{ whiteSpace: "nowrap" }}>{supplier.email || supplier.contactEmail || "—"}</td>
-                  <td className={styles.td} style={{ whiteSpace: "nowrap" }}>{supplier.phone || supplier.contactPhone || "—"}</td>
+                  <td className={styles.td} style={{ whiteSpace: "nowrap" }}>{supplier.email || supplier.contactEmail || "-"}</td>
+                  <td className={styles.td} style={{ whiteSpace: "nowrap" }}>{supplier.phone || supplier.contactPhone || "-"}</td>
                   <td className={styles.td} style={{ whiteSpace: "nowrap" }}>{supplier.leadTimeDays ?? 5} days</td>
                   <td className={styles.td}>
                     {supplier.isActive ? (

@@ -12,7 +12,7 @@ describe('formatDate', () => {
   });
 
   it.each([null, undefined, 'not-a-date'])('renders %s as a dash', (value) => {
-    expect(formatDate(value as string | null)).toBe('—');
+    expect(formatDate(value as string | null)).toBe('-');
   });
 });
 
@@ -22,7 +22,7 @@ describe('formatNumber', () => {
   });
 
   it('renders a dash for a missing value', () => {
-    expect(formatNumber(null)).toBe('—');
+    expect(formatNumber(null)).toBe('-');
   });
 
   it('renders zero as zero rather than a dash', () => {

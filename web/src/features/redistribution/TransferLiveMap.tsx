@@ -437,15 +437,8 @@ export const TransferLiveMap: React.FC<TransferLiveMapProps> = ({
     );
   }
 
-  const tileUrl =
-    mapTheme === 'night'
-      ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-      : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-
-  const tileAttribution =
-    mapTheme === 'night'
-      ? '&copy; <a href="https://carto.com/">CARTO</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-      : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+  const tileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  const tileAttribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
   return (
     <div
@@ -470,7 +463,7 @@ export const TransferLiveMap: React.FC<TransferLiveMapProps> = ({
           backgroundColor: '#070d1e',
         }}
       >
-        <TileLayer url={tileUrl} attribution={tileAttribution} maxZoom={19} />
+        <TileLayer url={tileUrl} attribution={tileAttribution} maxZoom={19} className={mapTheme === 'night' ? 'map-tiles-night' : ''} />
 
         <MapActionController points={allPoints} vehicleCoords={currentVehicleCoords} cameraMode={cameraMode} />
 

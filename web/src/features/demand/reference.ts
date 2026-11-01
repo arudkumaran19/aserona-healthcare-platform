@@ -27,7 +27,7 @@ const FACILITY_NAMES: Record<string, string> = {
 
 /** Shortened identifier, used when no name is known. */
 function shortId(id: string): string {
-  return id ? `${id.slice(0, 8)}…` : '—';
+  return id ? `${id.slice(0, 8)}…` : '-';
 }
 
 export function medicineName(id: string): string {

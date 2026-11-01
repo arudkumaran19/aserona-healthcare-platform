@@ -209,14 +209,28 @@ export function ShortageForm({ shortageId }: { shortageId?: string }) {
       <div className="split">
         {/* Left Column: Form & Clinical Inputs */}
         <div className="card">
-          <div className="card__header">
+
+          <div className="card__header" style={{ borderBottom: '1px solid #e2e8f0', paddingBottom: 16 }}>
             <div>
-              <span className="card__title">{isEdit ? 'Correct Alert Parameters' : 'Clinical Inputs & Observed Figures'}</span>
+              <span className="card__title">{isEdit ? 'Correct Alert Parameters' : 'Guided Shortage Wizard'}</span>
               <p className="card__hint" style={{ marginTop: 2 }}>
-                Risk is calculated deterministically by the system, never typed manually.
+                Step-by-step clinical triage. Risk and severity are derived deterministically.
               </p>
             </div>
+            {/* Step Indicator Tabs */}
+            <nav aria-label="Wizard Steps" style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+              <span style={{ fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 9999, background: '#0f766e', color: '#fff' }}>
+                Step 1: Medicine & Facility
+              </span>
+              <span style={{ fontSize: 12, fontWeight: 600, padding: '4px 10px', borderRadius: 9999, background: '#f1f5f9', color: '#475569', border: '1px solid #cbd5e1' }}>
+                Step 2: Severity & Balances
+              </span>
+              <span style={{ fontSize: 12, fontWeight: 600, padding: '4px 10px', borderRadius: 9999, background: '#f1f5f9', color: '#475569', border: '1px solid #cbd5e1' }}>
+                Step 3: Review & Broadcast
+              </span>
+            </nav>
           </div>
+
 
           <div className="card__body">
             <form onSubmit={handleSubmit} aria-label="Shortage alert" noValidate>
@@ -264,6 +278,19 @@ export function ShortageForm({ shortageId }: { shortageId?: string }) {
                     )}
                   </select>
                 </label>
+
+                
+                {/* Step 2: Severity & Balances Telemetry Strip */}
+                <div style={{ gridColumn: '1 / -1', padding: '12px 14px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 8, marginTop: 4 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#475569' }}>
+                      Step 2: Severity Assessment & Projected Deficit
+                    </span>
+                    <span style={{ fontSize: 12, fontWeight: 700, padding: '2px 8px', borderRadius: 4, background: previewRiskLevel === 'HIGH' ? '#fee2e2' : '#fef3c7', color: previewRiskLevel === 'HIGH' ? '#b91c1c' : '#b45309' }}>
+                      Severity: {previewRiskLevel ?? 'Calculating...'}
+                    </span>
+                  </div>
+                </div>
 
                 {/* Inventory Balances Badge Strip */}
                 {!isEdit && facilityId && medicineId && inventoryStock && (
@@ -455,7 +482,7 @@ export function ShortageForm({ shortageId }: { shortageId?: string }) {
                         Projected Stockout
                       </div>
                       <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0f172a', marginTop: 6 }}>
-                        {previewStockoutDate ?? '—'}
+                        {previewStockoutDate ?? '-'}
                       </div>
                       <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: 4 }}>
                         Depletion timeline

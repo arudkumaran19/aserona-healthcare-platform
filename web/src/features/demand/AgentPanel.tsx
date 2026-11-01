@@ -267,7 +267,7 @@ export function AgentPanel({ facilityId, medicineId, currentStock }: AgentPanelP
                               <code>{item.source}</code>
                             </td>
                             <td>{item.detail}</td>
-                            <td>{String(item.value ?? '—')}</td>
+                            <td>{String(item.value ?? '-')}</td>
                           </tr>
                         ))}
                       </tbody>

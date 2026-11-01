@@ -55,7 +55,7 @@ export function RiskDistribution({
           <span className="risk-dist__name">High</span>
           <span className="risk-dist__count">{high}</span>
           <span className="risk-dist__share">
-            {total > 0 ? `${highShare}%` : '—'}
+            {total > 0 ? `${highShare}%` : '-'}
           </span>
         </li>
         <li>
@@ -65,7 +65,7 @@ export function RiskDistribution({
           <span className="risk-dist__name">Medium</span>
           <span className="risk-dist__count">{medium}</span>
           <span className="risk-dist__share">
-            {total > 0 ? `${100 - highShare}%` : '—'}
+            {total > 0 ? `${100 - highShare}%` : '-'}
           </span>
         </li>
       </ul>
