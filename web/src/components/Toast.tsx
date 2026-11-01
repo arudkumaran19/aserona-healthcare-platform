@@ -67,8 +67,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     ): string => {
       const id = `toast-${++nextId.current}`;
 
-      let variant: ToastVariant = "info";
-      let msg = "";
+      let variant: ToastVariant;
+      let msg: string;
       let title: string | undefined;
       let action: ToastAction | undefined;
       let dur: number;

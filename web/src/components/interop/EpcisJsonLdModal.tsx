@@ -12,7 +12,7 @@ export function EpcisJsonLdModal({ event, onClose }: EpcisJsonLdModalProps) {
 
   if (!event) return null;
 
-  let parsedEpcList: string[] = [];
+  let parsedEpcList: string[];
   try {
     parsedEpcList = JSON.parse(event.epcListJson);
   } catch {
