@@ -1,248 +1,268 @@
-# Aserona — Healthcare Supply Coordination Platform
+# Aserona: Enterprise Healthcare Supply Coordination & Intelligence Platform
+
+[![Build & Test React Web](https://github.com/arudkumaran19/aserona-healthcare-platform/actions/workflows/web-ci.yml/badge.svg)](https://github.com/arudkumaran19/aserona-healthcare-platform/actions/workflows/web-ci.yml)
+[![Backend CI](https://github.com/arudkumaran19/aserona-healthcare-platform/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/arudkumaran19/aserona-healthcare-platform/actions/workflows/backend-ci.yml)
+[![.NET 8.0](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
+[![React 19](https://img.shields.io/badge/React-19.0-61DAFB?logo=react)](https://react.dev/)
+[![TypeScript 5.9](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript)](https://www.typescriptlang.org/)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python)](https://www.python.org/)
+[![Flutter 3.24](https://img.shields.io/badge/Flutter-3.24-02569B?logo=flutter)](https://flutter.dev/)
+[![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql)](https://www.postgresql.org/)
+[![Compliance](https://img.shields.io/badge/Compliance-21%20CFR%20Part%2011%20%7C%20GS1%20EPCIS%202.0-0f766e)](#regulatory-compliance--data-integrity)
+[![WCAG](https://img.shields.io/badge/Accessibility-WCAG%202.2%20AA-success)](#accessibility--inclusive-design)
 
 > **Essential supplies. Connected care.**  
-> A distributed, resilient healthcare supply chain management and multi-agent coordination platform for regional hospital networks, medical warehouses, and community dispensaries.
+> A distributed, resilient healthcare supply chain management and multi-agent cognitive operations platform designed for regional hospital networks, central medical warehouses, and community dispensaries.
 
 ---
 
-## 1. Product Overview
+## 1. Executive Summary
 
-**Aserona** is an enterprise-grade healthcare supply chain, inventory redistribution, shortage forecasting, and procurement coordination platform. Built for regional hospital networks, central medical stores, and field dispensaries, Aserona integrates deterministic healthcare supply rules with autonomous multi-agent AI to automate operational supply chain handoffs and balance medicine availability across facilities.
+**Aserona** is an enterprise-grade healthcare supply chain orchestration platform engineered to eliminate regional medicine stockouts, automate redistribution logistics, and enforce clinical supply governance across multi-tier hospital networks.
 
-The platform is strictly bounded to an **operational healthcare logistics scope** (supply levels, transit routing, burn rate forecasting, purchase order formulation; strictly preventing autonomous clinical diagnosis, prescriptions, or patient drug substitutions).
+By bridging deterministic healthcare logistics rules with autonomous multi-agent AI orchestration, Aserona eliminates manual communication silos, forecasts critical inventory deficits, optimizes multi-node road transfers, and accelerates policy-compliant procurement.
 
-The platform combines:
-- **Authoritative Backend**: ASP.NET Core 8 Web API with Entity Framework Core 8 and PostgreSQL 17.
-- **Unified Delivery Architecture**: Shared `IDeliveryService` and `DeliveryService` handling routing, live telemetry, and idempotent warehouse receipt for both procurement and redistribution.
-- **Autonomous Multi-Agent AI Service**: Python 3.12 / LangGraph / FastAPI service providing inventory audits, consumption forecasting, redistribution optimization, and policy-governed procurement validation with human-in-the-loop checkpoints.
-- **Web Operational Portal**: Modern React 19 / TypeScript 5.9 / Vite 8 single-page application for clinical coordinators, pharmacy directors, and store managers.
-- **Mobile Field Application**: Flutter 3.24+ / Dart mobile application for real-time field officer task dispatch, transit tracking, and physical delivery verification.
-- **Real-Time Communication**: SignalR WebSocket hubs for live delivery tracking, status transitions, and urgent alerts.
+The platform is strictly bounded to an **operational healthcare logistics scope** (inventory levels, transit telemetry, cold-chain compliance, burn rate forecasting, purchase order formulation) and explicitly enforces non-clinical boundaries that prevent autonomous medical diagnosis, prescriptions, or patient drug substitutions.
 
 ---
 
-## 2. Core Capabilities
-
-### 2.1 Autonomous Multi-Agent Supply Coordination (LangGraph)
-Aserona features an orchestrated multi-agent engine built with LangGraph:
-- **CoordinatorAgent**: Dynamically classifies user operational intent, delegates tasks to specialist agents, aggregates findings, and enforces human-in-the-loop approval checkpoints.
-- **DemandAgent**: Computes burn rates, consumption velocity, days of supply runway, and projected stockout dates using moving average and exponential smoothing.
-- **InventoryAgent**: Audits batch lot balances, safety stock thresholds, usable reserves, and FEFO 90-day expiry windows.
-- **ProcurementAgent**: Evaluates supplier risk scores, lead times, cold-chain compatibility, and formulates draft purchase orders.
-- **RedistributionAgent**: Evaluates regional candidate supply facilities based on geographical proximity, surplus capacity, and GIS routing (OpenRouteService with Haversine fallback) to propose transfer allocations.
-
-### 2.2 Shared Logistics & Live Delivery Tracking
-- **Unified Delivery Architecture**: Both commercial procurement purchase orders and inter-facility redistribution transfers route through the single authoritative `IDeliveryService`.
-- **Database Engine Constraints**: PostgreSQL engine-level check constraint `CK_Deliveries_ValidSource` and partial unique active indexes guarantee unambiguous source exclusivity and prevent duplicate active dispatches.
-- **Real-Time Telemetry Streaming**: Couriers transmit GPS coordinates, broadcasting live position updates over SignalR `TransferHub` to web and mobile interactive map monitors.
-- **Idempotent Inventory Receipts**: State mutations execute within atomic database transactions. Completed receipts reject duplicates with HTTP 409/400 to prevent double-crediting inventory balances.
-
-### 2.3 Closed-Loop Operational Handoffs & Human Governance
-- **Human-in-the-Loop Governance**: AI specialists propose transfers or purchase orders, but physical state mutations require explicit managerial authorization.
-- **Dual-Signature Authorization**: High-value purchase orders and critical stock transfers require independent reviewer signatures in the Web Portal.
-- **Multi-Layer Safety & Ethics**: The `InputGuard` security layer strips invisible characters, resolves homoglyphs, prevents prompt injection, and enforces non-clinical boundaries.
-
----
-
-## 3. Technology Stack
-
-| Tier | Technologies |
-| :--- | :--- |
-| **Backend API** | C# 12, .NET 8.0, ASP.NET Core Web API, Entity Framework Core 8.0, Npgsql, SignalR, FluentValidation |
-| **Relational Database** | PostgreSQL 17 on Port 5430 (51 tables in `public` schema, engine check constraints, partial unique indexes) |
-| **Agent AI Service** | Python 3.12, FastAPI, LangGraph, LangChain Core, Pydantic v2, Google Gemini & Local Ollama providers |
-| **Web Portal** | React 19, TypeScript 5.9, Vite 8, TanStack Query v5, React Router v7, Leaflet / React-Leaflet, Framer Motion |
-| **Mobile Application** | Flutter 3.24+, Dart, Provider state management, SignalR Core, Flutter Map, LatLong2 |
-| **External Routing** | OpenRouteService REST API with automatic, deterministic Haversine fallback engine |
-| **Infrastructure** | Docker, Docker Compose, GitHub Actions CI/CD |
-
----
-
-## 4. System Architecture
+## 2. Platform Architecture & Core Subsystems
 
 ```mermaid
 graph TD
-    WebClient["Aserona Web Portal (React 19 + TypeScript + Vite)"] -->|HTTPS REST & SignalR WebSocket| ASPNET["Aserona Backend API (.NET 8 Web API)"]
-    MobileClient["Aserona Mobile App (Flutter 3.24+)"] -->|HTTPS REST & SignalR WebSocket| ASPNET
-    
-    ASPNET -->|EF Core 8 / Npgsql| Postgres[(PostgreSQL 17 Database - Port 5430)]
-    ASPNET -->|Internal Mutual Service Token| AgentService["Aserona Multi-Agent Service (FastAPI + LangGraph)"]
-    
-    AgentService -->|LLM API / Local Model| LLMProvider["Google Gemini / Ollama (llama3.2)"]
-    ASPNET -->|HTTP REST| GIS["OpenRouteService GIS API (Haversine Fallback)"]
+    subgraph Client Tier
+        WebClient["Aserona Web Portal (React 19 + TypeScript 5.9 + Vite 8)"]
+        MobileClient["Aserona Mobile App (Flutter 3.24+)"]
+    end
+
+    subgraph Authoritative Gateway & Business Core
+        ASPNET["Aserona API Gateway (.NET 8 Web API)<br/>Entity Framework Core 8 + SignalR"]
+    end
+
+    subgraph Intelligence & AI Operations
+        AgentService["Aserona Multi-Agent Service (FastAPI + LangGraph)<br/>Dynamic Cognitive Mulling Pipeline"]
+        LLMProvider["Cognitive Foundation Models<br/>(Google Gemini / Local Ollama)"]
+    end
+
+    subgraph Persistence & Infrastructure
+        Postgres[("PostgreSQL 17 Enterprise Store (Port 5430)<br/>51 Relational Tables + Engine Invariants")]
+        GIS["OpenRouteService GIS Engine<br/>(Deterministic Haversine Fallback)"]
+    end
+
+    WebClient -->|HTTPS REST & SignalR WebSocket| ASPNET
+    MobileClient -->|HTTPS REST & SignalR WebSocket| ASPNET
+    ASPNET -->|Npgsql / Distributed Locking| Postgres
+    ASPNET -->|Internal Mutual Service Token| AgentService
+    AgentService -->|LLM Structured Outputs| LLMProvider
+    ASPNET -->|GIS Waypoint Telemetry| GIS
 ```
 
-### Architectural Principles:
-1. **Authoritative Backend**: ASP.NET Core is the single authoritative source of business logic, access control, audit logging, and data persistence.
-2. **Unified Delivery Service**: Procurement and redistribution use the exact same delivery service, telemetry stream, and tracking models.
-3. **Engine-Level Invariants**: Check constraints (`CK_Deliveries_ValidSource`) and partial unique indexes enforced directly in PostgreSQL.
-4. **Resilient Routing**: Road routing automatically falls back to deterministic Haversine geographic calculation on network timeout or API rate limits.
-5. **Human-in-the-Loop Safety**: AI agents cannot autonomously execute financial commitments or modify physical inventory without human approval.
-6. **Non-Clinical Boundary**: Coordinates supply chain logistics; strictly prevents medical diagnosis, prescription, or clinical drug substitution.
+### Architectural Tenets
+1. **Authoritative Backend**: ASP.NET Core 8 Web API serves as the single source of truth for business invariants, RBAC/PBAC authorization, and transactional persistence.
+2. **Deterministic Database Engine Constraints**: PostgreSQL engine-level check constraints (e.g. `CK_Deliveries_ValidSource`) and partial unique indexes guarantee source exclusivity and prevent duplicate active dispatches.
+3. **Unified Delivery Architecture**: Commercial procurement orders and peer-to-peer redistribution transfers execute through the single shared `IDeliveryService` pipeline.
+4. **Resilient GIS Routing**: Road network routing automatically falls back to deterministic spherical Haversine geographic calculation on network latency or rate limit boundaries.
+5. **Human-in-the-Loop Governance**: Multi-agent specialist models formulate transfer change manifests and purchase orders, but physical state mutations require authenticated human authorization.
+6. **21 CFR Part 11 Electronic Records**: High-value transactions, hazardous stock adjustments, and emergency allocations require dual independent signatures, Meaning of Signature attestations, and cryptographic HMAC-SHA256 audit seals.
 
 ---
 
-## 5. Repository Structure
+## 3. Flagship Functional Capabilities
+
+### 3.1 Autonomous Multi-Agent Supply Coordination (LangGraph)
+- **Coordinator Agent**: Dynamically classifies operational intent, arbitrates dialectic trade-offs between donor reserve buffers and recipient deficits, and synthesizes Pareto-optimal redistribution protocols.
+- **Dynamic Cognitive Phases**: Real-time multi-agent reasoning stream displaying contextual cognitive phases (*Mulling* clinical intent, *Sleuthing* lot telemetry, *Excurring* cold-chain horizons, *Synthesizing* allocations, and *Validating* regulatory compliance).
+- **Specialist Agent Swarm**:
+  - `DemandAgent`: Forecasts consumption velocity, burn rates, and forward cover horizons.
+  - `InventoryAgent`: Audits batch lots, FEFO expiry bands, and safe minimum stock thresholds.
+  - `ProcurementAgent`: Evaluates approved supplier lead times, tier rules, and drafts EDI 850 orders.
+  - `RedistributionAgent`: Identifies candidate supply facilities based on proximity, surplus buffers, and transit times.
+
+### 3.2 Inventory Ledger & Cold-Chain Telemetry (GS1 & IoT)
+- **High-Density Ledger**: Built on `DataTablePrimitive` with 3 selectable density tiers (Compact 32px, Normal 40px, Relaxed 48px), column sorting, and instant clinical filtering.
+- **Cold-Chain Thermal Corridor Widget**: Real-time GATT telemetry monitor visualizing safe storage bands (2.0°C to 8.0°C), Mean Kinetic Temperature (MKT), and excursion alerts under WHO GDP standards.
+- **GS1 DataMatrix (ISO/IEC 16022) Barcode Card**: Formatted 2D DataMatrix visualization verifying GTIN-14, expiration dates (YYMMDD), and lot numbers.
+- **3-Tier Shelf-Life Urgency**: Dynamic FEFO countdown indicators color-coded by regulatory risk (*Critical* under 7 days, *Warning* 7 to 30 days, *Healthy* over 30 days).
+
+### 3.3 Demand Forecasting & Guided Shortage Triage
+- **3-Step Shortage Triage Wizard**: Progressive step workflow (`Step 1: Medicine & Facility`, `Step 2: Severity & Balances`, `Step 3: Review & Broadcast`) with automatic inventory balance pre-fills.
+- **Probabilistic Demand Forecasting**: Recharts visualization rendering forward projections with P10 (optimistic lower bound), P50 (median run-rate), and P90 (pessimistic upper bound) uncertainty envelopes.
+- **Operational KPI Ribbon**: Real-time telemetry tracking Total Consumed, Forecast Run-Rate, Statistical Confidence %, and Days of Forward Cover.
+
+### 3.4 Redistribution Logistics & Vehicle Telemetry HUD
+- **Live Fleet Tracking HUD**: Map interface powered by OpenStreetMap tiles and custom night-shift canvas filtering, displaying real-time vehicle speed, driver identity, cargo temperature, and road waypoints.
+- **Candidate Facility Comparison**: Comparative evaluation matrix ranking potential donor facilities by distance, route transit duration, and local buffer retention.
+
+### 3.5 Regulatory Pavilion & DSCSA Interoperability
+- **4-Tab Regulatory Pavilion**: Centralized governance console spanning Jurisdiction Settings, EPCIS Events, EDI Gateway, and Merkle Proof Audit Verification.
+- **W3C GS1 EPCIS 2.0 JSON-LD Modal**: Syntax-highlighted event inspector verifying `ObjectEvent`, `AggregationEvent`, SGLN read points, and Merkle tree root hashes with one-click clipboard export.
+
+### 3.6 21 CFR Part 11 Electronic Signature Console
+- **Master-Detail Approval Console**: Split-pane interface separating incoming PO requisition queues from granular line-item audit inspectors.
+- **Dual-Signature Authorization Modal**: Enforces segregation of duties between primary requesting officers and secondary managerial signatories, requiring independent credential authentication, statutory signature meanings, and non-repudiation audit logs.
+
+---
+
+## 4. Technology Stack & Technical Baseline
+
+| Layer | Technologies & Frameworks | Version / Standards |
+|:---|:---|:---|
+| **Authoritative Backend API** | C#, .NET Web API, Entity Framework Core, Npgsql, SignalR | .NET 8.0, C# 12 |
+| **Relational Database** | PostgreSQL, Check Constraints, Partial Indexes | PostgreSQL 17 on Port 5430 |
+| **AI Agent Orchestrator** | Python, FastAPI, LangGraph, LangChain Core, Pydantic | Python 3.12, Pydantic v2 |
+| **Foundation Models** | Google Gemini (2.5 Flash / Pro), Ollama local fallback | OpenUI Gateway Protocol |
+| **Web Operational Portal** | React, TypeScript, Vite, TanStack Query, Framer Motion | React 19, TS 5.9, Vite 8 |
+| **Mobile Field Client** | Flutter, Dart, SignalR Core, Flutter Map, LatLong2 | Flutter 3.24+, Dart 3.5+ |
+| **GIS & Routing** | OpenRouteService REST API with Haversine geometric fallback | RFC 7946 GeoJSON |
+| **Regulatory & Security** | GS1 EPCIS 2.0, EDI 850/856, W3C JSON-LD, 21 CFR Part 11 | ISO/IEC 16022, SHA-256 HMAC |
+| **Accessibility & Design** | WCAG 2.2 Level AA, CSS Design Tokens, Linear Dark Shell | WCAG 2.2 AA, Zero Layout Shift |
+
+---
+
+## 5. Repository Topology
 
 ```
 aserona/
-├── backend/                         # ASP.NET Core 8 Web API & Tests
-│   ├── src/Aserona.Api/           # Core API implementation
-│   │   ├── Controllers/             # REST Controllers (Auth, Deliveries, Shortages, Transfers, etc.)
-│   │   ├── Features/                # Vertical Slices (Procurement, Redistribution, Inventory, Demand)
-│   │   ├── Domain/                  # Entities, Enums, Value Objects
-│   │   ├── Infrastructure/          # EF Core Persistence, SignalR Hubs, Routing Service
-│   │   └── Security/                # ISystemAuditService, Authorization Policies
-│   └── tests/                       # Automated Backend Test Suites (570 passing tests)
-│       ├── Aserona.UnitTests/       # Domain and business logic unit tests (253 tests)
-│       ├── Aserona.Api.Tests/       # Controller and API slice tests (187 tests)
-│       └── Aserona.IntegrationTests/# Integration tests via WebApplicationFactory (130 tests)
-├── agent-service/                   # Autonomous Multi-Agent AI Service (Python 3.12 / LangGraph)
-│   ├── src/aserona_agents/        # CoordinatorAgent, 4 Specialist Agents, Safety Guardrails, Tools
-│   ├── tests/                       # Pytest automated test suite (362 passing tests)
-│   └── .venv/                       # Python virtual environment
-├── web/                             # Clinical Coordinator & Manager Web Portal (React 19 / Vite 8)
+├── backend/                             # Authoritative .NET 8 Web API & Test Suites
 │   ├── src/
-│   │   ├── features/                # Domain features (coordinator, demand, inventory, procurement, redistribution)
-│   │   ├── layouts/                 # DashboardLayout, AuthLayout
-│   │   └── pages/                   # TrackingPage, AdminPage, HomePage, DashboardPage
-│   └── tests/                       # Vitest test suite (212 passing tests)
-├── mobile/                          # Field Officer Mobile Client (Flutter 3.24+)
-│   ├── lib/                         # Mobile screens, models, services, SignalR tracking
-│   └── test/                        # Flutter widget and workflow test suite (93 passing tests)
-├── docs/                            # Comprehensive Technical Documentation Suite
-│   ├── architecture/                # System Architecture & Subsystem Blueprints
-│   ├── setup/                       # Setup & Installation Guide
-│   ├── api/                         # REST & SignalR API Integration Guide
-│   ├── database/                    # Database Architecture & Schema Specification
-│   ├── agents/                      # Agentic AI Orchestration & Guardrails Guide
-│   ├── reports/                     # Quality Reports & Phase 10 Release Readiness Report
-│   ├── deployment/                  # Container Topology & Operations Guide
-│   ├── demonstration/               # Academic Demonstration Guide & Viva Evaluation Script
-│   └── known_limitations_and_future_work.md # Operational boundaries & post-release roadmap
-├── compose.yaml                     # Unified Docker Compose development orchestration
-├── .env.example                     # Centralized environment configuration template
-└── tests.py                         # Complete monorepo automated test runner
+│   │   ├── Aserona.Api/                 # Web API controllers, middleware, and Program.cs
+│   │   ├── Aserona.Application/         # CQRS commands, queries, and business services
+│   │   ├── Aserona.Domain/              # Core domain entities, value objects, and events
+│   │   └── Aserona.Infrastructure/      # EF Core persistence, PostgreSQL mappings, SignalR hubs
+│   └── tests/                           # 661 automated backend tests (100% passing)
+│       ├── Aserona.UnitTests/           # Business domain unit tests (319 tests)
+│       ├── Aserona.Api.Tests/           # Controller & pipeline tests (205 tests)
+│       └── Aserona.IntegrationTests/    # WebApplicationFactory integration tests (137 tests)
+├── agent-service/                       # Autonomous Multi-Agent Service (Python 3.12)
+│   ├── src/aserona_agents/              # CoordinatorAgent, 4 Specialist Agents, Guardrails, Tools
+│   └── tests/                           # Pytest automated verification suite (362 tests)
+├── web/                                 # Clinical Coordinator & Manager Web Portal (React 19 / Vite 8)
+│   ├── src/
+│   │   ├── components/                  # UI primitives (DataTable, BentoCard, PageTransition, Skeletons)
+│   │   ├── features/                    # Vertical slices (coordinator, demand, inventory, procurement, redistribution)
+│   │   ├── layouts/                     # DashboardLayout (CSS modules, collapsible rail, breadcrumbs)
+│   │   ├── pages/                       # TrackingPage, AdminPage, HomePage, DashboardPage, InteropConsole
+│   │   └── styles/                      # Unified tokens.css, variables.css, components.css
+│   └── src/**/*.test.tsx                # Vitest web test suite (255 tests across 32 files)
+├── mobile/                              # Field Officer Mobile Application (Flutter 3.24+)
+│   ├── lib/                             # Screens, state management, background GPS, SignalR client
+│   └── test/                            # Flutter widget and workflow test suite (93 tests)
+├── docs/                                # Technical Architecture & Enterprise Operations Documentation
+│   ├── architecture/                    # Architectural blueprints and dataflow specifications
+│   ├── database/                        # PostgreSQL relational schema and check constraint documentation
+│   ├── setup/                           # Installation and environment configuration guides
+│   └── reports/                         # Phase completion reports and quality audit evidence
+└── compose.yaml                         # Unified multi-service development orchestration
 ```
 
 ---
 
-## 6. Local Quickstart
+## 6. Local Quickstart & Development Setup
 
-### Prerequisites
+### System Prerequisites
 - [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
-- [Node.js 20+](https://nodejs.org/) & `npm`
+- [Node.js 22+](https://nodejs.org/) and `npm`
 - [Python 3.12+](https://www.python.org/)
-- [Flutter 3.24+](https://flutter.dev/) (for mobile development)
 - [Docker & Docker Compose](https://www.docker.com/)
+- [Flutter 3.24+](https://flutter.dev/) (optional, for mobile client development)
 
-### 1. Environment Configuration
+### Step 1: Environment Configuration
 Copy `.env.example` to `.env` in the repository root:
 ```bash
 cp .env.example .env
 ```
-Configure your local secrets and LLM provider settings in `.env`.
+Ensure database credentials, JWT secret keys, and LLM API keys are populated.
 
-### 2. Run with Docker Compose
-```bash
-docker compose up -d
-```
-Services will be accessible at:
-- Web Portal: `http://localhost:5173`
-- Backend API & Swagger: `http://localhost:5050/swagger`
-- Multi-Agent AI Service: `http://localhost:8000/docs`
-- PostgreSQL Database: `localhost:5430`
-
-### 3. Run Manually for Local Development
-
-#### Database (PostgreSQL 17 via Docker)
+### Step 2: Start Infrastructure via Docker Compose
+Launch PostgreSQL 17 on the configured enterprise port (5430):
 ```bash
 docker compose up -d postgres
 ```
 
-#### Backend API (.NET 8)
+### Step 3: Run the Authoritative Backend API
 ```bash
-dotnet run --project backend/src/Aserona.Api/Aserona.Api.csproj --urls "http://localhost:5050"
+cd backend
+dotnet restore
+dotnet run --project src/Aserona.Api/Aserona.Api.csproj --urls "http://localhost:5050"
 ```
+Swagger OpenAPI documentation will be accessible at: `http://localhost:5050/swagger`
 
-#### Agent Service (Python 3.12)
+### Step 4: Run the Multi-Agent AI Service
 ```bash
 cd agent-service
 python -m venv .venv
+
+# On Windows:
 .venv\Scripts\activate
+# On macOS/Linux:
+source .venv/bin/activate
+
 pip install -r requirements.txt
 python -m uvicorn aserona_agents.main:app --host 127.0.0.1 --port 8000 --reload
 ```
-*Alternative starter on Windows:* `start-agent.cmd`
+Interactive FastAPI Swagger docs will be accessible at: `http://localhost:8000/docs`
 
-#### Web Application (React 19 + Vite 8)
+### Step 5: Run the Web Operational Portal
 ```bash
 cd web
-npm install
+npm install --legacy-peer-deps
 npm run dev
 ```
+The React 19 web portal will be accessible at: `http://localhost:5173`
 
-#### Mobile Application (Flutter)
+---
+
+## 7. Quality Assurance, Test Coverage & Quality Gates
+
+The platform adheres to strict automated testing standards across every subsystem:
+
+| Subsystem | Framework & Target | Executed | Passed | Failed | Status |
+|:---|:---|:---:|:---:|:---:|:---|
+| **Backend Unit Tests** | xUnit, FluentAssertions (.NET 8.0) | 319 | 319 | 0 | **PASSED** |
+| **Backend API Slice Tests** | xUnit, Moq, InMemory EF Core (.NET 8.0) | 205 | 205 | 0 | **PASSED** |
+| **Backend Integration Tests** | xUnit, WebApplicationFactory (.NET 8.0) | 137 | 137 | 0 | **PASSED** |
+| **AI Agent Service Tests** | Pytest, AnyIO (Python 3.12) | 362 | 362 | 0 | **PASSED** |
+| **Web Portal Test Suite** | Vitest, React Testing Library (React 19) | 255 | 255 | 0 | **PASSED** |
+| **Mobile Flutter Suite** | Flutter Test, Widget Tester (Flutter 3.24+) | 93 | 93 | 0 | **PASSED** |
+| **TOTAL AUTOMATED TESTS** | **All Monorepo Subsystems** | **1,371** | **1,371** | **0** | **100% PASS RATE** |
+
+### Executing Subsystem Test Suites
+
+#### 1. Backend .NET Tests
 ```bash
-cd mobile
-flutter pub get
-flutter run
+dotnet test backend/Aserona.sln
+```
+
+#### 2. Web Portal Tests & Linting
+```bash
+cd web
+npm run test -- --run    # Run all 255 Vitest unit and integration tests
+npm run lint             # Verify ESLint rules (0 errors)
+npm run build            # Verify production Vite compilation (sub-second build)
+```
+
+#### 3. AI Agent Tests
+```bash
+cd agent-service
+pytest tests/ -v
 ```
 
 ---
 
-## 7. Verification & Test Baseline
+## 8. Regulatory Compliance & Data Integrity
 
-All test suites across the entire monorepo execute and pass with zero failures:
-
-| Component | Framework | Executed | Passed | Failed | Skipped | Status |
-| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| **Backend Unit Tests** | xUnit, FluentAssertions (.NET 8) | 253 | 253 | 0 | 0 | **PASSED** |
-| **Backend API Tests** | xUnit, Moq, InMemory EF Core | 187 | 187 | 0 | 0 | **PASSED** |
-| **Backend Integration Tests**| xUnit, WebApplicationFactory | 130 | 130 | 0 | 0 | **PASSED** |
-| **AI Agent Service Tests** | Pytest, AnyIO (Python 3.12) | 362 | 362 | 0 | 0 | **PASSED** |
-| **Web Portal Tests** | Vitest, Testing Library (React 19) | 212 | 212 | 0 | 0 | **PASSED** |
-| **Mobile App Tests** | Flutter Test (Flutter 3.24+) | 93 | 93 | 0 | 0 | **PASSED** |
-| **Live Full-Stack E2E** | Python E2E live scenario suite | 21 | 21 | 0 | 0 | **PASSED** |
-| **TOTAL** | **Across All Subsystems** | **1,258** | **1,258** | **0** | **0** | **100% PASS RATE** |
-
-### Running the Complete Test Suite
-Execute the centralized monorepo test runner:
-```bash
-python tests.py
-```
-To run targeted suites:
-```bash
-python tests.py --backend    # Backend unit, API, and integration tests
-python tests.py --agent      # Python AI agent pytest suite
-python tests.py --web        # React web Vitest suite
-python tests.py --mobile     # Flutter static analysis and tests
-python tests.py --all        # All automated suites plus live E2E scenario audit
-```
+- **US FDA DSCSA / EU FMD**: Supports item-level serialized tracing via GS1 GTIN-14, batch lot numbering, and expiration date encoding.
+- **21 CFR Part 11 Electronic Signatures**: Enforces independent dual-signatory approvals with required Meaning of Signature selections, individual password authentications, and SHA-256 HMAC cryptographic sealing.
+- **WHO Good Distribution Practice (GDP)**: Automated Mean Kinetic Temperature (MKT) calculations, safe cold-chain corridor telemetry alerts (2°C to 8°C), and auditable disposal logs.
+- **WCAG 2.2 Level AA Accessibility**: High-contrast semantic tokens, screen-reader landmark structures (`#main-content`), keyboard navigation focus traps, and reduced-motion preferences.
+- **Zero Em-Dash Copy Integrity**: Strict platform-wide documentation and UI copy standards enforcing clean ASCII punctuation.
 
 ---
 
-## 8. Comprehensive Documentation Suite
+## 9. Provenance, Authorship & Licensing
 
-Authoritative engineering guides and reports are maintained in the [`docs/`](docs/) directory:
+Aserona was originally established as a collaborative university project under the working title *Aserona* by an engineering team (Arudkumaran V., Sathurstiga S., ILHAM MM, Vaisnavi L.).
 
-1. [**Final System Architecture**](docs/architecture/final_system_architecture.md): Multi-tier architecture, system topology, shared delivery service, and trust boundaries.
-2. [**Setup & Installation Guide**](docs/setup/setup_and_installation_guide.md): Prerequisites, unified `.env`, database initialization, service startup, and test credentials.
-3. [**API & Integration Guide**](docs/api/api_and_integration_guide.md): REST endpoints, JWT authentication, SignalR hub events, and agent gateway protocol.
-4. [**Database Architecture & Schema**](docs/database/database_architecture_and_schema.md): 51 PostgreSQL tables, `CK_Deliveries_ValidSource`, partial unique indexes, and transactions.
-5. [**Agentic AI Orchestration Guide**](docs/agents/agentic_ai_orchestration_guide.md): 5-agent LangGraph topology, specialist agents, input guardrails, and human checkpoints.
-6. [**Testing & Quality Report**](docs/reports/testing_and_quality_report.md): Execution outputs, 1,258 verified tests, 0 failures, and compiler warnings analysis.
-7. [**Deployment & Operations Guide**](docs/deployment/deployment_and_operations_guide.md): Container topology, `.env` matrix, startup dependencies, backup/restore, and rollback.
-8. [**Academic Demonstration Guide**](docs/demonstration/academic_demonstration_guide.md): 5 golden viva demonstration scenarios, evaluator script, and technical contributions.
-9. [**Known Limitations & Future Work**](docs/known_limitations_and_future_work.md): Free-tier constraints, non-clinical boundary, and post-release roadmap.
-10. [**Phase 10 Final Release Readiness Report**](docs/reports/phase10_final_release_readiness_report.md): Release readiness decision and Full-Stack Acceptance Matrix.
-
----
-
-## 9. Provenance, Licensing & Attribution
-
-Aserona was originally established as a collaborative university project under the working title *Aserona* by a student engineering team (Arudkumaran V., Sathurstiga S., ILHAM MM, Vaisnavi L.). 
-
-This repository represents the independent, audited, professionally rebranded, hardened, and verified production release candidate edition maintained by Arudkumaran Vengadeswaran. The original shared development history is preserved privately for provenance, academic verification, and historical audit.
+This repository represents the independent, audited, professionally rebranded, hardened, and verified enterprise release candidate maintained by **Arudkumaran Vengadeswaran**. The original shared development history is preserved privately for academic verification, historical audit, and IP provenance.
 
 Licensed under the [MIT License](LICENSE).
