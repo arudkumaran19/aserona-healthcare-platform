@@ -54,7 +54,7 @@ class _IncomingTaskModalState extends State<IncomingTaskModal> {
     final pickupName = pickupMap?['name']?.toString() ??
         data?['sourceFacilityName']?.toString() ??
         'Source Facility';
-    final pickupDistance = pickupMap?['distanceKm']?.toString() ?? '—';
+    final pickupDistance = pickupMap?['distanceKm']?.toString() ?? '-';
 
     // Extract Delivery Info
     final deliveryMap = data?['deliveryLocation'] as Map<String, dynamic>?;
@@ -66,7 +66,7 @@ class _IncomingTaskModalState extends State<IncomingTaskModal> {
     final distanceMap = data?['distance'] as Map<String, dynamic>?;
     final totalDistanceKm = distanceMap?['km']?.toString() ??
         data?['estimatedDistanceKm']?.toString() ??
-        '—';
+        '-';
 
     final itemsList = data?['medicineItems'] as List<dynamic>?;
     final firstItem = itemsList?.isNotEmpty == true

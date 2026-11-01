@@ -113,7 +113,7 @@ class _StatCard extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────────────
-// Main Dashboard Screen — role-routed
+// Main Dashboard Screen - role-routed
 // ─────────────────────────────────────────────────────────────────────
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen(
@@ -210,21 +210,21 @@ class _ManagerPanel extends StatelessWidget {
             children: const [
               _StatCard(
                   label: 'Pending Approvals',
-                  value: '—',
+                  value: '-',
                   icon: Icons.check_circle_outline,
                   accentColor: Color(0xFFD97706)),
               _StatCard(
                   label: 'Active POs',
-                  value: '—',
+                  value: '-',
                   icon: Icons.description_outlined),
               _StatCard(
                   label: 'Policy Violations',
-                  value: '—',
+                  value: '-',
                   icon: Icons.warning_amber_outlined,
                   accentColor: Color(0xFFDC2626)),
               _StatCard(
                   label: 'Low Stock Alerts',
-                  value: '—',
+                  value: '-',
                   icon: Icons.trending_down,
                   accentColor: Color(0xFF7C3AED)),
             ],
@@ -394,21 +394,21 @@ class _SupplierOfficerPanel extends StatelessWidget {
             children: const [
               _StatCard(
                   label: 'Draft Orders',
-                  value: '—',
+                  value: '-',
                   icon: Icons.description_outlined,
                   accentColor: Color(0xFFD97706)),
               _StatCard(
                   label: 'Pending Approval',
-                  value: '—',
+                  value: '-',
                   icon: Icons.hourglass_empty,
                   accentColor: Color(0xFF7C3AED)),
               _StatCard(
                   label: 'Active Suppliers',
-                  value: '—',
+                  value: '-',
                   icon: Icons.business_outlined),
               _StatCard(
                   label: 'Delivered This Month',
-                  value: '—',
+                  value: '-',
                   icon: Icons.local_shipping_outlined),
             ],
           ),
@@ -469,21 +469,21 @@ class _StaffPanel extends StatelessWidget {
             children: const [
               _StatCard(
                   label: 'Inventory Items',
-                  value: '—',
+                  value: '-',
                   icon: Icons.medication_outlined),
               _StatCard(
                   label: 'Expiring Soon',
-                  value: '—',
+                  value: '-',
                   icon: Icons.event_outlined,
                   accentColor: Color(0xFFD97706)),
               _StatCard(
                   label: 'Low Stock',
-                  value: '—',
+                  value: '-',
                   icon: Icons.trending_down,
                   accentColor: Color(0xFFDC2626)),
               _StatCard(
                   label: 'Recent Receipts',
-                  value: '—',
+                  value: '-',
                   icon: Icons.inbox_outlined),
             ],
           ),
@@ -581,15 +581,15 @@ class _AdminPanel extends StatelessWidget {
                   accentColor: Color(0xFF16A34A)),
               _StatCard(
                   label: 'Active Facilities',
-                  value: '—',
+                  value: '-',
                   icon: Icons.local_hospital_outlined),
               _StatCard(
                   label: 'Pending Approvals',
-                  value: '—',
+                  value: '-',
                   icon: Icons.check_circle_outline,
                   accentColor: Color(0xFFD97706)),
               _StatCard(
-                  label: 'Total Users', value: '—', icon: Icons.group_outlined),
+                  label: 'Total Users', value: '-', icon: Icons.group_outlined),
             ],
           ),
           const SizedBox(height: 24),

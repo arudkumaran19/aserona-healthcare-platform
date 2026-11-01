@@ -227,7 +227,7 @@ class _AgentAnalysisScreenState extends State<AgentAnalysisScreen> {
         (result['findings'] as List? ?? []).cast<Map<String, dynamic>>();
     final recommendations =
         (result['recommendations'] as List? ?? []).cast<Map<String, dynamic>>();
-    final status = '${result['status'] ?? '—'}';
+    final status = '${result['status'] ?? '-'}';
     final confidence = (result['confidence'] as num?)?.toDouble() ?? 0;
 
     // The model's narrative is separated from the measured findings so a reader can
@@ -254,7 +254,7 @@ class _AgentAnalysisScreenState extends State<AgentAnalysisScreen> {
                         : const Color(0xFFD97706)),
                 _chip('confidence ${(confidence * 100).round()}%',
                     const Color(0xFF475569)),
-                _chip('${run['intent'] ?? '—'}', const Color(0xFF475569)),
+                _chip('${run['intent'] ?? '-'}', const Color(0xFF475569)),
                 _chip('${run['durationMs'] ?? 0} ms', const Color(0xFF475569)),
               ],
             ),

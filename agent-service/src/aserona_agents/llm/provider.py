@@ -451,12 +451,116 @@ class MockLLMProvider(LLMProvider):
 
 
 # ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# OpenUI AI Gateway (Thesys) Provider
+# ---------------------------------------------------------------------------
+
+class OpenUIGatewayProvider(LLMProvider):
+    """OpenUI AI Gateway provider connecting through Thesys embed endpoint (https://api.thesys.dev/v1/embed).
+
+    Configured with:
+      - api_key = THESYS_API_KEY
+      - base_url = https://api.thesys.dev/v1/embed
+    """
+
+    def __init__(
+        self,
+        api_key: str | None = None,
+        base_url: str | None = None,
+        model: str | None = None,
+        timeout: float = 30.0,
+        fallback_provider: LLMProvider | None = None,
+    ) -> None:
+        settings = get_settings()
+        self._api_key = (api_key if api_key is not None else settings.thesys_api_key).strip()
+        self._base_url = (base_url or settings.thesys_base_url or "https://api.thesys.dev/v1/embed").rstrip("/")
+        self._model = (model or settings.thesys_model or "c1-20250416").strip()
+        self._timeout = timeout
+        self._fallback_provider = fallback_provider
+        self._client: Any = None
+
+    @property
+    def provider_name(self) -> str:
+        return "openui_gateway"
+
+    @property
+    def model_name(self) -> str:
+        return self._model
+
+    def _get_client(self) -> Any:
+        if self._client is None:
+            from openai import AsyncOpenAI
+
+            self._client = AsyncOpenAI(
+                api_key=self._api_key,
+                base_url=self._base_url,
+                timeout=self._timeout,
+            )
+        return self._client
+
+    async def is_available(self) -> bool:
+        return bool(self._api_key)
+
+    async def generate(self, prompt: str, system_prompt: str | None = None) -> str:
+        if not await self.is_available():
+            if self._fallback_provider and await self._fallback_provider.is_available():
+                logger.warning(
+                    "THESYS_API_KEY not configured; auto-falling back to %s",
+                    self._fallback_provider.provider_name,
+                )
+                return await self._fallback_provider.generate(prompt, system_prompt)
+            raise RuntimeError("THESYS_API_KEY is not configured and no fallback is available.")
+
+        messages = []
+        if system_prompt:
+            messages.append({"role": "system", "content": system_prompt})
+        messages.append({"role": "user", "content": prompt})
+
+        client = self._get_client()
+        logger.info(
+            "Connecting to OpenUI AI Gateway at %s (model: %s)...",
+            self._base_url,
+            self._model,
+        )
+
+        try:
+            response = await client.chat.completions.create(
+                model=self._model,
+                messages=messages,
+                temperature=0.1,
+            )
+            content = response.choices[0].message.content or ""
+            logger.info("OpenUI AI Gateway request succeeded.")
+            return str(content)
+        except Exception as ex:
+            logger.warning(
+                "OpenUI AI Gateway request failed (%s: %s).",
+                type(ex).__name__,
+                ex,
+            )
+            if self._fallback_provider and await self._fallback_provider.is_available():
+                logger.info("Auto-falling back to %s provider.", self._fallback_provider.provider_name)
+                return await self._fallback_provider.generate(prompt, system_prompt)
+            raise
+
+
+def get_openai_client(settings: Settings | None = None) -> Any:
+    """Return an OpenAI client instance connected to OpenUI AI Gateway."""
+    from openai import OpenAI
+    cfg = settings or get_settings()
+    return OpenAI(
+        api_key=cfg.thesys_api_key or os.getenv("THESYS_API_KEY", ""),
+        base_url=cfg.thesys_base_url or "https://api.thesys.dev/v1/embed",
+    )
+
+
 # Factory
 # ---------------------------------------------------------------------------
 
 def get_llm_provider(settings: Settings | None = None) -> LLMProvider:
     """Instantiate the active LLM provider with automatic Gemini <-> Ollama fallback.
 
+    - LLM_PROVIDER=openui  -> OpenUIGatewayProvider primary (with Gemini fallback)
     - LLM_PROVIDER=gemini  -> GeminiProvider primary (with Ollama fallback)
     - LLM_PROVIDER=ollama  -> OllamaProvider primary (with Gemini fallback)
     - LLM_PROVIDER=mock    -> MockLLMProvider (tests only)
@@ -471,6 +575,22 @@ def get_llm_provider(settings: Settings | None = None) -> LLMProvider:
 
     if provider_type == "mock":
         return MockLLMProvider()
+
+    if provider_type in ("openui", "thesys", "openui_gateway", "gateway"):
+        gemini_fallback = GeminiProvider(
+            api_key=cfg.gemini_api_key,
+            secondary_api_key=cfg.gemini_api_key_secondary,
+            tertiary_api_key=cfg.gemini_api_key_tertiary,
+            model=cfg.gemini_model,
+            timeout=cfg.llm_timeout_seconds,
+        )
+        return OpenUIGatewayProvider(
+            api_key=cfg.thesys_api_key,
+            base_url=cfg.thesys_base_url,
+            model=cfg.thesys_model,
+            timeout=cfg.llm_timeout_seconds,
+            fallback_provider=gemini_fallback,
+        )
 
     gemini = GeminiProvider(
         api_key=cfg.gemini_api_key,

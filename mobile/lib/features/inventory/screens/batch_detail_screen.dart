@@ -127,10 +127,10 @@ class _BatchDetailScreenState extends State<BatchDetailScreen> {
                                 value: '${batch.quantityOnHand}'),
                             _Line(
                                 label: 'Available quantity',
-                                value: '${matching?.availableQuantity ?? '—'}'),
+                                value: '${matching?.availableQuantity ?? '-'}'),
                             _Line(
                                 label: 'Reserved quantity',
-                                value: '${matching?.quantityReserved ?? '—'}'),
+                                value: '${matching?.quantityReserved ?? '-'}'),
                             _Line(
                                 label: 'Manufactured',
                                 value: batch.manufacturingDateUtc

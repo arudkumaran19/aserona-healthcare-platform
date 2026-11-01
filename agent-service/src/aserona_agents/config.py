@@ -30,8 +30,13 @@ class Settings:
 
     environment: str = os.getenv("ENVIRONMENT", "development").lower()
 
-    # Active LLM provider: 'gemini' | 'ollama'
+    # Active LLM provider: 'gemini' | 'ollama' | 'openui'
     llm_provider: str = os.getenv("LLM_PROVIDER", "gemini").lower()
+
+    # OpenUI AI Gateway (Thesys) settings
+    thesys_api_key: str = os.getenv("THESYS_API_KEY", "")
+    thesys_base_url: str = os.getenv("THESYS_BASE_URL", "https://api.thesys.dev/v1/embed").rstrip("/")
+    thesys_model: str = os.getenv("THESYS_MODEL", "c1-20250416")
 
     # Google Gemini settings
     gemini_api_key: str = os.getenv("GEMINI_API_KEY", "")
@@ -85,6 +90,10 @@ class Settings:
     llm_timeout_seconds: float = float(os.getenv("LLM_TIMEOUT_SECONDS", "30"))
 
     @property
+    def is_thesys_configured(self) -> bool:
+        return bool(self.thesys_api_key and self.thesys_api_key.strip())
+
+    @property
     def is_gemini_configured(self) -> bool:
         return bool(self.gemini_api_key and self.gemini_api_key.strip())
 
@@ -103,6 +112,9 @@ def get_settings(reload: bool = False) -> Settings:
         _settings = Settings(
             environment=os.getenv("ENVIRONMENT", "development").lower(),
             llm_provider=os.getenv("LLM_PROVIDER", "gemini").lower(),
+            thesys_api_key=os.getenv("THESYS_API_KEY", ""),
+            thesys_base_url=os.getenv("THESYS_BASE_URL", "https://api.thesys.dev/v1/embed").rstrip("/"),
+            thesys_model=os.getenv("THESYS_MODEL", "c1-20250416"),
             gemini_api_key=os.getenv("GEMINI_API_KEY", ""),
             gemini_model=os.getenv("GEMINI_MODEL", "gemini-1.5-flash"),
             ollama_base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/"),

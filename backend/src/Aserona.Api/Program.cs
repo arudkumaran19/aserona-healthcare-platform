@@ -104,6 +104,8 @@ builder.Services
         };
     });
 
+builder.Services.AddMemoryCache();
+
 // Database Context
 builder.Services.AddDbContext<AseronaDbContext>(options =>
 {
