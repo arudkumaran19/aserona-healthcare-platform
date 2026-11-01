@@ -5,7 +5,7 @@
 - **Repository:** `arudkumaran19/aserona-healthcare-platform`
 - **Current Branch:** `aserona-main` (synchronized with `aserona/main`)
 - **Baseline Git Commit:** `e0cff5d` (`docs(operations): document Phase 06 production readiness and operational runbooks`)
-- **Release Milestone:** Phase 07 — Controlled Staging Deployment, Cross-Platform Release Validation & Demonstration Readiness
+- **Release Milestone:** Phase 07  -  Controlled Staging Deployment, Cross-Platform Release Validation & Demonstration Readiness
 - **Execution Date:** 2026-10-30
 
 ---
@@ -22,7 +22,7 @@
 
 ---
 
-## 3. Platform Capabilities Inventory (Phases 01–06 Implementation Coverage)
+## 3. Platform Capabilities Inventory (Phases 01 - 06 Implementation Coverage)
 
 | Capability Domain | Milestone | Architecture Component | Implementation State |
 | :--- | :--- | :--- | :--- |

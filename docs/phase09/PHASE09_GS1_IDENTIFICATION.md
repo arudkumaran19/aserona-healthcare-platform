@@ -1,4 +1,4 @@
-# Aserona Platform — Phase 09 GS1 Identification Specification
+# Aserona Platform  -  Phase 09 GS1 Identification Specification
 ## GTIN, GLN, SSCC, SGTIN & Check-Digit Algorithms for Healthcare Logistics
 
 **Phase:** 09  

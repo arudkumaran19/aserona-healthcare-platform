@@ -1,4 +1,4 @@
-# Aserona Platform — Phase 08 Implementation Report
+# Aserona Platform  -  Phase 08 Implementation Report
 ## Industrial Edge & Mobile Hardening: Hardware Scanner Integration, BLE Cold-Chain Telemetry, Offline-First Operations & Enterprise Device Security
 
 **Project:** Aserona Healthcare Supply Coordination Platform  
@@ -19,7 +19,7 @@ Phase 08 successfully elevates the Aserona Flutter mobile client from a standard
 - **Zero New Paid/Proprietary Dependencies:** 100% open-source, permissive licensing (MIT / BSD-3-Clause) utilizing native platform channels for hardware integration.
 - **Hardware Scanner Decoupling:** Universal hardware scanner abstraction interfacing with Zebra DataWedge, Honeywell Mobility Edge, and fallback mobile camera via unified Flutter `EventChannel` without third-party vendor bloat.
 - **GS1 Healthcare Compliance:** Full parser supporting GTIN-14 `(01)`, Expiry `(17)` with month-end `00` day handling, Lot `(10)`, Serial `(21)`, and FNC1 `\x1D` group separators.
-- **BLE Cold-Chain Telemetry:** Support for GATT `0x2A6E` (16-bit 0.01°C) and `0x2A1C` (IEEE 11073 32-bit FLOAT) with continuous 2°C–8°C thermal corridor monitoring and automated quarantine escalation.
+- **BLE Cold-Chain Telemetry:** Support for GATT `0x2A6E` (16-bit 0.01°C) and `0x2A1C` (IEEE 11073 32-bit FLOAT) with continuous 2°C - 8°C thermal corridor monitoring and automated quarantine escalation.
 - **Offline-First Resilience:** Durable FIFO operation queue, `X-Idempotency-Key` injection, network auto-recovery, and strict conflict rejection (`HTTP 409 Conflict`) without destructive last-write-wins.
 - **Enterprise Security:** Biometric challenges for privileged warehouse operations, runtime device integrity checks (root/jailbreak/debug probing), and screen capture prevention (`FLAG_SECURE`).
 - **Backend Idempotency:** ASP.NET Core `IdempotencyMiddleware` providing 24-hour replay caching for mutating warehouse endpoints.

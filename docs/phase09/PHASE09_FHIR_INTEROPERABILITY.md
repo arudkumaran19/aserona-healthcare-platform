@@ -1,4 +1,4 @@
-# Aserona Platform — Phase 09 HL7 FHIR Healthcare Interoperability Specification
+# Aserona Platform  -  Phase 09 HL7 FHIR Healthcare Interoperability Specification
 ## SupplyRequest, SupplyDelivery, Location, Organization & AuditEvent REST API
 
 **Phase:** 09  

@@ -1,4 +1,4 @@
-# Aserona Platform — Hardware Scanner Integration Guide
+# Aserona Platform  -  Hardware Scanner Integration Guide
 ## Zebra DataWedge, Honeywell Mobility Edge & GS1 DataMatrix Processing
 
 **Phase:** 08  

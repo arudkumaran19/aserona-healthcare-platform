@@ -1,4 +1,4 @@
-# Aserona Platform — Bluetooth Low Energy (BLE) Cold-Chain Telemetry Guide
+# Aserona Platform  -  Bluetooth Low Energy (BLE) Cold-Chain Telemetry Guide
 ## Sensor Protocols, WHO Thermal Corridors & Automated Quarantine Escalation
 
 **Phase:** 08  
@@ -29,13 +29,13 @@ flowchart LR
 
 ### GATT Characteristics Parsed
 
-1. **Environmental Sensing — Temperature (`0x2A6E`):**
+1. **Environmental Sensing  -  Temperature (`0x2A6E`):**
    - **Byte Length:** 2 bytes.
    - **Encoding:** 16-bit signed integer (little-endian), representing temperature in hundredths of a degree Celsius ($0.01^\circ\text{C}$).
    - **Formula:** $\text{Temperature}(^\circ\text{C}) = \frac{\text{int16\_val}}{100.0}$
    - **Example:** Hex `[0x34, 0x01]` $\rightarrow 0x0134 = 308 \rightarrow 3.08^\circ\text{C}$.
 
-2. **Health Thermometer — Temperature Measurement (`0x2A1C`):**
+2. **Health Thermometer  -  Temperature Measurement (`0x2A1C`):**
    - **Byte Length:** 5 bytes (1 byte flags + 4 bytes IEEE 11073 32-bit FLOAT).
    - **Flags Byte:** Bit 0 = 0 (Celsius), Bit 0 = 1 (Fahrenheit).
    - **IEEE 11073 Format:** 8-bit signed exponent + 24-bit signed mantissa.

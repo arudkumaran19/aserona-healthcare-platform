@@ -8,7 +8,7 @@
 | POST | `/api/auth/login` | `email`, `password` | Anonymous |
 | POST | `/api/auth/refresh` | `refreshToken` | Anonymous |
 | POST | `/api/auth/logout` | `refreshToken` | Anonymous |
-| GET | `/api/auth/me` | — | Authenticated |
+| GET | `/api/auth/me` |  -  | Authenticated |
 
 ## Token response and use
 

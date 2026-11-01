@@ -42,7 +42,7 @@ Phase 09 successfully implements enterprise healthcare supply-chain compliance, 
 | **Web Frontend** | React / Vitest | 215 | 217 | +2 tests | PASS (0 failed) |
 | **Python Agent** | Pytest 9.1 | 448 | 451 | +3 tests | PASS (0 failed) |
 | **Flutter Mobile** | Dart Test | 105 | 114 | +9 tests | PASS (0 failed) |
-| **Total Platform** | — | **1,051** | **1,101** | **+50 tests** | **PASS (100%)** |
+| **Total Platform** |  -  | **1,051** | **1,101** | **+50 tests** | **PASS (100%)** |
 
 All tests passed with zero failures. Static analysis on mobile (`flutter analyze`) reported 0 issues, and web production build (`npm run build`) completed with 0 errors.
 

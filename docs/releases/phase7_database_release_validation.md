@@ -4,20 +4,20 @@
 
 The EF Core migration history in `backend/src/Aserona.Api/Infrastructure/Persistence/Migrations/` forms an unbroken, linear sequence from initial inventory through tenant isolation:
 
-1. `20260921175643_InitialInventory` — Core medicines, batches, inventory balances.
-2. `20260922140837_InitialIdentity` — Identity tables, roles, user credentials.
-3. `20260923005636_AddRefreshTokens` — Refresh token lifecycle.
-4. `20260923022622_AddSuppliers` — Commercial supplier entities.
-5. `20260923035336_AddFacilitiesAndUserFacilities` — Healthcare facilities and user bindings.
-6. `20260923073541_AddPurchaseOrders` — Procurement purchase orders.
-7. `20260925024311_ReconcileFacilityModel` — Geo-coordinates and facility classification.
-8. `20260925060732_AddPurchaseOrderMedicineForeignKey` — Relational integrity constraints.
-9. `20260925073953_ConfigureProcurementDelivery` — Carrier tracking and shipment status.
-10. `20260928075640_AddDemandTables` — Consumption records, forecasts, and shortage alerts.
-11. `20261005094507_AddRedistributionTables` — Mutual assistance stock transfers.
-12. `20261007165249_AddWorkflowSessionTracking` — Deterministic workflow approvals.
-13. `20261015035906_AddSystemAuditLogsAndShortageHistory` — Immutability and audit logging.
-14. `20261029104026_AddTenantIsolationAndExclusivity` — TenantType, SupplierId, FacilityId indexing.
+1. `20260921175643_InitialInventory`  -  Core medicines, batches, inventory balances.
+2. `20260922140837_InitialIdentity`  -  Identity tables, roles, user credentials.
+3. `20260923005636_AddRefreshTokens`  -  Refresh token lifecycle.
+4. `20260923022622_AddSuppliers`  -  Commercial supplier entities.
+5. `20260923035336_AddFacilitiesAndUserFacilities`  -  Healthcare facilities and user bindings.
+6. `20260923073541_AddPurchaseOrders`  -  Procurement purchase orders.
+7. `20260925024311_ReconcileFacilityModel`  -  Geo-coordinates and facility classification.
+8. `20260925060732_AddPurchaseOrderMedicineForeignKey`  -  Relational integrity constraints.
+9. `20260925073953_ConfigureProcurementDelivery`  -  Carrier tracking and shipment status.
+10. `20260928075640_AddDemandTables`  -  Consumption records, forecasts, and shortage alerts.
+11. `20261005094507_AddRedistributionTables`  -  Mutual assistance stock transfers.
+12. `20261007165249_AddWorkflowSessionTracking`  -  Deterministic workflow approvals.
+13. `20261015035906_AddSystemAuditLogsAndShortageHistory`  -  Immutability and audit logging.
+14. `20261029104026_AddTenantIsolationAndExclusivity`  -  TenantType, SupplierId, FacilityId indexing.
 
 ---
 

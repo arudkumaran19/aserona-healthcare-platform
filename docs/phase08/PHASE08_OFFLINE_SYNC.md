@@ -1,4 +1,4 @@
-# Aserona Platform — Offline Synchronization Engine Guide
+# Aserona Platform  -  Offline Synchronization Engine Guide
 ## FIFO Queue Semantics, Idempotency Middleware & Conflict Resolution
 
 **Phase:** 08  

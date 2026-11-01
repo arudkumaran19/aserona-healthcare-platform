@@ -22,7 +22,7 @@ This gap analysis establishes the baseline architecture of the **Coordinator Age
 
 ## 2. Component-by-Component Gap Analysis
 
-### 2.1 Operating Lifecycle & State Machine (Stages 1–12)
+### 2.1 Operating Lifecycle & State Machine (Stages 1 - 12)
 
 | Lifecycle Stage | Existing Capability | Gap / Unsafe Behavior | Target Implementation |
 | :--- | :--- | :--- | :--- |

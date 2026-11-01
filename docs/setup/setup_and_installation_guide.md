@@ -3,8 +3,8 @@
 
 **Document Version:** 1.0.0 (Release Candidate)  
 **System:** Aserona Healthcare Supply Coordination Platform  
-**Target Release:** Controlled Release & Academic Demonstration  
-**Author:** DevOps & Senior Full-Stack Engineering Lead  
+**Target Release:** Enterprise Release Candidate (v1.0.0)  
+**Author:** DevOps & Principal Systems Engineering Lead  
 
 ---
 
@@ -17,7 +17,7 @@ Ensure the host development environment meets the following software requirement
 | **Operating System** | Windows 10/11, macOS, Linux | Windows 11 (x64) | Host OS |
 | **.NET SDK** | 8.0.x | 8.0.427 | ASP.NET Core Web API & Test Projects |
 | **Python** | 3.11+ | 3.12.7 | FastAPI & LangGraph AI Agent Service |
-| **Node.js** | 20.x+ | 20.x+ / npm 10+ | React Web Frontend Development & Build |
+| **Node.js** | 20.x+ | 22.x+ / npm 10+ | React Web Frontend Development & Build |
 | **Flutter SDK** | 3.24+ | 3.24+ | Mobile Logistics Field Officer Client |
 | **PostgreSQL** | 16+ | PostgreSQL 17 (Docker) | Primary Persistence Engine |
 | **Docker Desktop** | 4.25+ | Docker Desktop (WSL2) | Local Containerized Database |
@@ -27,8 +27,8 @@ Ensure the host development environment meets the following software requirement
 ### 2. Monorepo Repository Structure
 
 ```
-medistock/ (Directory Junction -> aserona/)
-├── backend/                  # ASP.NET Core 8 Web API & Unit/API/Integration Tests
+aserona/
+├── backend/                  # ASP.NET Core 8 Web API & Unit/API/Integration Tests (661 tests)
 │   ├── src/Aserona.Api/     # Authoritative Web API service
 │   └── tests/               # Aserona.UnitTests, Aserona.Api.Tests, Aserona.IntegrationTests
 ├── agent-service/            # Python 3.12 FastAPI & LangGraph AI Agent Service
@@ -37,13 +37,13 @@ medistock/ (Directory Junction -> aserona/)
 │   └── .venv/               # Virtual environment
 ├── web/                      # React 19 / TypeScript / Vite Management Portal
 │   ├── src/                 # Features, components, layouts, state management
-│   └── tests/               # 212 Vitest automated test suite
+│   └── tests/               # 255 Vitest automated test suite
 ├── mobile/                   # Flutter Field Officer Mobile Client
 │   ├── lib/                 # Screens, models, services, SignalR tracking
 │   └── test/                # 93 Flutter widget and workflow test suite
 ├── compose.yaml              # Docker Compose multi-service definition
 ├── .env.example              # Centralized environment template
-└── tests.py                  # Complete monorepo automated test runner
+└── tests.py                  # Complete monorepo automated test runner (1,371 tests)
 ```
 
 ---
@@ -170,12 +170,12 @@ To run all automated test suites across all tiers in one unified command:
 ```powershell
 python tests.py
 ```
-This executes:
-1. Backend Unit Tests (253 tests)
-2. Backend API Tests (187 tests)
-3. Backend Integration Tests (130 tests)
+This executes all 1,371 automated tests across the monorepo:
+1. Backend Unit Tests (319 tests)
+2. Backend API Tests (205 tests)
+3. Backend Integration Tests (137 tests)
 4. AI Agent Service Tests (362 tests)
-5. Web Vitest Tests (212 tests)
+5. Web Vitest Tests (255 tests)
 6. Flutter Static Analysis & Tests (93 tests)
 
 To execute live full-stack E2E scenario assertions against the running backend and database:

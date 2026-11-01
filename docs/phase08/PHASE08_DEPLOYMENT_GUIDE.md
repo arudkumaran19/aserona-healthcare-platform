@@ -1,4 +1,4 @@
-# Aserona Platform — Enterprise Mobile Deployment Guide
+# Aserona Platform  -  Enterprise Mobile Deployment Guide
 ## Release APK Compilation, MDM Sideloading & Android Enterprise Provisioning
 
 **Phase:** 08  

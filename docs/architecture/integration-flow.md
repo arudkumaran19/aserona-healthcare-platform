@@ -35,7 +35,7 @@ rules before persistence. They use EF Core through `ApplicationDbContext`:
   appends an adjustment transaction.
 
 Stock transactions retain the movement type, quantity, reason, resulting balance, UTC
-timestamp, and—when associated with a batch—the batch link. Services save the affected
+timestamp, and - when associated with a batch - the batch link. Services save the affected
 records through the same `ApplicationDbContext` before returning their response DTO.
 
 ## Response path

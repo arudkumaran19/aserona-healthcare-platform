@@ -50,7 +50,7 @@ per-vertical entity configuration files.**
    values, so it cannot express it.
 
 7. **Deployed on Neon.** Neon's free plan has no time limit, unlike Render's free
-   PostgreSQL which expires after 30 days — and the submission must stay reachable until
+   PostgreSQL which expires after 30 days  -  and the submission must stay reachable until
    21 October 2026. See ADR-007 (owner: Arudkumaran V.) for the wider hosting decision.
 
 ### Demand vertical schema
@@ -93,7 +93,7 @@ cannot evolve a deployed schema, and the blueprint requires migrations.
 
 Positive:
 
-- One connection string, one migration history, one transactional boundary — so a
+- One connection string, one migration history, one transactional boundary  -  so a
   transfer that touches several verticals can commit or roll back as a unit.
 - Adding a vertical's tables is an additive file, which keeps parallel development moving.
 - Deterministic seed identifiers make the demonstration and golden cases reproducible.
@@ -110,7 +110,7 @@ Negative:
 - ADR-003: Flutter state management
 - ADR-007: deployment (owner: Arudkumaran V.)
 - `backend/src/Aserona.Api/Infrastructure/Persistence/`
-- `docs/testing/README.md` — database testing plan
+- `docs/testing/README.md`  -  database testing plan
 
 ## Not specified in the final blueprint
 

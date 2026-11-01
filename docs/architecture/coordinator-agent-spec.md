@@ -2,7 +2,7 @@
 
 **Product:** Aserona  
 **Tagline:** Essential supplies. Connected care.  
-**Component:** Agent 5 — Enterprise Coordinator Agent  
+**Component:** Agent 5  -  Enterprise Coordinator Agent  
 **Version:** 1.0.0 (Enterprise Specification)  
 **Date:** October 2026  
 

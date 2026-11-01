@@ -9,7 +9,7 @@
 
 The blueprint mandates Flutter + Dart for the operational field application and names
 Riverpod in the stack table, with Provider listed as the alternative. Flutter is the
-operational application — Look up, Scan, Update, Request, Receive, Track, Notify — and
+operational application  -  Look up, Scan, Update, Request, Receive, Track, Notify  -  and
 React is the management application. That split is fixed by ADR-008.
 
 The Demand & Shortage vertical needs mobile state that can:
@@ -81,7 +81,7 @@ Negative:
 - ADR-006: database strategy
 - ADR-008: client responsibility split (owner: ILHAM MM)
 - `mobile/lib/features/demand/application/demand_providers.dart`
-- `mobile/lib/shared/` — shared Flutter design system (owner: Sathurstiga S.)
+- `mobile/lib/shared/`  -  shared Flutter design system (owner: Sathurstiga S.)
 
 ## Not specified in the final blueprint
 

@@ -1,4 +1,4 @@
-# Aserona Repository Deep Validation and Cleanup Audit Report: Phases A–F
+# Aserona Repository Deep Validation and Cleanup Audit Report: Phases A - F
 
 **Audit Date:** 2026-10-24  
 **Auditor:** Senior Software Architect, DevSecOps Engineer, and Repository Auditor  
@@ -56,7 +56,7 @@ All checks were independently executed without reusing prior numbers.
 | **Mobile Analyze** | `flutter analyze` (in `mobile/`) | `0` | **No issues found!** | 5.4s | 0 errors, 0 warnings. 49 packages have newer minor versions available. |
 | **Mobile Tests** | `flutter test` (in `mobile/`) | `0` | **92/92 tests passed (0 failed)** | 6.8s | All widget and unit tests passed. |
 | **Docker Compose** | `docker compose config` | `0` | **Compose schema valid** | 1.2s | All services (`postgres`, `backend`, `agent-service`, `web`) resolved. |
-| **TOTAL** | — | — | **1,080 / 1,080 automated tests passing (100%)** | — | **Zero blocking test failures across all tiers.** |
+| **TOTAL** |  -  |  -  | **1,080 / 1,080 automated tests passing (100%)** |  -  | **Zero blocking test failures across all tiers.** |
 
 ---
 

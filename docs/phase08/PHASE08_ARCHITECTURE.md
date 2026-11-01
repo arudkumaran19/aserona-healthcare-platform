@@ -1,4 +1,4 @@
-# Aserona Platform — Phase 08 Architecture Specification
+# Aserona Platform  -  Phase 08 Architecture Specification
 ## Industrial Edge, Hardware Scanner Abstraction, BLE Cold-Chain & Offline Synchronization
 
 **Phase:** 08  

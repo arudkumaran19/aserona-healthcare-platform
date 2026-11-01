@@ -2,7 +2,7 @@
 
 **Document Version:** 1.0.0  
 **Target Environments:** Local Docker Compose, Native Dev, Neon Cloud, Render Services, Vercel, and GitHub Actions  
-**Security Classification:** Strict — Contains no live credentials; all sensitive entries are masked placeholders.  
+**Security Classification:** Strict  -  Contains no live credentials; all sensitive entries are masked placeholders.  
 
 ---
 

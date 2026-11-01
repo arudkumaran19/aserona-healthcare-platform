@@ -39,7 +39,7 @@ For their own vertical:
 
 ## 4. Demand vertical coverage (this member)
 
-### Forecast calculations — `ForecastCalculationTests`
+### Forecast calculations  -  `ForecastCalculationTests`
 
 Daily-series construction (gaps become zero; same-day records sum; records outside the
 window are excluded), all three sanctioned methods, confidence, and the guard rails.
@@ -58,7 +58,7 @@ Every expected value is hand-computed in a comment above the assertion.
 | Unsupported method | `"NEURAL_NETWORK"` | throws |
 | No history | empty series | 0, not an exception |
 
-### Shortage calculations — `ShortageCalculationTests`
+### Shortage calculations  -  `ShortageCalculationTests`
 
 | Case | Input | Expected |
 | --- | --- | --- |
@@ -134,11 +134,11 @@ cd mobile && flutter test
 
 | Suite | Verified on this machine |
 | --- | --- |
-| Backend unit (82 tests) | Yes — passing |
-| Backend integration (12 tests) | Yes — passing |
-| Agent (80 tests) | Yes — passing |
-| React | Pending — awaiting `npm install` |
-| Flutter | **Not verified** — the Flutter SDK is not installed on this machine |
+| Backend unit (82 tests) | Yes  -  passing |
+| Backend integration (12 tests) | Yes  -  passing |
+| Agent (80 tests) | Yes  -  passing |
+| React | Pending  -  awaiting `npm install` |
+| Flutter | **Not verified**  -  the Flutter SDK is not installed on this machine |
 
 The Flutter tests are written against the documented `flutter_test`, Riverpod and Dio
 APIs but have not been executed. They must be run before this is treated as evidence.

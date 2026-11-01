@@ -1,4 +1,4 @@
-# Aserona Platform — Phase 09 Pharmaceutical Serialization Specification
+# Aserona Platform  -  Phase 09 Pharmaceutical Serialization Specification
 ## Serial Lifecycle States, Packaging Aggregation & Suspect Product Verification
 
 **Phase:** 09  

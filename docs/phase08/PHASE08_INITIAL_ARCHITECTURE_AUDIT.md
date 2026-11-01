@@ -94,7 +94,7 @@ This document establishes the pre-implementation baseline (Stage 0 Gate) by audi
 3. **BLE Cold-Chain Telemetry Integration:**
    - BLE device discovery adapter for healthcare temperature loggers (Sensitech TempTale, InTemp, standard BLE temperature GATT service `0x1809`).
    - Mock/Simulated BLE logger for automated testing without physical BLE beacons.
-   - Real-time thermal corridor display (`2°C – 8°C`) and local visual excursion warning.
+   - Real-time thermal corridor display (`2°C  -  8°C`) and local visual excursion warning.
 4. **Offline-First Synchronization Engine:**
    - Durable local SQLite database (`sqflite`) storing queued operations with deterministic lifecycle: `PENDING` $\to$ `SYNCING` $\to$ `SYNCED` / `FAILED` / `CONFLICT`.
    - Backend idempotency tracking (`X-Idempotency-Key` or `OperationId`) to ensure safe retries.

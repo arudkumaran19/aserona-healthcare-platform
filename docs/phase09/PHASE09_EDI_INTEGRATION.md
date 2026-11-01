@@ -1,4 +1,4 @@
-# Aserona Platform — Phase 09 Enterprise EDI Integration Gateway Specification
+# Aserona Platform  -  Phase 09 Enterprise EDI Integration Gateway Specification
 ## ANSI X12 Transactions (850, 856, 810), 997 Functional Acknowledgements & Procurement Integration
 
 **Phase:** 09  

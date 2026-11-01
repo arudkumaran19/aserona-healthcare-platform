@@ -3,7 +3,7 @@
 
 **Document Version:** 1.0.0 (Release Candidate)  
 **System:** Aserona Healthcare Supply Coordination Platform  
-**Target Release:** Controlled Release & Academic Demonstration  
+**Target Release:** Enterprise Release Candidate (v1.0.0)  
 **Author:** Principal Software Architect & QA Lead  
 
 ---
@@ -30,7 +30,7 @@ In accordance with Phase 10 engineering standards, this document establishes a r
 
 #### 2.3 Local Docker Daemon on Windows 11
 - **Constraint:** On Windows development environments, Docker Desktop requires the WSL2 subsystem and user desktop session to be initialized after machine reboot.
-- **Implemented Mitigation:** Monorepo test suites and CI workflows run in memory using EF Core InMemory and mocks, allowing all 1,237 unit, API, integration, web, and mobile tests to execute independently of Docker.
+- **Implemented Mitigation:** Monorepo test suites and CI workflows run in memory using EF Core InMemory and mocks, allowing all 1,371 automated tests across backend, agent, web, and mobile to execute independently of Docker.
 - **Future Work:** Provide a systemd Linux deployment manifest for production servers where PostgreSQL runs as an uninterrupted daemon.
 
 ---

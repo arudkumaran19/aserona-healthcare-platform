@@ -1,4 +1,4 @@
-# Aserona Platform — Hardware Compatibility Matrix
+# Aserona Platform  -  Hardware Compatibility Matrix
 ## Enterprise Mobile Computers, Barcode Scanners & BLE Cold-Chain Dataloggers
 
 **Phase:** 08  

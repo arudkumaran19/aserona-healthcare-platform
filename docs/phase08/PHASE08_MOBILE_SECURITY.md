@@ -1,4 +1,4 @@
-# Aserona Platform — Enterprise Mobile Security & Device Integrity Guide
+# Aserona Platform  -  Enterprise Mobile Security & Device Integrity Guide
 ## Biometric Authentication, Root/Jailbreak Detection, Memory Safety & MDM Readiness
 
 **Phase:** 08  

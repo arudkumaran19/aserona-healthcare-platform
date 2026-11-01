@@ -88,7 +88,7 @@ Step 5: Compile & Distribute Android Release APK (Configured with Backend URL)
    - **Name:** `aserona-backend`
    - **Region:** Same region as Neon (e.g., `Ohio` or `Frankfurt`).
    - **Branch:** `develop`
-   - **Root Directory:** *(leave blank — repository root)*
+   - **Root Directory:** *(leave blank  -  repository root)*
    - **Runtime:** `Docker`
    - **Dockerfile Path:** `backend/Dockerfile`
    - **Instance Type:** `Free`

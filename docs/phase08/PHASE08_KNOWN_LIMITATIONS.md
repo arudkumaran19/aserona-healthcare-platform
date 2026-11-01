@@ -1,4 +1,4 @@
-# Aserona Platform — Phase 08 Known Limitations & Simulation Demarcation
+# Aserona Platform  -  Phase 08 Known Limitations & Simulation Demarcation
 ## Operational Boundaries, Vendor Hardware Constraints & Production Recommendations
 
 **Phase:** 08  

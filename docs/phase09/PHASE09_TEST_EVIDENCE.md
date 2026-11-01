@@ -14,7 +14,7 @@
 | **React Web Application** | Vitest & Testing Library | 217 | 217 | 0 | 10.6 s |
 | **Python Agent Service** | Pytest (Python 3.12) | 451 | 451 | 0 | 4m 53s |
 | **Flutter Mobile Application** | Flutter Test (Dart 3.5) | 114 | 114 | 0 | 37.0 s |
-| **Total Automated Tests** | — | **1,101** | **1,101** | **0** | — |
+| **Total Automated Tests** |  -  | **1,101** | **1,101** | **0** |  -  |
 
 ---
 

@@ -1,4 +1,4 @@
-# Aserona Platform — Phase 09 Cryptographically Verifiable Audit Trails
+# Aserona Platform  -  Phase 09 Cryptographically Verifiable Audit Trails
 ## Hash Chaining, Tamper-Evident Verification, Merkle Trees & Dual Authorization
 
 **Phase:** 09  

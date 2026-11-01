@@ -118,7 +118,7 @@ Phase 1 verification confirmed seamless interoperability across the complete Ase
 
 ## Conclusion & Next Phase Readiness
 
-Phase 1 E2E verification is **100% COMPLETE**. All 6 required tests and all 10 timeline steps (T0–T10) have been validated against live running services. All 450 existing tests pass with 0 regressions.
+Phase 1 E2E verification is **100% COMPLETE**. All 6 required tests and all 10 timeline steps (T0 - T10) have been validated against live running services. All 450 existing tests pass with 0 regressions.
 
 ---
 

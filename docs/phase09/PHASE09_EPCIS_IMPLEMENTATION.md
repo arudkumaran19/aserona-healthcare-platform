@@ -1,4 +1,4 @@
-# Aserona Platform — Phase 09 GS1 EPCIS 2.0 Event Architecture Specification
+# Aserona Platform  -  Phase 09 GS1 EPCIS 2.0 Event Architecture Specification
 ## Capture & Query Interfaces, Core Business Vocabulary (CBV 2.0) & Cold-Chain Sensor Integration
 
 **Phase:** 09  
