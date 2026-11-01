@@ -800,7 +800,7 @@ export function InventoryDetailPage() {
                                 {tx.batchNumber}
                               </code>
                             ) : (
-                              "—"
+                              "-"
                             )}
                           </td>
                           <td

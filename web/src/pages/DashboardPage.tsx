@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useAuth } from "../features/auth/AuthContext";
 import { PageHeader } from "../components/ui";
+import { BentoCardPrimitive } from "../components/ui/BentoCardPrimitive";
+import { BentoTile, BentoSkeleton } from "../components/ui/BentoCardPrimitive";
 import { procurementApi, type PurchaseOrder, type SupplierItem } from "../services/procurementApi";
 import { inventoryApi } from "../services/inventoryApi";
 import { getShortages } from "../services/demandApi";
@@ -126,72 +128,7 @@ function useDashboardData(): DashboardData {
   };
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Reusable Bento Tile Card Component
-// ─────────────────────────────────────────────────────────────────────────────
-
-interface BentoTileProps {
-  children: React.ReactNode;
-  colSpan?: number; // 1 to 12
-  accentColor?: string;
-  style?: React.CSSProperties;
-  className?: string;
-}
-
-function BentoTile({ children, colSpan = 4, accentColor, style, className = "" }: BentoTileProps) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, ease: "easeOut" }}
-      className={`bento-tile ${className}`}
-      style={{
-        gridColumn: `span ${colSpan}`,
-        background: "rgba(255, 255, 255, 0.95)",
-        backdropFilter: "blur(12px)",
-        borderRadius: 14,
-        border: "1px solid var(--border-default, #e2e8f0)",
-        padding: "20px 22px",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "space-between",
-        boxShadow: "0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02)",
-        position: "relative",
-        overflow: "hidden",
-        borderTop: accentColor ? `3px solid ${accentColor}` : undefined,
-        ...style,
-      }}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Loading Skeleton for Bento Tiles
-// ─────────────────────────────────────────────────────────────────────────────
-
-function BentoSkeleton({ colSpan = 4, height = 240 }: { colSpan?: number; height?: number }) {
-  return (
-    <div
-      style={{
-        gridColumn: `span ${colSpan}`,
-        height,
-        background: "#ffffff",
-        borderRadius: 14,
-        border: "1px solid #e2e8f0",
-        padding: "20px",
-        display: "flex",
-        flexDirection: "column",
-        gap: 12,
-      }}
-    >
-      <div style={{ height: 14, width: "35%", background: "#f1f5f9", borderRadius: 4, animation: "pulse 1.5s infinite" }} />
-      <div style={{ height: 32, width: "25%", background: "#e2e8f0", borderRadius: 6, animation: "pulse 1.5s infinite" }} />
-      <div style={{ flex: 1, background: "#f8fafc", borderRadius: 8, animation: "pulse 1.5s infinite" }} />
-    </div>
-  );
-}
+// Standardized BentoTile and BentoSkeleton imported from BentoCardPrimitive
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Facility Manager Bento Dashboard
@@ -1139,50 +1076,58 @@ function OperationalStaffDashboard({ email }: { email: string }) {
           marginBottom: 28,
         }}
       >
-        <BentoTile colSpan={3} accentColor="#0f766e">
-          <span style={{ fontSize: 11, fontWeight: 700, color: "#0f766e" }}>Catalog Medicines</span>
-          <div style={{ fontSize: 28, fontWeight: 800, color: "#0f172a", marginTop: 4 }}>
-            {medicines.filter((m) => m.isActive).length}
-          </div>
-          <Link to="/inventory" style={{ fontSize: 11, color: "#0f766e", marginTop: 8, textDecoration: "none" }}>
-            View Catalog →
-          </Link>
-        </BentoTile>
+        <div style={{ gridColumn: "span 3" }}>
+          <BentoCardPrimitive
+            title="Catalog Medicines"
+            value={medicines.filter((m) => m.isActive).length}
+            icon={Pill}
+            iconColor="var(--brand-teal-600)"
+            iconBg="var(--brand-teal-50)"
+            subtext="Active Master Catalog"
+          />
+        </div>
 
-        <BentoTile colSpan={3} accentColor="#d97706">
-          <span style={{ fontSize: 11, fontWeight: 700, color: "#d97706" }}>Expiring Soon</span>
-          <div style={{ fontSize: 28, fontWeight: 800, color: expiringSoonCount > 0 ? "#d97706" : "#0f172a", marginTop: 4 }}>
-            {expiringSoonCount}
-          </div>
-          <Link to="/inventory/expiry" style={{ fontSize: 11, color: "#d97706", marginTop: 8, textDecoration: "none" }}>
-            Monitor Expiries →
-          </Link>
-        </BentoTile>
+        <div style={{ gridColumn: "span 3" }}>
+          <BentoCardPrimitive
+            title="Expiring Soon"
+            value={expiringSoonCount}
+            icon={Clock}
+            iconColor="var(--status-warning-text)"
+            iconBg="var(--status-warning-bg)"
+            badge={expiringSoonCount > 0 ? { label: "Requires Audit", variant: "warning" } : undefined}
+            subtext="Batches <= 30 Days"
+          />
+        </div>
 
-        <BentoTile colSpan={3} accentColor="#dc2626">
-          <span style={{ fontSize: 11, fontWeight: 700, color: "#dc2626" }}>Low Stock Alerts</span>
-          <div style={{ fontSize: 28, fontWeight: 800, color: lowStockCount > 0 ? "#dc2626" : "#0f172a", marginTop: 4 }}>
-            {lowStockCount}
-          </div>
-          <Link to="/inventory" style={{ fontSize: 11, color: "#dc2626", marginTop: 8, textDecoration: "none" }}>
-            Audit Ledger →
-          </Link>
-        </BentoTile>
+        <div style={{ gridColumn: "span 3" }}>
+          <BentoCardPrimitive
+            title="Low Stock Alerts"
+            value={lowStockCount}
+            icon={AlertTriangle}
+            iconColor="var(--status-critical-text)"
+            iconBg="var(--status-critical-bg)"
+            badge={lowStockCount > 0 ? { label: "Stockout Risk", variant: "critical" } : undefined}
+            subtext="Below Dynamic Buffer"
+          />
+        </div>
 
-        <BentoTile colSpan={3} accentColor="#16a34a">
-          <span style={{ fontSize: 11, fontWeight: 700, color: "#16a34a" }}>Stock Receipts</span>
-          <div style={{ fontSize: 28, fontWeight: 800, color: "#16a34a", marginTop: 4 }}>{receivedCount}</div>
-          <Link to="/inventory/receive" style={{ fontSize: 11, color: "#16a34a", marginTop: 8, textDecoration: "none" }}>
-            Receive Intake →
-          </Link>
-        </BentoTile>
+        <div style={{ gridColumn: "span 3" }}>
+          <BentoCardPrimitive
+            title="Stock Receipts"
+            value={receivedCount}
+            icon={Package}
+            iconColor="var(--status-optimal-text)"
+            iconBg="var(--status-optimal-bg)"
+            subtext="Verified Inbound Batches"
+          />
+        </div>
       </div>
     </div>
   );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Main DashboardPage — Role Router
+// Main DashboardPage: Role Router
 // ─────────────────────────────────────────────────────────────────────────────
 
 export function DashboardPage() {
@@ -1202,7 +1147,7 @@ export function DashboardPage() {
   if (!user) {
     return (
       <div style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "100vh" }}>
-        <p style={{ color: "var(--color-danger-600)", fontWeight: 600 }}>Unauthorized — please sign in.</p>
+        <p style={{ color: "var(--color-danger-600)", fontWeight: 600 }}>Unauthorized: please sign in.</p>
       </div>
     );
   }

@@ -91,14 +91,14 @@ export function ExpiryPage() {
         <div className="grid grid-cols-3 gap-4 mb-6">
           <KPICard
             label="Within Window"
-            value={isLoading ? "—" : batches.length}
+            value={isLoading ? "-" : batches.length}
             context="Batches in selected range"
             icon={<Activity size={20} />}
             accent="#6366f1"
           />
           <KPICard
             label="Expiring Soon"
-            value={isLoading ? "—" : expiringSoon}
+            value={isLoading ? "-" : expiringSoon}
             context="Within 30 days"
             icon={<Calendar size={20} />}
             accent="#d97706"
@@ -106,7 +106,7 @@ export function ExpiryPage() {
           />
           <KPICard
             label="Already Expired"
-            value={isLoading ? "—" : critical}
+            value={isLoading ? "-" : critical}
             context="Requires immediate action"
             icon={<PackageX size={20} />}
             accent="#dc2626"

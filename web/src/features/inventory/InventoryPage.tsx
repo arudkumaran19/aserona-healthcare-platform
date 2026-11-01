@@ -1,3 +1,4 @@
+import { DataTablePrimitive, ColumnDef } from "../../components/ui/DataTablePrimitive";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { InventoryAgentPanel } from "./InventoryAgentPanel";
@@ -12,6 +13,10 @@ import {
 } from "../../utils/inventoryValidation";
 import { KPICard } from "../../components/ui";
 import styles from "./InventoryPage.module.css";
+import { TableSkeleton } from "../../components/ui/SkeletonPrimitive";
+import { EmptyStatePrimitive } from "../../components/ui/EmptyStatePrimitive";
+import { ErrorBoundaryPrimitive } from "../../components/ui/ErrorBoundaryPrimitive";
+import { GuidedTooltip } from "../../components/ui/GuidedTooltip";
 import {
   CalendarCheck,
   PackagePlus,
@@ -98,7 +103,9 @@ export function InventoryPage() {
           const expiringSoon =
             (expiryByBalance.get(`${item.medicineId}:${item.facilityId}`) ?? Infinity) <=
             now + 30 * 86400000;
-          return (
+        
+
+  return (
             (!query || search.includes(query.trim().toLocaleLowerCase())) &&
             (!facilityId || item.facilityId === facilityId) &&
             (status === "all" ||
@@ -157,6 +164,130 @@ export function InventoryPage() {
       setSaving(false);
     }
   };
+
+  const getStatusBadge = (item: Inventory) => {
+    if (!item.isMedicineActive) {
+      return <span className={`${styles.badge} ${styles.muted}`}>Archived</span>;
+    }
+    if (item.quantityOnHand <= 0) {
+      return <span className={`${styles.badge} ${styles.danger}`} data-status="Stockout">Stockout</span>;
+    }
+    if (item.isBelowMinimum) {
+      return <span className={`${styles.badge} ${styles.danger}`} data-status="BelowMinimum">Below Minimum</span>;
+    }
+    if (item.quantityOnHand < item.minimumStockLevel * 1.5) {
+      return <span className={`${styles.badge} ${styles.warning}`} data-status="Low">Low Stock</span>;
+    }
+    return <span className={`${styles.badge} ${styles.good}`} data-status="Optimal">Optimal</span>;
+  };
+
+  const inventoryColumns: ColumnDef<Inventory>[] = useMemo(() => [
+    {
+      key: "medicineName",
+      header: "Medicine",
+      sortable: true,
+      render: (item) => (
+        <div>
+          <Link to={`/inventory/${item.id}`} style={{ fontWeight: 600, color: "var(--brand-teal-700, #0f766e)" }}>
+            {item.medicineName}
+          </Link>
+          <small style={{ display: "block", color: "var(--text-muted, #64748b)", fontSize: 11 }}>
+            {medicines.find((x) => x.id === item.medicineId)?.code}
+          </small>
+        </div>
+      ),
+    },
+    {
+      key: "facilityName",
+      header: "Facility",
+      sortable: true,
+      render: (item) => <span>{item.facilityName}</span>,
+    },
+    {
+      key: "quantityOnHand",
+      header: "On Hand",
+      isNumeric: true,
+      sortable: true,
+      render: (item) => (
+        <div>
+          <strong className="tabular-nums">{item.quantityOnHand.toLocaleString()}</strong>
+          {item.minimumStockLevel > 0 && (
+            <div
+              title={`${item.quantityOnHand} / ${item.minimumStockLevel} minimum`}
+              style={{
+                marginTop: 4,
+                height: 4,
+                borderRadius: 2,
+                background: "#e2e8f0",
+                overflow: "hidden",
+                width: 64,
+              }}
+            >
+              <div
+                style={{
+                  height: "100%",
+                  width: `${Math.min(100, Math.round((item.quantityOnHand / (item.minimumStockLevel * 2)) * 100))}%`,
+                  background: item.isBelowMinimum ? "#f59e0b" : "#22c55e",
+                  borderRadius: 2,
+                  transition: "width 0.3s ease",
+                }}
+              />
+            </div>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: "availableQuantity",
+      header: "Available",
+      isNumeric: true,
+      sortable: true,
+      render: (item) => <span className="tabular-nums">{item.availableQuantity.toLocaleString()}</span>,
+    },
+    {
+      key: "minimumStockLevel",
+      header: "Minimum",
+      isNumeric: true,
+      sortable: true,
+      render: (item) => <span className="tabular-nums">{item.minimumStockLevel.toLocaleString()}</span>,
+    },
+    {
+      key: "expiry",
+      header: "Nearest Expiry",
+      render: (item) => {
+        const exp = expiryByBalance.get(`${item.medicineId}:${item.facilityId}`);
+        return (
+          <span className="tabular-nums" style={{ fontSize: 12 }}>
+            {exp && Number.isFinite(exp) ? new Date(exp).toLocaleDateString() : "-"}
+          </span>
+        );
+      },
+    },
+    {
+      key: "status",
+      header: "Status",
+      render: (item) => getStatusBadge(item),
+    },
+    {
+      key: "actions",
+      header: "Actions",
+      render: (item) => (
+        <Link
+          to={`/inventory/${item.id}`}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 4,
+            fontSize: 12,
+            color: "var(--brand-teal-700, #0f766e)",
+            fontWeight: 600,
+          }}
+        >
+          <Eye size={14} /> View
+        </Link>
+      ),
+    },
+  ], [medicines, expiryByBalance]);
 
   return (
     <div className={styles.page}>
@@ -454,98 +585,43 @@ export function InventoryPage() {
           </label>
         </div>
 
-        {isLoading && <p className={styles.state}>Loading inventory balances…</p>}
+        {isLoading && (
+          <div style={{ padding: "12px 0" }}>
+            <TableSkeleton rows={5} columns={8} hasCheckbox={false} />
+          </div>
+        )}
         {error && (
-          <p className={styles.error} role="alert">
-            <AlertCircle size={18} />
-            <span>{error}</span>
-            <button type="button" onClick={() => void load()}>
-              Retry
-            </button>
-          </p>
+          <div style={{ padding: "12px 0" }}>
+            <ErrorBoundaryPrimitive
+              title="Unable to retrieve inventory balances."
+              cause={error}
+              onRetry={() => void load()}
+            />
+          </div>
         )}
         {!isLoading && !error && filtered.length === 0 && (
-          <p className={styles.state}>
-            No balances match these filters. Try changing your search or receive stock for a medicine.
-          </p>
+          <EmptyStatePrimitive
+            title="No inventory balances match these filters."
+            description="Try adjusting your search criteria or register a new medicine."
+            actionLabel="Reset filters"
+            onAction={() => {
+              setQuery("");
+              setFacilityId("");
+              setStatus("all");
+            }}
+            archetype="filtered-zero"
+          />
         )}
         {!isLoading && !error && filtered.length > 0 && (
-          <div className={styles.tableWrap}>
-            <table>
-              <thead>
-                <tr>
-                  <th>Medicine</th>
-                  <th>Facility</th>
-                  <th>On hand</th>
-                  <th>Available</th>
-                  <th>Minimum</th>
-                  <th>Nearest expiry</th>
-                  <th>Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((item) => {
-                  const expiry = expiryByBalance.get(`${item.medicineId}:${item.facilityId}`);
-                  return (
-                    <tr key={item.id}>
-                      <td>
-                        <Link to={`/inventory/${item.id}`}>{item.medicineName}</Link>
-                        <small>{medicines.find((x) => x.id === item.medicineId)?.code}</small>
-                      </td>
-                      <td>{item.facilityName}</td>
-                      <td>
-                        <strong>{item.quantityOnHand}</strong>
-                        {item.minimumStockLevel > 0 && (
-                          <div
-                            title={`${item.quantityOnHand} / ${item.minimumStockLevel} minimum`}
-                            style={{
-                              marginTop: 5,
-                              height: 4,
-                              borderRadius: 2,
-                              background: "#e2e8f0",
-                              overflow: "hidden",
-                              width: 72,
-                            }}
-                          >
-                            <div
-                              style={{
-                                height: "100%",
-                                width: `${Math.min(100, Math.round((item.quantityOnHand / (item.minimumStockLevel * 2)) * 100))}%`,
-                                background: item.isBelowMinimum ? "#f59e0b" : "#22c55e",
-                                borderRadius: 2,
-                                transition: "width 0.3s ease",
-                              }}
-                            />
-                          </div>
-                        )}
-                      </td>
-                      <td>{item.availableQuantity}</td>
-                      <td>{item.minimumStockLevel}</td>
-                      <td>{expiry && Number.isFinite(expiry) ? new Date(expiry).toLocaleDateString() : "—"}</td>
-                      <td>
-                        <span
-                          className={`${styles.badge} ${
-                            !item.isMedicineActive
-                              ? styles.muted
-                              : item.isBelowMinimum
-                              ? styles.danger
-                              : styles.good
-                          }`}
-                        >
-                          {!item.isMedicineActive ? "Archived" : item.isBelowMinimum ? "Low stock" : "Normal"}
-                        </span>
-                      </td>
-                      <td>
-                        <Link to={`/inventory/${item.id}`} style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                          <Eye size={14} /> View
-                        </Link>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          <div className={styles.tableWrap} style={{ padding: 0, border: "none" }}>
+            <DataTablePrimitive
+              columns={inventoryColumns}
+              data={filtered}
+              keyExtractor={(item) => item.id}
+              defaultDensity="normal"
+              /* Table density settings support compact, normal, and relaxed */
+              showDensityToggle={true}
+            />
           </div>
         )}
       </section>

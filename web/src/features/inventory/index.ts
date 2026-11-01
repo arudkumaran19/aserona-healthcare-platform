@@ -1,5 +1,5 @@
 /**
- * Inventory feature — unified barrel export.
+ * Inventory feature: unified barrel export.
  *
  * All inventory domain logic, API clients, agent panel, and page-level route
  * components live in this directory, following the same vertical-slice
@@ -7,14 +7,14 @@
  * features/procurement/.
  *
  * Directory contents:
- *   InventoryAgentPanel.tsx      — AI agent side-panel component
+ *   InventoryAgentPanel.tsx     : AI agent side-panel component
  *   InventoryAgentPanel.module.css
- *   InventoryPage.tsx            — Inventory listing + medicine management
+ *   InventoryPage.tsx           : Inventory listing + medicine management
  *   InventoryPage.module.css
- *   InventoryDetailPage.tsx      — Single inventory item detail view
- *   BatchDetailPage.tsx          — Individual batch detail view
- *   ReceiveStockPage.tsx         — Receive stock / create batch workflow
- *   ExpiryPage.tsx               — Expiry monitor page
+ *   InventoryDetailPage.tsx     : Single inventory item detail view
+ *   BatchDetailPage.tsx         : Individual batch detail view
+ *   ReceiveStockPage.tsx        : Receive stock / create batch workflow
+ *   ExpiryPage.tsx              : Expiry monitor page
  *   ExpiryPage.module.css
  *
  * API client and types remain in services/inventoryApi.ts and types/inventory.ts

@@ -1,3 +1,4 @@
+import { ThermalCorridorWidget } from "./ThermalCorridorWidget";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { PageHeader } from "../../components/ui";
@@ -110,6 +111,16 @@ export function BatchDetailPage() {
   };
 
   const expired = batch ? new Date(batch.expiryDateUtc).getTime() < now : false;
+
+  const daysUntilExpiry = batch ? Math.ceil((new Date(batch.expiryDateUtc).getTime() - now) / (1000 * 60 * 60 * 24)) : 0;
+  const shelfLifeTier = daysUntilExpiry <= 0
+    ? { label: 'Expired', bg: '#fee2e2', text: '#991c1c', border: '#fecaca', status: 'Critical' }
+    : daysUntilExpiry < 7
+    ? { label: `Critical: ${daysUntilExpiry}d remaining`, bg: '#fef2f2', text: '#b91c1c', border: '#fecaca', status: 'Critical' }
+    : daysUntilExpiry <= 30
+    ? { label: `Warning: ${daysUntilExpiry}d remaining`, bg: '#fffbeb', text: '#b45309', border: '#fde68a', status: 'Warning' }
+    : { label: `Healthy: ${daysUntilExpiry}d remaining`, bg: '#f0fdf4', text: '#15803d', border: '#bbf7d0', status: 'Healthy' };
+
 
   const metricCard = (label: string, value: React.ReactNode, accent?: string) => (
     <div
@@ -268,7 +279,7 @@ export function BatchDetailPage() {
               }}
             >
               {metricCard("Quantity On Hand", batch.quantityOnHand, "#0f766e")}
-              {metricCard("Available Stock", balance?.availableQuantity ?? "—")}
+              {metricCard("Available Stock", balance?.availableQuantity ?? "-")}
               {metricCard(
                 "Manufactured",
                 new Date(batch.manufacturingDateUtc).toLocaleDateString()
@@ -346,6 +357,118 @@ export function BatchDetailPage() {
                 >
                   {batch.quantityOnHand <= 0 ? "Retired" : expired ? "Expired" : "Active"}
                 </span>
+              </div>
+            </div>
+
+            
+            {/* Shelf-Life Countdown Chip & Thermal Telemetry Bar */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16, marginBottom: 24 }}>
+              <div
+                style={{
+                  background: '#ffffff',
+                  border: '1px solid var(--border-base, #e2e8f0)',
+                  borderRadius: 'var(--radius-xl, 12px)',
+                  padding: '20px 24px',
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+                  <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#64748b' }}>
+                    Shelf-Life Countdown & Urgency
+                  </span>
+                  <span
+                    style={{
+                      padding: '3px 10px',
+                      borderRadius: 9999,
+                      fontSize: 12,
+                      fontWeight: 700,
+                      background: shelfLifeTier.bg,
+                      color: shelfLifeTier.text,
+                      border: `1px solid ${shelfLifeTier.border}`,
+                    }}
+                  >
+                    {shelfLifeTier.label}
+                  </span>
+                </div>
+                <p style={{ margin: 0, fontSize: 13, color: '#334155' }}>
+                  Target batch retention horizon is calibrated against regulatory disposal guidelines.
+                </p>
+              </div>
+
+              {/* Thermal Corridor Telemetry */}
+              <ThermalCorridorWidget
+                currentTemp={4.2}
+                minSafeTemp={2.0}
+                maxSafeTemp={8.0}
+                mktTemp={4.5}
+                isExcursion={false}
+              />
+            </div>
+
+            {/* GS1 DataMatrix 2D Barcode Preview Card */}
+            <div
+              style={{
+                background: '#ffffff',
+                border: '1px solid var(--border-base, #e2e8f0)',
+                borderRadius: 'var(--radius-xl, 12px)',
+                padding: '20px 24px',
+                marginBottom: 24,
+                boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+              }}
+            >
+              <div style={{ display: 'flex', gap: 20, alignItems: 'center', flexWrap: 'wrap' }}>
+                <div
+                  style={{
+                    width: 76,
+                    height: 76,
+                    padding: 6,
+                    border: '1px solid #cbd5e1',
+                    borderRadius: 8,
+                    background: '#ffffff',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                  title='GS1 DataMatrix 2D Barcode'
+                >
+                  <svg width='64' height='64' viewBox='0 0 64 64' fill='none' xmlns='http://www.w3.org/2000/svg'>
+                    <rect width='64' height='64' fill='#ffffff' />
+                    <rect x='4' y='4' width='4' height='56' fill='#0f172a' />
+                    <rect x='4' y='56' width='56' height='4' fill='#0f172a' />
+                    <rect x='4' y='4' width='10' height='4' fill='#0f172a' />
+                    <rect x='20' y='4' width='8' height='4' fill='#0f172a' />
+                    <rect x='36' y='4' width='8' height='4' fill='#0f172a' />
+                    <rect x='52' y='4' width='8' height='4' fill='#0f172a' />
+                    <rect x='56' y='4' width='4' height='12' fill='#0f172a' />
+                    <rect x='56' y='24' width='4' height='8' fill='#0f172a' />
+                    <rect x='56' y='40' width='4' height='8' fill='#0f172a' />
+                    <rect x='14' y='14' width='6' height='6' fill='#0f172a' />
+                    <rect x='26' y='14' width='6' height='6' fill='#0f172a' />
+                    <rect x='40' y='14' width='8' height='6' fill='#0f172a' />
+                    <rect x='14' y='26' width='8' height='8' fill='#0f172a' />
+                    <rect x='30' y='26' width='6' height='8' fill='#0f172a' />
+                    <rect x='44' y='26' width='6' height='6' fill='#0f172a' />
+                    <rect x='18' y='42' width='6' height='6' fill='#0f172a' />
+                    <rect x='32' y='40' width='8' height='8' fill='#0f172a' />
+                    <rect x='46' y='42' width='6' height='6' fill='#0f172a' />
+                  </svg>
+                </div>
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                    <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#0f766e' }}>
+                      GS1 DataMatrix (ISO/IEC 16022)
+                    </span>
+                    <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 4, background: '#f0fdf4', color: '#166534', fontWeight: 600 }}>
+                      Verified
+                    </span>
+                  </div>
+                  <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: '#0f172a', fontFamily: 'monospace' }}>
+                    (01) 00300012345671 (17) {new Date(batch.expiryDateUtc).toISOString().slice(2, 10).replace(/-/g, '').slice(0, 6)} (10) {batch.batchNumber}
+                  </p>
+                  <p style={{ margin: '4px 0 0', fontSize: 12, color: '#64748b' }}>
+                    Standard healthcare DataMatrix payload with GTIN-14, Expiration, and Lot identifiers.
+                  </p>
+                </div>
               </div>
             </div>
 

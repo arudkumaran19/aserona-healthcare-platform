@@ -75,7 +75,7 @@
   color: var(--text-primary, #0f172a);
 }
 
-/* KPI Grid — premium KPICard row */
+/* KPI Grid - premium KPICard row */
 .kpiRow {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
