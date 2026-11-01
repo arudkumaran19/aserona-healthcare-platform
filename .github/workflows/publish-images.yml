@@ -1,0 +1,130 @@
+name: Publish Container Images (GHCR)
+
+on:
+  pull_request:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'backend/**'
+      - 'agent-service/**'
+      - 'web/**'
+      - 'global.json'
+      - 'compose.yaml'
+      - 'compose.prod.yaml'
+      - '.github/workflows/publish-images.yml'
+  push:
+    branches:
+      - main
+      - develop
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Force publish images to GHCR'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-publish:
+    name: Build & Package ${{ matrix.service.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - name: backend
+            image_name: aserona-backend
+            context: .
+            file: backend/Dockerfile
+          - name: agent-service
+            image_name: aserona-agent-service
+            context: ./agent-service
+            file: agent-service/Dockerfile
+          - name: web
+            image_name: aserona-web
+            context: ./web
+            file: web/Dockerfile
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Determine Publishing Condition
+        id: publish-check
+        run: |
+          IS_TAG="${{ startsWith(github.ref, 'refs/tags/v') }}"
+          IS_DISPATCH_PUBLISH="${{ github.event.inputs.publish == 'true' }}"
+          IS_PR="${{ github.event_name == 'pull_request' }}"
+
+          if [ "$IS_PR" = "true" ]; then
+            echo "should_push=false" >> $GITHUB_OUTPUT
+            echo "Publish disabled: Pull Request validation only."
+          elif [ "$IS_TAG" = "true" ] || [ "$IS_DISPATCH_PUBLISH" = "true" ]; then
+            echo "should_push=true" >> $GITHUB_OUTPUT
+            echo "Publish enabled: Version tag or explicit dispatch triggered."
+          else
+            echo "should_push=false" >> $GITHUB_OUTPUT
+            echo "Publish disabled: Development branch push without version tag."
+          fi
+
+      - name: Log in to GitHub Container Registry (GHCR)
+        if: steps.publish-check.outputs.should_push == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker Metadata & Tags
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/${{ matrix.service.image_name }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=semver,pattern={{major}}
+            type=ref,event=branch
+            type=sha,format=short,prefix=sha-
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}
+          labels: |
+            org.opencontainers.image.title=Aserona ${{ matrix.service.name }}
+            org.opencontainers.image.description=Production container image for Aserona ${{ matrix.service.name }}
+            org.opencontainers.image.vendor=Aserona Healthcare Platform
+            org.opencontainers.image.licenses=MIT
+
+      - name: Build and Push Docker Image
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.service.context }}
+          file: ${{ matrix.service.file }}
+          push: ${{ steps.publish-check.outputs.should_push == 'true' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.service.image_name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service.image_name }}
+
+      - name: Build & Packaging Summary
+        run: |
+          echo "=========================================================="
+          echo "Service: ${{ matrix.service.name }}"
+          echo "Target Image: ghcr.io/${{ github.repository_owner }}/${{ matrix.service.image_name }}"
+          echo "Pushed to GHCR: ${{ steps.publish-check.outputs.should_push }}"
+          echo "Tags Configured:"
+          echo "${{ steps.meta.outputs.tags }}"
+          echo "=========================================================="
+

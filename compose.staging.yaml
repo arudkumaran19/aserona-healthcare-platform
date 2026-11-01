@@ -28,6 +28,7 @@ services:
       - internal-net
 
   backend:
+    image: ${ASERONA_BACKEND_IMAGE:-ghcr.io/arudkumaran19/aserona-backend}:${IMAGE_TAG:-staging}
     build:
       context: .
       dockerfile: backend/Dockerfile
@@ -62,6 +63,7 @@ services:
       - public-net
 
   agent-service:
+    image: ${ASERONA_AGENT_IMAGE:-ghcr.io/arudkumaran19/aserona-agent-service}:${IMAGE_TAG:-staging}
     build:
       context: ./agent-service
       dockerfile: Dockerfile
@@ -91,6 +93,7 @@ services:
       - internal-net
 
   web:
+    image: ${ASERONA_WEB_IMAGE:-ghcr.io/arudkumaran19/aserona-web}:${IMAGE_TAG:-staging}
     build:
       context: ./web
       dockerfile: Dockerfile

@@ -1,38 +1,64 @@
-# Aserona: Enterprise Healthcare Supply Coordination & Intelligence Platform
+# ASERONA: Enterprise Healthcare Supply Coordination & Intelligence Platform
 
 [![Build & Test React Web](https://github.com/arudkumaran19/aserona-healthcare-platform/actions/workflows/web-ci.yml/badge.svg)](https://github.com/arudkumaran19/aserona-healthcare-platform/actions/workflows/web-ci.yml)
 [![Backend CI](https://github.com/arudkumaran19/aserona-healthcare-platform/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/arudkumaran19/aserona-healthcare-platform/actions/workflows/backend-ci.yml)
+[![Publish Container Images (GHCR)](https://github.com/arudkumaran19/aserona-healthcare-platform/actions/workflows/publish-images.yml/badge.svg)](https://github.com/arudkumaran19/aserona-healthcare-platform/actions/workflows/publish-images.yml)
 [![.NET 8.0](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
 [![React 19](https://img.shields.io/badge/React-19.0-61DAFB?logo=react)](https://react.dev/)
 [![TypeScript 5.9](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript)](https://www.typescriptlang.org/)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python)](https://www.python.org/)
 [![Flutter 3.24](https://img.shields.io/badge/Flutter-3.24-02569B?logo=flutter)](https://flutter.dev/)
 [![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql)](https://www.postgresql.org/)
-[![Compliance](https://img.shields.io/badge/Compliance-21%20CFR%20Part%2011%20%7C%20GS1%20EPCIS%202.0-0f766e)](#8-regulatory-compliance-data-governance--security)
-[![WCAG](https://img.shields.io/badge/Accessibility-WCAG%202.2%20AA-success)](#8-regulatory-compliance-data-governance--security)
-[![Tests](https://img.shields.io/badge/Tests-1%2C371%20Passed-brightgreen)](#7-quality-assurance-test-coverage--quality-gates)
+[![GHCR Registry](https://img.shields.io/badge/GHCR-Container%20Packages-24292e?logo=github)](GHCR_GUIDE.md)
+[![Compliance](https://img.shields.io/badge/Compliance-21%20CFR%20Part%2011%20%7C%20GS1%20EPCIS%202.0-0f766e)](#9-regulatory-compliance-data-governance--security)
+[![WCAG](https://img.shields.io/badge/Accessibility-WCAG%202.2%20AA-success)](#9-regulatory-compliance-data-governance--security)
+[![Tests](https://img.shields.io/badge/Tests-1%2C371%20Passed-brightgreen)](#8-quality-assurance-test-coverage--quality-gates)
 
 > **Essential supplies. Connected care.**  
 > A distributed, fault-tolerant healthcare supply chain management and multi-agent cognitive operations platform engineered for regional hospital networks, central pharmaceutical depots, and healthcare logistics authorities.
 
 ---
 
-## 1. Executive Summary & Enterprise Value Proposition
-
-**Aserona** is an enterprise-grade healthcare supply chain orchestration platform engineered to eliminate regional medicine stockouts, automate inter-facility redistribution logistics, and enforce clinical supply governance across multi-tier hospital networks.
-
-In modern healthcare delivery, medication shortages, cold-chain compromises, and supply-demand imbalances directly impact clinical outcomes. Traditional hospital inventory systems operate in isolated silos, relying on manual phone calls, disconnected spreadsheets, and delayed requisition cycles.
-
-Aserona solves these systemic challenges by bridging deterministic healthcare logistics rules with an autonomous multi-agent AI coordination engine:
-- **Zero Stockout Resilience**: Continuously monitors regional facility consumption, predicts forward runout horizons, and dynamically identifies surplus inventory across partner hospitals.
-- **Autonomous Multi-Agent Coordination**: Employs a collaborative LangGraph agent swarm to draft Pareto-optimal redistribution plans, cold-chain routes, and replenishment orders without human communication bottlenecks.
-- **Continuous Cold-Chain Verification**: Ingests real-time IoT thermal telemetry, continuously computes Mean Kinetic Temperature (MKT), and automatically triggers containment workflows under WHO Good Distribution Practice (GDP) standards.
-- **Regulatory-Grade Traceability**: Delivers end-to-end serialized item tracking conforming to US FDA DSCSA, EU FMD, and GS1 EPCIS 2.0 standards.
-- **Strict Non-Clinical Boundaries**: The platform is strictly bounded to an **operational healthcare logistics scope** (inventory levels, transit telemetry, cold-chain compliance, burn rate forecasting, purchase order formulation) and explicitly enforces boundaries preventing autonomous medical diagnosis, clinical prescribing, or patient drug substitutions.
+## Table of Contents
+1. [Executive Summary & Enterprise Value Proposition](#1-executive-summary--enterprise-value-proposition)
+2. [Problem Statement & Operational Motivation](#2-problem-statement--operational-motivation)
+3. [Platform Architecture & Core Subsystems](#3-platform-architecture--core-subsystems)
+4. [Autonomous Multi-Agent Cognitive Orchestration](#4-autonomous-multi-agent-cognitive-orchestration)
+5. [Enterprise Capabilities: Implemented vs Roadmap](#5-enterprise-capabilities-implemented-vs-roadmap)
+6. [Technology Stack & Technical Baseline](#6-technology-stack--technical-baseline)
+7. [Repository Topology](#7-repository-topology)
+8. [Local Quickstart & Development Setup](#8-local-quickstart--development-setup)
+9. [Enterprise Docker & GHCR Distribution](#9-enterprise-docker--ghcr-distribution)
+10. [Quality Assurance & Automated Test Matrix (1,371 Tests)](#10-quality-assurance--automated-test-matrix-1371-tests)
+11. [Regulatory Compliance, Data Governance & Security](#11-regulatory-compliance-data-governance--security)
+12. [Community, Security & Contribution Standards](#12-community-security--contribution-standards)
+13. [Platform Ownership, Authorship & Intellectual Property](#13-platform-ownership-authorship--intellectual-property)
 
 ---
 
-## 2. Platform Architecture & Core Subsystems
+## 1. Executive Summary & Enterprise Value Proposition
+
+**ASERONA** is an enterprise-grade healthcare supply chain orchestration platform engineered to eliminate regional medicine stockouts, automate inter-facility redistribution logistics, and enforce clinical supply governance across multi-tier hospital networks.
+
+By bridging deterministic healthcare logistics rules with an autonomous multi-agent AI coordination engine, Aserona eliminates manual communication silos, forecasts critical inventory deficits, optimizes multi-node road transfers, and accelerates policy-compliant procurement.
+
+The platform is strictly bounded to an **operational healthcare logistics scope** (inventory levels, transit telemetry, cold-chain compliance, burn rate forecasting, purchase order formulation) and explicitly enforces non-clinical boundaries preventing autonomous medical diagnosis, clinical prescribing, or patient drug substitutions.
+
+---
+
+## 2. Problem Statement & Operational Motivation
+
+Modern healthcare networks face critical operational fractures:
+- **Communication Silos**: Hospital facilities operate in isolation, resorting to manual phone calls, disconnected spreadsheets, and delayed requisition forms when facing urgent drug stockouts.
+- **Supply-Demand Imbalances**: Surpluses of expiring medication frequently exist at urban tertiary hospitals while rural primary healthcare clinics face life-threatening deficits of the identical medicine.
+- **Cold-Chain Spoilage**: Temperature-sensitive biologics and vaccines (requiring 2.0C to 8.0C storage) are vulnerable to undetected thermal excursions during multi-hour transit.
+- **Compliance & Audit Overhead**: Regulatory regimes (US FDA DSCSA, 21 CFR Part 11, EU FMD) require rigorous item-level serialization, tamper-evident audit trails, and dual-signatory approvals that overwhelm legacy hospital IT systems.
+
+Aserona solves these challenges through distributed real-time telemetry, automated GIS routing, and a multi-agent AI swarm that identifies surplus stock and formulates policy-compliant redistribution transfers before stockouts occur.
+
+---
+
+## 3. Platform Architecture & Core Subsystems
 
 Aserona is structured as a distributed, high-concurrency micro-services monorepo enforcing strict separation of concerns, transactional persistence, and deterministic business rules.
 
@@ -75,52 +101,65 @@ graph TD
 
 ---
 
-## 3. Flagship Functional Capabilities
+## 4. Autonomous Multi-Agent Cognitive Orchestration
 
-### 3.1 Autonomous Multi-Agent Supply Coordination (LangGraph)
-- **Coordinator Agent**: Dynamically classifies operational intent, arbitrates dialetical trade-offs between donor reserve buffers and recipient deficits, and synthesizes Pareto-optimal redistribution protocols.
-- **Dynamic Cognitive Mulling Pipeline**: Real-time conversational interface featuring dynamic cognitive wording that reflects active specialist thought states:
-  - *Mulling*: Analyzing regional consumption velocities and facility burn rates.
-  - *Sleuthing*: Validating batch lot numbers, serialized barcodes, and GS1 compliance.
-  - *Excurring*: Auditing thermal sensor logs and cold-chain horizons (2.0°C to 8.0°C).
-  - *Synthesizing*: Formulating multi-depot transfer plans and supplier purchase orders.
-  - *Validating*: Enforcing regulatory constraints and budget ceiling rules.
-- **Specialist Agent Swarm**:
-  - `DemandAgent`: Forecasts daily consumption velocity, forward cover horizons, and seasonal spikes.
-  - `InventoryAgent`: Audits batch lots, FEFO expiry bands, and safe minimum stock thresholds.
-  - `ProcurementAgent`: Evaluates approved supplier lead times, tier rules, and drafts EDI 850 orders.
-  - `RedistributionAgent`: Identifies candidate supply facilities based on proximity, surplus buffers, and transit times.
-- **Bespoke Clinical Visualizers**:
-  - `TelemetryChipGroup`: Real-time sensor indicators with visual threshold warnings.
-  - `VisualDiffBadge`: Inline visual ledger comparison highlighting requested versus allocated volumes.
-  - `CryptographicHmacRibbon`: Tamper-evident cryptographic seal verifying ledger authenticity.
+Aserona incorporates an autonomous specialist agent swarm powered by Python 3.12, FastAPI, and LangGraph:
 
-### 3.2 Inventory Ledger & Cold-Chain Telemetry (GS1 & IoT)
-- **High-Density Ledger**: Built on `DataTablePrimitive` with 3 selectable density tiers (Compact 32px, Normal 40px, Relaxed 48px), column sorting, and instant clinical filtering.
-- **Cold-Chain Thermal Corridor Widget**: Real-time GATT telemetry monitor visualizing safe storage bands (2.0°C to 8.0°C), Mean Kinetic Temperature (MKT), and excursion alerts under WHO GDP standards.
-- **GS1 DataMatrix (ISO/IEC 16022) Barcode Card**: Formatted 2D DataMatrix visualization verifying GTIN-14, expiration dates (YYMMDD), and lot numbers.
-- **3-Tier Shelf-Life Urgency**: Dynamic FEFO countdown indicators color-coded by regulatory risk (*Critical* under 7 days, *Warning* 7 to 30 days, *Healthy* over 30 days).
+```mermaid
+graph TD
+    UserQuery["Clinical Coordinator Prompt / Shortage Event"] --> InputGuard["InputGuard & Non-Clinical Safety Filter"]
+    InputGuard --> Coordinator["CoordinatorAgent (LangGraph StateGraph)"]
 
-### 3.3 Demand Forecasting & Guided Shortage Triage
-- **3-Step Shortage Triage Wizard**: Progressive step workflow (`Step 1: Medicine & Facility`, `Step 2: Severity & Balances`, `Step 3: Review & Broadcast`) with automatic inventory balance pre-fills.
-- **Probabilistic Demand Forecasting**: Recharts visualization rendering forward projections with P10 (optimistic lower bound), P50 (median run-rate), and P90 (pessimistic upper bound) uncertainty envelopes.
-- **Operational KPI Ribbon**: Real-time telemetry tracking Total Consumed, Forecast Run-Rate, Statistical Confidence %, and Days of Forward Cover.
+    subgraph Specialist Swarm
+        Coordinator -->|Demand Horizon| Demand["DemandAgent (Forecasts & Run-Rate)"]
+        Coordinator -->|Batch Balances| Inventory["InventoryAgent (FEFO Lots & Stock)"]
+        Coordinator -->|Replenishment| Procurement["ProcurementAgent (Suppliers & EDI 850)"]
+        Coordinator -->|Inter-Hospital Route| Redistribution["RedistributionAgent (GIS Scoring & Transit)"]
+    end
 
-### 3.4 Redistribution Logistics & Vehicle Telemetry HUD
-- **Live Fleet Tracking HUD**: Map interface powered by OpenStreetMap tiles and custom night-shift canvas filtering, displaying real-time vehicle speed, driver identity, cargo temperature, and road waypoints.
-- **Candidate Facility Comparison**: Comparative evaluation matrix ranking potential donor facilities by distance, route transit duration, and local buffer retention.
+    Demand --> Arbiter["Dialectic Consensus & Pareto Optimization"]
+    Inventory --> Arbiter
+    Procurement --> Arbiter
+    Redistribution --> Arbiter
 
-### 3.5 Regulatory Pavilion & DSCSA Interoperability
-- **4-Tab Regulatory Pavilion**: Centralized governance console spanning Jurisdiction Settings, EPCIS Events, EDI Gateway, and Merkle Proof Audit Verification.
-- **W3C GS1 EPCIS 2.0 JSON-LD Modal**: Syntax-highlighted event inspector verifying `ObjectEvent`, `AggregationEvent`, SGLN read points, and Merkle tree root hashes with one-click clipboard export.
+    Arbiter --> Manifest["Staged Change Manifest & Visual Diff"]
+    Manifest --> HumanApproval{"Human Manager Sign-Off (21 CFR Part 11)"}
+    HumanApproval -->|Approved| BackendMutation["Backend API State Mutation"]
+    HumanApproval -->|Rejected| Coordinator
+```
 
-### 3.6 21 CFR Part 11 Electronic Signature Console
-- **Master-Detail Approval Console**: Split-pane interface separating incoming PO requisition queues from granular line-item audit inspectors.
-- **Dual-Signature Authorization Modal**: Enforces segregation of duties between primary requesting officers and secondary managerial signatories, requiring independent credential authentication, statutory signature meanings, and non-repudiation audit logs.
+### Living Cognitive States
+The conversation canvas displays expressive cognitive phase phrasing that mirrors specialist operations:
+- **Mulling**: Evaluating regional consumption velocities and facility burn rates.
+- **Sleuthing**: Auditing lot serials, GTIN-14 barcodes, and FEFO expiry horizons.
+- **Excurring**: Validating cold-chain thermal corridors (2.0C to 8.0C) and Mean Kinetic Temperature.
+- **Synthesizing**: Formulating Pareto-optimal redistribution transfers and purchase orders.
+- **Validating**: Enforcing non-clinical boundaries, budget limits, and statutory rules.
 
 ---
 
-## 4. Technology Stack & Technical Baseline
+## 5. Enterprise Capabilities: Implemented vs Roadmap
+
+### 5.1 Fully Implemented Capabilities (Verified in Codebase)
+- **High-Density Inventory Ledger**: `DataTablePrimitive` with 3-tier selectable density (32px Compact, 40px Normal, 48px Relaxed), column sorting, and instant clinical filtering.
+- **Cold-Chain Thermal Corridor Widget**: Continuous telemetry visualization of safe storage bands (2.0C to 8.0C), Mean Kinetic Temperature (MKT), and excursion alarms under WHO GDP standards.
+- **GS1 DataMatrix (ISO/IEC 16022) Barcode Card**: Formatted 2D visualizer parsing GTIN-14, expiration dates (YYMMDD), and lot numbers.
+- **3-Step Shortage Triage Wizard**: Progressive triage wizard (`Step 1: Medicine & Facility`, `Step 2: Severity & Balances`, `Step 3: Review & Broadcast`) with pre-filled inventory balances.
+- **Probabilistic Demand Forecasting**: Recharts visualization rendering forward projections with P10, P50, and P90 uncertainty bands.
+- **Live Fleet Tracking HUD**: OpenStreetMap interface displaying vehicle speed, driver identity, cargo temperature, and road waypoints.
+- **21 CFR Part 11 Dual-Signature Modal**: Independent credential validation, statutory Meaning of Signature attestations, and SHA-256 HMAC cryptographic audit seals.
+- **Regulatory Pavilion & GS1 EPCIS 2.0 JSON-LD Exporter**: Centralized pavilion spanning Jurisdiction Settings, EPCIS Events, EDI Gateway, and Merkle Proof verification.
+- **Mobile Field Logistics Client**: Flutter mobile application for driver task acceptance, offline consumption entry, and live GPS telemetry reporting.
+
+### 5.2 Planned Features & Engineering Roadmap
+- **Self-Service Supplier Portal Onboarding**: Self-service external vendor registration with automated NMRA pharmaceutical license verification (Phase 02+).
+- **Dedicated Warehouse Freight Mobile Views**: Specialized mobile views for freight loading dock teams (Phase 02+).
+- **Self-Hosted Routing Engine**: Self-hosted Valhalla or OSRM container inside Docker network for unlimited local road routing without third-party rate limits.
+- **Embedded Local Quantized Models**: Packaging GGUF quantized models directly within the agent container via llama.cpp for complete offline self-containment.
+
+---
+
+## 6. Technology Stack & Technical Baseline
 
 | Layer | Technologies & Frameworks | Version / Standards |
 |:---|:---|:---|
@@ -136,7 +175,7 @@ graph TD
 
 ---
 
-## 5. Repository Topology
+## 7. Repository Topology
 
 ```
 aserona/
@@ -155,7 +194,7 @@ aserona/
 │   └── tests/                           # Pytest automated verification suite (362 tests)
 ├── web/                                 # Clinical Coordinator & Manager Web Portal (React 19 / Vite 8)
 │   ├── src/
-│   │   ├── components/                  # UI primitives (DataTable, BentoCard, PageTransition, Skeletons)
+│   │   ├── components/ui/               # UI primitives (DataTable, BentoCard, PageTransition, Skeletons)
 │   │   ├── features/                    # Vertical slices (coordinator, demand, inventory, procurement, redistribution)
 │   │   ├── layouts/                     # DashboardLayout (CSS modules, collapsible rail, breadcrumbs)
 │   │   ├── pages/                       # TrackingPage, AdminPage, HomePage, DashboardPage, InteropConsole
@@ -164,17 +203,17 @@ aserona/
 ├── mobile/                              # Field Officer Mobile Application (Flutter 3.24+)
 │   ├── lib/                             # Screens, state management, background GPS, SignalR client
 │   └── test/                            # Flutter widget and workflow test suite (93 tests)
-├── docs/                                # Technical Architecture & Enterprise Operations Documentation
-│   ├── architecture/                    # Architectural blueprints and dataflow specifications
-│   ├── database/                        # PostgreSQL relational schema and check constraint documentation
-│   ├── setup/                           # Installation and environment configuration guides
-│   └── reports/                         # Phase completion reports and quality audit evidence
-└── compose.yaml                         # Unified multi-service development orchestration
+├── docs/                                # Enterprise Documentation & Governance Hub
+├── compose.yaml                         # Local development Docker Compose definition
+├── compose.staging.yaml                 # Staging multi-container configuration
+├── compose.prod.yaml                    # Production topology with parameterized GHCR images
+├── compose.ghcr.yaml                    # Pure GHCR deployment manifest (zero build required)
+└── tests.py                             # Complete monorepo automated test runner (1,371 tests)
 ```
 
 ---
 
-## 6. Local Quickstart & Development Setup
+## 8. Local Quickstart & Development Setup
 
 ### System Prerequisites
 - [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
@@ -190,8 +229,7 @@ cp .env.example .env
 ```
 Ensure database credentials, JWT secret keys, and LLM API keys are populated.
 
-### Step 2: Start Infrastructure via Docker Compose
-Launch PostgreSQL 17 on the configured enterprise port (5430):
+### Step 2: Start PostgreSQL Database
 ```bash
 docker compose up -d postgres
 ```
@@ -229,7 +267,27 @@ The React 19 web portal will be accessible at: `http://localhost:5173`
 
 ---
 
-## 7. Quality Assurance, Test Coverage & Quality Gates
+## 9. Enterprise Docker & GHCR Distribution
+
+Aserona packages its independently containerizable services into production-hardened images distributed through the GitHub Container Registry (`ghcr.io`).
+
+For detailed instructions on registry authentication, image tags, and configuration, refer to [GHCR_GUIDE.md](GHCR_GUIDE.md).
+
+### Deploy via Production Container Images (Zero Build Required)
+```bash
+# 1. Pull the pre-built images from GHCR
+docker compose -f compose.ghcr.yaml pull
+
+# 2. Launch the entire platform
+docker compose -f compose.ghcr.yaml up -d
+
+# 3. Verify running containers and health checks
+docker compose -f compose.ghcr.yaml ps
+```
+
+---
+
+## 10. Quality Assurance & Automated Test Matrix (1,371 Tests)
 
 The platform adheres to strict automated testing standards across every subsystem:
 
@@ -244,42 +302,52 @@ The platform adheres to strict automated testing standards across every subsyste
 | **TOTAL AUTOMATED TESTS** | **All Monorepo Subsystems** | **1,371** | **1,371** | **0** | **100% PASS RATE** |
 
 ### Executing Subsystem Test Suites
-
-#### 1. Backend .NET Tests
+Execute all automated suites in a single command using the monorepo test runner:
 ```bash
+python tests.py
+```
+Or execute suites individually:
+```bash
+# Backend .NET Tests
 dotnet test backend/Aserona.sln
-```
 
-#### 2. Web Portal Tests & Linting
-```bash
-cd web
-npm run test             # Run all 255 Vitest unit and integration tests
-npm run lint             # Verify ESLint rules (0 errors)
-npm run build            # Verify production Vite compilation (sub-second build)
-```
+# Web Tests, Linter & Build
+cd web && npm run test && npm run lint && npm run build
 
-#### 3. AI Agent Tests
-```bash
-cd agent-service
-pytest tests/ -v
+# AI Agent Service Tests
+cd agent-service && pytest tests/ -v
+
+# Flutter Mobile Tests
+cd mobile && flutter analyze && flutter test
 ```
 
 ---
 
-## 8. Regulatory Compliance, Data Governance & Security
+## 11. Regulatory Compliance, Data Governance & Security
 
 - **US FDA DSCSA / EU FMD**: Supports item-level serialized tracing via GS1 GTIN-14, batch lot numbering, and expiration date encoding.
 - **21 CFR Part 11 Electronic Signatures**: Enforces independent dual-signatory approvals with required Meaning of Signature selections, individual password authentications, and SHA-256 HMAC cryptographic sealing.
-- **WHO Good Distribution Practice (GDP)**: Automated Mean Kinetic Temperature (MKT) calculations, safe cold-chain corridor telemetry alerts (2.0°C to 8.0°C), and auditable disposal logs.
+- **WHO Good Distribution Practice (GDP)**: Automated Mean Kinetic Temperature (MKT) calculations, safe cold-chain corridor telemetry alerts (2.0C to 8.0C), and auditable disposal logs.
 - **WCAG 2.2 Level AA Accessibility**: High-contrast semantic tokens, screen-reader landmark structures (`#main-content`), keyboard navigation focus traps, and reduced-motion preferences.
 - **Zero Em-Dash Copy Integrity**: Strict platform-wide documentation and UI copy standards enforcing clean ASCII punctuation.
 
 ---
 
-## 9. Platform Ownership, Authorship & Intellectual Property
+## 12. Community, Security & Contribution Standards
+
+- **[CONTRIBUTING.md](CONTRIBUTING.md)**: Coding standards, branch naming conventions, and commit guidelines.
+- **[SECURITY.md](SECURITY.md)**: Vulnerability disclosure policies and secrets hygiene.
+- **[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)**: Community standards and inclusive engagement policies.
+- **[RELEASE_GUIDE.md](RELEASE_GUIDE.md)**: Semantic versioning, tagging instructions, and release checklists.
+- **[GHCR_GUIDE.md](GHCR_GUIDE.md)**: GitHub Container Registry pulling, deployment, and troubleshooting.
+- **[CI_CD_GUIDE.md](CI_CD_GUIDE.md)**: Full-pipeline CI/CD architecture and BuildKit layer caching guide.
+
+---
+
+## 13. Platform Ownership, Authorship & Intellectual Property
 
 ### Sole Ownership & Architectural Leadership
-**Aserona** is designed, architected, engineered, and solely owned by **Arudkumaran Vengadeswaran**. All proprietary platform source code, multi-agent cognitive orchestration architectures, mathematical optimization formulations, regulatory compliance implementations, and enterprise documentation contained within this repository represent the intellectual property and engineering work of the sole platform owner.
+**ASERONA** is designed, architected, engineered, and solely owned by **Arudkumaran Vengadeswaran**. All proprietary platform source code, multi-agent cognitive orchestration architectures, mathematical optimization formulations, regulatory compliance implementations, and enterprise documentation contained within this repository represent the intellectual property and engineering work of the sole platform owner.
 
 ### Enterprise Inquiries & Professional Contact
 For enterprise licensing inquiries, institutional deployment pilots, architectural consultations, or regulatory audit demonstrations:
