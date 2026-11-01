@@ -1,6 +1,6 @@
 # Contributing to Aserona
 
-Thank you for your interest in contributing to **Aserona** — the Healthcare Supply Coordination Platform.
+Thank you for your interest in contributing to **Aserona**: the Healthcare Supply Coordination Platform.
 
 This guide outlines our development standards, branching strategies, and testing requirements for contributors and maintainers.
 

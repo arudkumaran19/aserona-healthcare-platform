@@ -11,7 +11,7 @@
 
 ## Reporting a Vulnerability
 
-The Aserona project team takes the security of healthcare data, clinical supply coordination, and operational platforms seriously.
+The Aserona platform maintains rigorous security standards for healthcare supply data, clinical logistics coordination, and operational platforms.
 
 If you believe you have discovered a vulnerability, security flaw, or exposed credential:
 
