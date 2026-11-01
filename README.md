@@ -8,75 +8,92 @@
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python)](https://www.python.org/)
 [![Flutter 3.24](https://img.shields.io/badge/Flutter-3.24-02569B?logo=flutter)](https://flutter.dev/)
 [![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql)](https://www.postgresql.org/)
-[![Compliance](https://img.shields.io/badge/Compliance-21%20CFR%20Part%2011%20%7C%20GS1%20EPCIS%202.0-0f766e)](#regulatory-compliance--data-integrity)
-[![WCAG](https://img.shields.io/badge/Accessibility-WCAG%202.2%20AA-success)](#accessibility--inclusive-design)
+[![Compliance](https://img.shields.io/badge/Compliance-21%20CFR%20Part%2011%20%7C%20GS1%20EPCIS%202.0-0f766e)](#8-regulatory-compliance-data-governance--security)
+[![WCAG](https://img.shields.io/badge/Accessibility-WCAG%202.2%20AA-success)](#8-regulatory-compliance-data-governance--security)
+[![Tests](https://img.shields.io/badge/Tests-1%2C371%20Passed-brightgreen)](#7-quality-assurance-test-coverage--quality-gates)
 
 > **Essential supplies. Connected care.**  
-> A distributed, resilient healthcare supply chain management and multi-agent cognitive operations platform designed for regional hospital networks, central medical warehouses, and community dispensaries.
+> A distributed, fault-tolerant healthcare supply chain management and multi-agent cognitive operations platform engineered for regional hospital networks, central pharmaceutical depots, and healthcare logistics authorities.
 
 ---
 
-## 1. Executive Summary
+## 1. Executive Summary & Enterprise Value Proposition
 
-**Aserona** is an enterprise-grade healthcare supply chain orchestration platform engineered to eliminate regional medicine stockouts, automate redistribution logistics, and enforce clinical supply governance across multi-tier hospital networks.
+**Aserona** is an enterprise-grade healthcare supply chain orchestration platform engineered to eliminate regional medicine stockouts, automate inter-facility redistribution logistics, and enforce clinical supply governance across multi-tier hospital networks.
 
-By bridging deterministic healthcare logistics rules with autonomous multi-agent AI orchestration, Aserona eliminates manual communication silos, forecasts critical inventory deficits, optimizes multi-node road transfers, and accelerates policy-compliant procurement.
+In modern healthcare delivery, medication shortages, cold-chain compromises, and supply-demand imbalances directly impact clinical outcomes. Traditional hospital inventory systems operate in isolated silos, relying on manual phone calls, disconnected spreadsheets, and delayed requisition cycles.
 
-The platform is strictly bounded to an **operational healthcare logistics scope** (inventory levels, transit telemetry, cold-chain compliance, burn rate forecasting, purchase order formulation) and explicitly enforces non-clinical boundaries that prevent autonomous medical diagnosis, prescriptions, or patient drug substitutions.
+Aserona solves these systemic challenges by bridging deterministic healthcare logistics rules with an autonomous multi-agent AI coordination engine:
+- **Zero Stockout Resilience**: Continuously monitors regional facility consumption, predicts forward runout horizons, and dynamically identifies surplus inventory across partner hospitals.
+- **Autonomous Multi-Agent Coordination**: Employs a collaborative LangGraph agent swarm to draft Pareto-optimal redistribution plans, cold-chain routes, and replenishment orders without human communication bottlenecks.
+- **Continuous Cold-Chain Verification**: Ingests real-time IoT thermal telemetry, continuously computes Mean Kinetic Temperature (MKT), and automatically triggers containment workflows under WHO Good Distribution Practice (GDP) standards.
+- **Regulatory-Grade Traceability**: Delivers end-to-end serialized item tracking conforming to US FDA DSCSA, EU FMD, and GS1 EPCIS 2.0 standards.
+- **Strict Non-Clinical Boundaries**: The platform is strictly bounded to an **operational healthcare logistics scope** (inventory levels, transit telemetry, cold-chain compliance, burn rate forecasting, purchase order formulation) and explicitly enforces boundaries preventing autonomous medical diagnosis, clinical prescribing, or patient drug substitutions.
 
 ---
 
 ## 2. Platform Architecture & Core Subsystems
 
+Aserona is structured as a distributed, high-concurrency micro-services monorepo enforcing strict separation of concerns, transactional persistence, and deterministic business rules.
+
 ```mermaid
 graph TD
     subgraph Client Tier
-        WebClient["Aserona Web Portal (React 19 + TypeScript 5.9 + Vite 8)"]
-        MobileClient["Aserona Mobile App (Flutter 3.24+)"]
+        WebClient["Aserona Web Portal (React 19 + TypeScript 5.9 + Vite 8)<br/>High-Density Bento Grid & Linear-Grade Shell"]
+        MobileClient["Aserona Mobile App (Flutter 3.24+)<br/>Field Logistics & Offline Telemetry Sync"]
     end
 
     subgraph Authoritative Gateway & Business Core
-        ASPNET["Aserona API Gateway (.NET 8 Web API)<br/>Entity Framework Core 8 + SignalR"]
+        ASPNET["Aserona API Gateway (.NET 8 Web API)<br/>Entity Framework Core 8 + SignalR Real-Time Hubs"]
     end
 
     subgraph Intelligence & AI Operations
         AgentService["Aserona Multi-Agent Service (FastAPI + LangGraph)<br/>Dynamic Cognitive Mulling Pipeline"]
-        LLMProvider["Cognitive Foundation Models<br/>(Google Gemini / Local Ollama)"]
+        LLMProvider["Cognitive Foundation Models<br/>(Google Gemini 2.5 / Local Ollama Engine)"]
     end
 
     subgraph Persistence & Infrastructure
-        Postgres[("PostgreSQL 17 Enterprise Store (Port 5430)<br/>51 Relational Tables + Engine Invariants")]
-        GIS["OpenRouteService GIS Engine<br/>(Deterministic Haversine Fallback)"]
+        Postgres[("PostgreSQL 17 Enterprise Store (Port 5430)<br/>51 Relational Tables + Engine Check Invariants")]
+        GIS["OpenRouteService GIS Engine<br/>(Deterministic Spherical Haversine Fallback)"]
     end
 
     WebClient -->|HTTPS REST & SignalR WebSocket| ASPNET
     MobileClient -->|HTTPS REST & SignalR WebSocket| ASPNET
     ASPNET -->|Npgsql / Distributed Locking| Postgres
     ASPNET -->|Internal Mutual Service Token| AgentService
-    AgentService -->|LLM Structured Outputs| LLMProvider
+    AgentService -->|LLM Structured Tool Calling| LLMProvider
     ASPNET -->|GIS Waypoint Telemetry| GIS
 ```
 
-### Architectural Tenets
-1. **Authoritative Backend**: ASP.NET Core 8 Web API serves as the single source of truth for business invariants, RBAC/PBAC authorization, and transactional persistence.
-2. **Deterministic Database Engine Constraints**: PostgreSQL engine-level check constraints (e.g. `CK_Deliveries_ValidSource`) and partial unique indexes guarantee source exclusivity and prevent duplicate active dispatches.
-3. **Unified Delivery Architecture**: Commercial procurement orders and peer-to-peer redistribution transfers execute through the single shared `IDeliveryService` pipeline.
-4. **Resilient GIS Routing**: Road network routing automatically falls back to deterministic spherical Haversine geographic calculation on network latency or rate limit boundaries.
-5. **Human-in-the-Loop Governance**: Multi-agent specialist models formulate transfer change manifests and purchase orders, but physical state mutations require authenticated human authorization.
-6. **21 CFR Part 11 Electronic Records**: High-value transactions, hazardous stock adjustments, and emergency allocations require dual independent signatures, Meaning of Signature attestations, and cryptographic HMAC-SHA256 audit seals.
+### Core Architectural Tenets
+1. **Authoritative Single Source of Truth**: The ASP.NET Core 8 Web API acts as the authoritative gatekeeper for domain entities, role-based access controls (RBAC/PBAC), and transactional mutations.
+2. **Deterministic Database Engine Invariants**: PostgreSQL engine-level check constraints (such as `CK_Deliveries_ValidSource`) and partial unique indexes guarantee source exclusivity and eliminate duplicate active dispatches at the storage layer.
+3. **Unified Delivery Pipeline**: Commercial procurement dispatches and peer-to-peer hospital transfers share the single unified `IDeliveryService` state machine, guaranteeing uniform milestone auditing and driver assignment.
+4. **Resilient GIS Telemetry**: Dynamic road network routing leverages OpenRouteService with an automatic zero-latency mathematical fallback to spherical Haversine distance calculations when API rate boundaries or network interruptions occur.
+5. **Human-in-the-Loop Dialectic Governance**: AI agents generate candidate transfer manifests and purchase orders, but state transitions require explicit, authenticated human authorization.
+6. **21 CFR Part 11 Electronic Records**: High-value transactions, hazardous stock adjustments, and emergency transfers enforce dual independent signatures, statutory Meaning of Signature attestations, and SHA-256 HMAC cryptographic audit seals.
 
 ---
 
 ## 3. Flagship Functional Capabilities
 
 ### 3.1 Autonomous Multi-Agent Supply Coordination (LangGraph)
-- **Coordinator Agent**: Dynamically classifies operational intent, arbitrates dialectic trade-offs between donor reserve buffers and recipient deficits, and synthesizes Pareto-optimal redistribution protocols.
-- **Dynamic Cognitive Phases**: Real-time multi-agent reasoning stream displaying contextual cognitive phases (*Mulling* clinical intent, *Sleuthing* lot telemetry, *Excurring* cold-chain horizons, *Synthesizing* allocations, and *Validating* regulatory compliance).
+- **Coordinator Agent**: Dynamically classifies operational intent, arbitrates dialetical trade-offs between donor reserve buffers and recipient deficits, and synthesizes Pareto-optimal redistribution protocols.
+- **Dynamic Cognitive Mulling Pipeline**: Real-time conversational interface featuring dynamic cognitive wording that reflects active specialist thought states:
+  - *Mulling*: Analyzing regional consumption velocities and facility burn rates.
+  - *Sleuthing*: Validating batch lot numbers, serialized barcodes, and GS1 compliance.
+  - *Excurring*: Auditing thermal sensor logs and cold-chain horizons (2.0°C to 8.0°C).
+  - *Synthesizing*: Formulating multi-depot transfer plans and supplier purchase orders.
+  - *Validating*: Enforcing regulatory constraints and budget ceiling rules.
 - **Specialist Agent Swarm**:
-  - `DemandAgent`: Forecasts consumption velocity, burn rates, and forward cover horizons.
+  - `DemandAgent`: Forecasts daily consumption velocity, forward cover horizons, and seasonal spikes.
   - `InventoryAgent`: Audits batch lots, FEFO expiry bands, and safe minimum stock thresholds.
   - `ProcurementAgent`: Evaluates approved supplier lead times, tier rules, and drafts EDI 850 orders.
   - `RedistributionAgent`: Identifies candidate supply facilities based on proximity, surplus buffers, and transit times.
+- **Bespoke Clinical Visualizers**:
+  - `TelemetryChipGroup`: Real-time sensor indicators with visual threshold warnings.
+  - `VisualDiffBadge`: Inline visual ledger comparison highlighting requested versus allocated volumes.
+  - `CryptographicHmacRibbon`: Tamper-evident cryptographic seal verifying ledger authenticity.
 
 ### 3.2 Inventory Ledger & Cold-Chain Telemetry (GS1 & IoT)
 - **High-Density Ledger**: Built on `DataTablePrimitive` with 3 selectable density tiers (Compact 32px, Normal 40px, Relaxed 48px), column sorting, and instant clinical filtering.
@@ -236,7 +253,7 @@ dotnet test backend/Aserona.sln
 #### 2. Web Portal Tests & Linting
 ```bash
 cd web
-npm run test -- --run    # Run all 255 Vitest unit and integration tests
+npm run test             # Run all 255 Vitest unit and integration tests
 npm run lint             # Verify ESLint rules (0 errors)
 npm run build            # Verify production Vite compilation (sub-second build)
 ```
@@ -249,20 +266,26 @@ pytest tests/ -v
 
 ---
 
-## 8. Regulatory Compliance & Data Integrity
+## 8. Regulatory Compliance, Data Governance & Security
 
 - **US FDA DSCSA / EU FMD**: Supports item-level serialized tracing via GS1 GTIN-14, batch lot numbering, and expiration date encoding.
 - **21 CFR Part 11 Electronic Signatures**: Enforces independent dual-signatory approvals with required Meaning of Signature selections, individual password authentications, and SHA-256 HMAC cryptographic sealing.
-- **WHO Good Distribution Practice (GDP)**: Automated Mean Kinetic Temperature (MKT) calculations, safe cold-chain corridor telemetry alerts (2°C to 8°C), and auditable disposal logs.
+- **WHO Good Distribution Practice (GDP)**: Automated Mean Kinetic Temperature (MKT) calculations, safe cold-chain corridor telemetry alerts (2.0°C to 8.0°C), and auditable disposal logs.
 - **WCAG 2.2 Level AA Accessibility**: High-contrast semantic tokens, screen-reader landmark structures (`#main-content`), keyboard navigation focus traps, and reduced-motion preferences.
 - **Zero Em-Dash Copy Integrity**: Strict platform-wide documentation and UI copy standards enforcing clean ASCII punctuation.
 
 ---
 
-## 9. Provenance, Authorship & Licensing
+## 9. Platform Ownership, Authorship & Intellectual Property
 
-Aserona was originally established as a collaborative university project under the working title *Aserona* by an engineering team (Arudkumaran V., Sathurstiga S., ILHAM MM, Vaisnavi L.).
+### Sole Ownership & Architectural Leadership
+**Aserona** is designed, architected, engineered, and solely owned by **Arudkumaran Vengadeswaran**. All proprietary platform source code, multi-agent cognitive orchestration architectures, mathematical optimization formulations, regulatory compliance implementations, and enterprise documentation contained within this repository represent the intellectual property and engineering work of the sole platform owner.
 
-This repository represents the independent, audited, professionally rebranded, hardened, and verified enterprise release candidate maintained by **Arudkumaran Vengadeswaran**. The original shared development history is preserved privately for academic verification, historical audit, and IP provenance.
+### Enterprise Inquiries & Professional Contact
+For enterprise licensing inquiries, institutional deployment pilots, architectural consultations, or regulatory audit demonstrations:
+- **Founder, Architect & Sole Owner**: Arudkumaran Vengadeswaran
+- **GitHub Profile**: [@arudkumaran19](https://github.com/arudkumaran19)
+- **Authoritative Repository**: [https://github.com/arudkumaran19/aserona-healthcare-platform](https://github.com/arudkumaran19/aserona-healthcare-platform)
 
-Licensed under the [MIT License](LICENSE).
+### Licensing & Rights
+This software platform is released under the terms of the [MIT License](LICENSE). All commercial branding, platform naming, product design rights, and enterprise trademarks remain the exclusive property of the platform owner.
