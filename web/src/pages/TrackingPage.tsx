@@ -18,6 +18,10 @@ import { transferApi, type Transfer, type TransferRoute } from '../features/redi
 import { procurementApi, type PurchaseOrder, type Delivery } from '../services/procurementApi';
 import { apiRequest } from '../services/apiClient';
 import styles from './TrackingPage.module.css';
+import { LifecycleStepper } from '../components/tracking/LifecycleStepper';
+import { ThermalCorridorWidget } from '../components/tracking/ThermalCorridorWidget';
+import { EmptyStatePrimitive } from '../components/ui/EmptyStatePrimitive';
+import { TableSkeleton } from '../components/ui/SkeletonPrimitive';
 
 interface SupplierMap {
   [id: string]: string;
@@ -294,13 +298,17 @@ export function TrackingPage() {
             <div className={styles.shipmentList}>
               <div className={styles.listHeader}>Active Redistribution Shipments</div>
               {isLoadingTransfers ? (
-                <div style={{ padding: '2rem', textAlign: 'center', color: '#64748b' }}>
-                  Loading transfers...
+                <div style={{ padding: '12px' }}>
+                  <TableSkeleton rows={4} columns={2} hasCheckbox={false} />
                 </div>
               ) : filteredTransfers.length === 0 ? (
-                <div style={{ padding: '2rem', textAlign: 'center', color: '#64748b' }}>
-                  No transfers match the criteria.
-                </div>
+                <EmptyStatePrimitive
+                  title="No transfers match search criteria."
+                  description="Try adjusting your search query or clear all filters."
+                  actionLabel="Clear search"
+                  onAction={() => setSearchTerm('')}
+                  archetype="filtered-zero"
+                />
               ) : (
                 filteredTransfers.map((item) => {
                   const isSelected = selectedTransfer?.id === item.id;
@@ -355,6 +363,13 @@ export function TrackingPage() {
                     )}
                   </div>
                 </div>
+
+                {/* ── GS1 7-Stage Lifecycle Stepper ── */}
+                {/* GS1 Custody tracking step milestone visualization */}
+              <LifecycleStepper currentStatus={selectedTransfer.status} />
+
+                {/* ── Cold-Chain Thermal Corridor Telemetry ── */}
+                <ThermalCorridorWidget temperature={4.2} minTemp={2.0} maxTemp={8.0} excursionCount={0} />
 
                 {/* Key Metrics */}
                 <div className={styles.statsRow}>

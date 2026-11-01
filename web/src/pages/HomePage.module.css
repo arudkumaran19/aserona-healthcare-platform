@@ -1,5 +1,5 @@
 /* ================================================================
-   Aserona Homepage — Premium Enterprise Healthcare Platform
+   Aserona Homepage: Premium Enterprise Healthcare Platform
    Visual Identity: Midnight Navy (#101D2B) + Clinical Teal (#0D9488)
    Layout: Fixed navbar, smooth section scrolling, resilient scaling
    ================================================================ */
@@ -358,7 +358,7 @@
 }
 
 .heroCopy {
-  max-width: 520px;
+  max-width: 580px;
 }
 
 .heroEyebrow {
@@ -387,12 +387,13 @@
 
 .heroH1 {
   font-family: 'Space Grotesk', system-ui, sans-serif;
-  font-size: clamp(2rem, 3.4vw, 2.75rem);
+  font-size: clamp(2.1rem, 3.8vw, 3.1rem);
   font-weight: 700;
   letter-spacing: -0.035em;
-  line-height: 1.18;
+  line-height: 1.15;
   color: #ffffff;
   margin: 0 0 1.15rem;
+  text-wrap: balance;
 }
 
 .heroLead {

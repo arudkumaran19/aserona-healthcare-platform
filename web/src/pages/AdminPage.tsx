@@ -595,7 +595,7 @@ export function AdminPage() {
             </div>
             <div>
               <p style={{ margin: 0, fontSize: "1.375rem", fontWeight: 800, color: "#0f172a", lineHeight: 1 }}>
-                {isLoading ? "–" : s.value}
+                {isLoading ? "-" : s.value}
               </p>
               <p style={{ margin: "4px 0 0", fontSize: "0.75rem", color: "#64748b", fontWeight: 500 }}>{s.label}</p>
             </div>

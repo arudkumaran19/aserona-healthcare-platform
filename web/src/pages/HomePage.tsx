@@ -3,6 +3,9 @@ import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { VideoEmbed } from '../components/VideoEmbed';
 import styles from './HomePage.module.css';
+import { SupplyShockSimulator } from '../components/home/SupplyShockSimulator';
+import { RegulatoryAccreditationPavilion } from '../components/home/RegulatoryAccreditationPavilion';
+import { OperationalTelemetryRibbon } from '../components/home/OperationalTelemetryRibbon';
 import {
   ArrowRight,
   Package,
@@ -105,7 +108,7 @@ function SocialProofAvatars() {
             key={officer.id}
             className={styles.avatarSlot}
             style={{ zIndex: HEALTHCARE_OFFICERS.length - i }}
-            title={`${officer.name} — ${officer.role}`}
+            title={`${officer.name}: ${officer.role}`}
           >
             <img
               src={officer.image}
@@ -228,14 +231,14 @@ const PARTNER_LOGOS = [
 ];
 
 function PartnerLogoMarquee() {
-  // Duplicate for seamless 50% translateX loop — duplicates are aria-hidden
+  // Duplicate for seamless 50% translateX loop: duplicates are aria-hidden
   return (
     <div
       className={styles.partnerMarqueeViewport}
-      aria-label="Illustrative healthcare network — conceptual facility marks"
+      aria-label="Illustrative healthcare network: conceptual facility marks"
     >
       <div className={styles.partnerMarqueeTrack}>
-        {/* Primary items — accessible */}
+        {/* Primary items: accessible */}
         {PARTNER_LOGOS.map((logo) => (
           <div key={logo.id} className={styles.partnerMarqueeCard}>
             <div className={styles.partnerLogoEmblem}>{logo.renderMark()}</div>
@@ -245,7 +248,7 @@ function PartnerLogoMarquee() {
             </div>
           </div>
         ))}
-        {/* Duplicate set — hidden from accessibility tree */}
+        {/* Duplicate set: hidden from accessibility tree */}
         {PARTNER_LOGOS.map((logo) => (
           <div key={`dup-${logo.id}`} className={styles.partnerMarqueeCard} aria-hidden="true">
             <div className={styles.partnerLogoEmblem}>{logo.renderMark()}</div>
@@ -401,7 +404,7 @@ export function HomePage() {
       >
         <div className={styles.container}>
           <div className={styles.navRow}>
-            <Link to="/" className={styles.brand} aria-label={`${BRAND.name} — ${BRAND.category}`}>
+            <Link to="/" className={styles.brand} aria-label={`${BRAND.name}: ${BRAND.category}`}>
               <BrandMark size={34} />
               <span className={styles.brandName}>{BRAND.name}</span>
             </Link>
@@ -479,7 +482,7 @@ export function HomePage() {
               </div>
 
               <h1 className={styles.heroH1}>
-                Essential medicines. Available when they matter most.
+                Critical medicines delivered when seconds matter most.
               </h1>
 
               <p className={styles.heroLead}>
@@ -521,6 +524,9 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* ── Operational Telemetry Ribbon ── */}
+      <OperationalTelemetryRibbon />
+
       {/* ══════════════════════════════════════════
           SECTION 2: HIGHLIGHTS TRANSITION BAR
       ══════════════════════════════════════════ */}
@@ -548,6 +554,13 @@ export function HomePage() {
       </section>
 
 
+
+      {/* ── Live Supply Shock Simulator Section ── */}
+      <section id="simulator" style={{ padding: "48px 0", background: "var(--color-slate-900, #0f172a)" }} aria-label="Interactive Supply Shock Simulator">
+        <div className={styles.container}>
+          <SupplyShockSimulator />
+        </div>
+      </section>
 
       {/* ══════════════════════════════════════════
           SECTION 3: CORE CAPABILITIES
@@ -760,7 +773,7 @@ export function HomePage() {
                 </div>
                 <h4 className={styles.logisticsFeatureTitle}>Cold-Chain Monitoring</h4>
                 <p className={styles.logisticsFeatureDesc}>
-                  Strict temperature integrity monitoring (2°C – 8°C) for vaccines, insulins, and critical serums.
+                  Strict temperature integrity monitoring (2°C - 8°C) for vaccines, insulins, and critical serums.
                 </p>
               </div>
 
@@ -829,7 +842,7 @@ export function HomePage() {
                   <UserCheck size={20} className={styles.govIcon} aria-hidden="true" />
                   <div>
                     <strong>Role-Based Access Control</strong>
-                    <p>Users only access features their role permits — pharmacy staff, store operators, and medical directors work within clear clinical boundaries.</p>
+                    <p>Users only access features their role permits: pharmacy staff, store operators, and medical directors work within clear clinical boundaries.</p>
                   </div>
                 </div>
 
@@ -859,6 +872,13 @@ export function HomePage() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* ── International Regulatory Accreditation Pavilion ── */}
+      <section id="accreditation" className={styles.secNeutral} aria-label="International Regulatory Compliance">
+        <div className={styles.container}>
+          <RegulatoryAccreditationPavilion />
         </div>
       </section>
 
