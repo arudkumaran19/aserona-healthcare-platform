@@ -13,10 +13,11 @@ import { procurementApi } from "@/services/procurementApi";
 import { queryClient } from "@/app/queryClient";
 import type { WorkflowRun } from "@/types/workflow";
 import { useAuth } from "@/features/auth/AuthContext";
-// Phase 02 Stage E – viewport context hook
+// Phase 02 Stage E - viewport context hook
 import { useViewportContext } from "@/hooks/useViewportContext";
 import { ALL_SCENARIOS, getScenariosForRoles } from "./scenarios";
 import type { ChatMessage, ChatSession, SampleScenario } from "./types";
+import { getDynamicCognitivePhases } from "./cognitivePhases";
 import {
   createNewSession,
   generateSessionTitle,
@@ -104,7 +105,7 @@ const CoordinatorContext = createContext<CoordinatorContextValue | undefined>(un
 
 export function CoordinatorProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
-  // Phase 02 Stage E – capture active viewport context for coordinator
+  // Phase 02 Stage E - capture active viewport context for coordinator
   const viewportContext = useViewportContext();
   const userId = user?.userId ? String(user.userId) : undefined;
   const userRoles = user?.roles ?? [];
@@ -196,30 +197,27 @@ export function CoordinatorProvider({ children }: { children: ReactNode }) {
     };
   }, [isRunning]);
 
-  // Dynamic phase messages during execution
+  // Dynamic phase messages during execution based on real-time process context
   useEffect(() => {
     if (!isRunning) {
       setCurrentPhase("Ready");
       return;
     }
 
-    const phases = [
-      "Interpreting clinical intent & objectives...",
-      "Validating role authorizations & policy thresholds...",
-      "Delegating tasks to Inventory & Demand Specialists...",
-      "Calculating redistribution routes & supplier scoring...",
-      "Evaluating safety thresholds & compiling executive synthesis...",
-    ];
+    const dynamicPhases = getDynamicCognitivePhases(
+      lastPromptRef.current || "",
+      activeWorkflow?.workflowType || ""
+    );
 
     let step = 0;
-    setCurrentPhase(phases[0]);
+    setCurrentPhase(dynamicPhases[0].text);
     const phaseInterval = setInterval(() => {
-      step = (step + 1) % phases.length;
-      setCurrentPhase(phases[step]);
-    }, 2200);
+      step = (step + 1) % dynamicPhases.length;
+      setCurrentPhase(dynamicPhases[step].text);
+    }, 2400);
 
     return () => clearInterval(phaseInterval);
-  }, [isRunning]);
+  }, [isRunning, activeWorkflow?.workflowType]);
 
   // Session Actions
   const createSession = useCallback((customTitle?: string) => {
@@ -346,7 +344,7 @@ export function CoordinatorProvider({ children }: { children: ReactNode }) {
       "Policy & Safety Gate",
     ];
 
-    // Phase 3: available strategies — only from agent, never inferred from text
+    // Phase 3: available strategies: only from agent, never inferred from text
     let availableStrategies: string[] | undefined =
       parsedResult != null && Array.isArray(parsedResult.available_strategies) && parsedResult.available_strategies.length > 0
         ? (parsedResult.available_strategies as string[])
@@ -427,7 +425,7 @@ export function CoordinatorProvider({ children }: { children: ReactNode }) {
           workflowType,
           sessionId,
           messageId: userMsgId,
-          // Phase 02 Stage E – forward active screen context to the coordinator
+          // Phase 02 Stage E - forward active screen context to the coordinator
           viewportContext: viewportContext ?? undefined,
         });
 

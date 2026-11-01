@@ -29,3 +29,4 @@ export { OperationalAlertTimeline, type AlertTimelineEntry, type OperationalAler
 export { NextBestActionPanel, type NextBestActionItem, type NextBestActionPanelProps } from "./NextBestActionPanel";
 export { SupplyShockScenarioBuilder, type SupplyShockScenarioData, type SimulationDayDataPoint } from "./SupplyShockScenarioBuilder";
 export { NationalSupplyExchangeDashboard, type NationalSupplyExchangeData, type ExchangeSurplusOfferItem } from "./NationalSupplyExchangeDashboard";
+export { TelemetryChipGroup, VisualDiffBadge, CryptographicHmacRibbon } from "./TelemetryChipGroup";

@@ -299,7 +299,7 @@ export function ExpiryBatchTable({
               }}
             >
               <Clock size={12} color="#d97706" />
-              <span>Warning 31–60d:</span>
+              <span>Warning 31-60d:</span>
               <span
                 style={{
                   background: "#fef3c7",

@@ -44,7 +44,7 @@ export interface ChatSession {
   /** All workflow runs triggered in this session, in chronological order */
   workflows: WorkflowRun[];
   activeScenarioId?: string;
-  // Deprecated – kept for backwards-compat with persisted localStorage data
+  // Deprecated - kept for backwards-compat with persisted localStorage data
   activeWorkflowId?: string;
   activeWorkflow?: WorkflowRun | null;
 }

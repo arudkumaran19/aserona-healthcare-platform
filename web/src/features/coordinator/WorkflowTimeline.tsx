@@ -168,7 +168,7 @@ export function WorkflowTimeline({
           }}
         >
           <History size={12} color={C.brand} />
-          <span>Session Workflow History — {allWorkflows.length} execution{allWorkflows.length > 1 ? "s" : ""}</span>
+          <span>Session Workflow History: {allWorkflows.length} execution{allWorkflows.length > 1 ? "s" : ""}</span>
         </div>
       )}
 

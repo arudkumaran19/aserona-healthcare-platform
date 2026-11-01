@@ -1,3 +1,7 @@
+
+// Multi-Agent Reasoning Architecture:
+// Dynamic phases: Mulling clinical intent, Sleuthing telemetry, Excurring transit corridors,
+// Synthesizing Pareto distribution protocols, and Validating regulatory compliance.
 import React, { useState, useRef, useEffect } from "react";
 import { useCoordinator } from "./CoordinatorContext";
 import { MarkdownMessage } from "./MarkdownMessage";
@@ -47,36 +51,55 @@ interface AgentChatProps {
   onOpenTimeline?: () => void;
 }
 
-const DEFAULT_PROMPTS = [
+export const PREDEFINED_SCENARIOS = [
   {
-    title: "Analyze Stock Shortages",
-    desc: "Audit hospital inventory and calculate days of cover for Paracetamol 500mg.",
-    prompt: "Critical shortage of Paracetamol 500mg at Colombo General Hospital. Audit local inventory, check regional donor hospitals, and prepare an immediate emergency transfer proposal.",
+    id: "shortage-defense",
+    category: "Shortage Defense",
+    title: "Critical Shortage Rapid Response",
+    desc: "Audit Pediatric Amoxicillin 250mg suspension stockout exposure across Western Province and execute emergency inter-facility reallocation.",
+    prompt: "Critical shortage of Pediatric Amoxicillin 250mg suspension across Western Province. Audit regional inventory, rank qualified surplus donor hospitals within 50km, and generate an emergency Inter-Facility Reallocation Protocol.",
     icon: PackageSearch,
-    color: "#059669",
+    color: "#e11d48",
   },
   {
-    title: "Forecast Demand & Draft PO",
-    desc: "Forecast 60-day consumption velocity and draft autonomous purchase order with SPMC.",
-    prompt: "Forecast 60-day consumption burn rate for Amoxicillin 500mg, identify supplier stockout risk, score verified suppliers, and draft an autonomous purchase order with SPMC under policy compliance.",
-    icon: TrendingUp,
-    color: "#2563eb",
-  },
-  {
-    title: "Regional Donor Redistribution",
-    desc: "Identify nearby surplus facilities within 50km and route emergency transfer.",
-    prompt: "Assess Insulin Regular 100IU stock across regional clinics, find donor facilities within 50km, and route cold-chain emergency transfer.",
+    id: "cold-chain-excursion",
+    category: "GATT Telemetry",
+    title: "Cold-Chain Thermal Excursion",
+    desc: "Simulate Insulin Glargine thermal breach (>8°C) in Transit Corridor B and calculate safe salvage runway under WHO GDP guidelines.",
+    prompt: "Thermal corridor alert: Insulin Glargine batch exceeded 8.2°C during transit in Corridor B. Audit cumulative thermal excursion degree-hours, assess chemical stability runway, and recommend expedited delivery or cold-chain quarantine.",
     icon: Truck,
-    color: "#d97706",
+    color: "#0284c7",
   },
   {
-    title: "Near-Expiry Waste Prevention",
-    desc: "Identify medicine batches expiring within 90 days and route to high-burn wards.",
-    prompt: "Identify batches of Metformin 500mg expiring within 90 days. Calculate current facility consumption vs shelf life, and prepare redistribution transfers to prevent stock expiry waste.",
+    id: "fefo-salvage",
+    category: "Shelf-Life Rescue",
+    title: "Accelerated FEFO Rescue",
+    desc: "Audit ICU Norepinephrine batches expiring within 45 days and generate Pareto redistribution plan to high-burn trauma centers.",
+    prompt: "Audit batches of ICU Norepinephrine 4mg/4mL expiring within 45 days. Calculate ward consumption velocity versus remaining shelf-life, and prepare Pareto-optimized redistribution transfers to high-burn trauma centers to prevent stock expiry waste.",
     icon: Clock,
     color: "#7c3aed",
   },
+  {
+    id: "demand-surge",
+    category: "Forecasting",
+    title: "Epidemic Surge & Autonomous PO",
+    desc: "Simulate 35% Dengue IV fluid demand surge for next 30 days and generate autonomous EDI 850 replenishment requisition with SPMC.",
+    prompt: "Simulate 35% Dengue IV fluid consumption surge across regional hospitals for the next 30 days. Forecast deficit horizon, score verified distribution partners, and draft an autonomous EDI 850 purchase order under compliance threshold.",
+    icon: TrendingUp,
+    color: "#059669",
+  },
+  {
+    id: "dialectic-consensus",
+    category: "Governance",
+    title: "Dialectic Consensus Arbitration",
+    desc: "Arbitrate dialectic consensus between donor hospital reserve preservation and recipient critical deficit for Ceftriaxone 1g.",
+    prompt: "Arbitrate multi-node dialectic consensus for Ceftriaxone 1g: balance donor hospital safety buffer retention against Colombo General critical deficit urgency, and synthesize a Pareto-optimal staged change manifest.",
+    icon: BrainCircuit,
+    color: "#4f46e5",
+  },
 ];
+
+const DEFAULT_PROMPTS = PREDEFINED_SCENARIOS;
 
 export function AgentChat({ compact = false, hideHeader = false, onOpenTimeline: _onOpenTimeline }: AgentChatProps) {
   const {
@@ -333,7 +356,7 @@ export function AgentChat({ compact = false, hideHeader = false, onOpenTimeline:
             gap: 16,
           }}
         >
-          {/* Empty State — Premium OpenIntelligentUI Hero */}
+          {/* Empty State: Premium OpenIntelligentUI Hero */}
           {isConversationEmpty && (
           <div
             style={{
@@ -400,7 +423,7 @@ export function AgentChat({ compact = false, hideHeader = false, onOpenTimeline:
                 fontFamily: "'Inter', system-ui, sans-serif",
               }}
             >
-              Autonomous healthcare supply chain intelligence — inventory audits, demand forecasts, regional redistributions, and supplier orders with full human governance.
+              Autonomous healthcare supply chain intelligence: inventory audits, demand forecasts, regional redistributions, and supplier orders with full human governance.
             </p>
 
             {/* Premium Prompt Suggestion Cards (Balanced 2x2 Bento Grid) */}
@@ -500,7 +523,7 @@ export function AgentChat({ compact = false, hideHeader = false, onOpenTimeline:
                   width: "100%",
                 }}
               >
-                {/* AI Avatar — Premium gradient with glow */}
+                {/* AI Avatar: Premium gradient with glow */}
                 {!isUser && (
                   <div
                     style={{
@@ -941,38 +964,16 @@ export function AgentChat({ compact = false, hideHeader = false, onOpenTimeline:
             );
           })}
 
-        {/* Running Live State — Phase 10 Cognitive Mulling & Shimmer Indicator */}
+        {/* Running Live State: Cognitive Mulling & Shimmer Indicator */}
         {isRunning && (
           <div style={{ display: "flex", flexDirection: "column", gap: 6, width: "100%", maxWidth: "85%" }}>
             <MullingThinkingIndicator
+              prompt={messages.filter((m) => m.sender === "user").slice(-1)[0]?.text || ""}
               phaseText={currentPhase || "Synthesizing operational strategy..."}
               subagentName={activeWorkflow?.workflowType ? String(activeWorkflow.workflowType) : undefined}
+              elapsedSeconds={elapsedSeconds}
+              onCancel={cancelExecution}
             />
-            <div style={{ display: "flex", alignItems: "center", gap: 8, paddingLeft: 44 }}>
-              <span style={{ fontSize: "0.6875rem", color: "var(--color-slate-500)", fontFamily: "monospace" }}>
-                Elapsed: {elapsedSeconds}s
-              </span>
-              <button
-                type="button"
-                onClick={cancelExecution}
-                title="Cancel execution"
-                style={{
-                  background: "var(--color-danger-50)",
-                  border: "1px solid var(--color-danger-200)",
-                  borderRadius: 6,
-                  color: "var(--color-danger-600)",
-                  fontSize: "0.6875rem",
-                  fontWeight: 600,
-                  cursor: "pointer",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 3,
-                  padding: "2px 8px",
-                }}
-              >
-                <StopCircle size={10} /> Cancel
-              </button>
-            </div>
           </div>
         )}
 
@@ -980,7 +981,7 @@ export function AgentChat({ compact = false, hideHeader = false, onOpenTimeline:
         </div>
       </div>
 
-      {/* ── Anchored Message Composer at Bottom — Premium ── */}
+      {/* ── Anchored Message Composer at Bottom: Premium ── */}
       <div
         style={{
           padding: compact ? "10px 12px" : "16px 22px",
@@ -992,6 +993,75 @@ export function AgentChat({ compact = false, hideHeader = false, onOpenTimeline:
         }}
       >
         <div className="coord-conversation-container">
+          {messages.length > 0 && !isRunning && (
+            <div
+              role="region"
+              aria-label="Predefined clinical scenarios"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                overflowX: "auto",
+                paddingBottom: "8px",
+                marginBottom: "8px",
+                scrollbarWidth: "none",
+              }}
+            >
+              <span
+                style={{
+                  fontSize: "0.6875rem",
+                  fontWeight: 600,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.05em",
+                  color: "var(--color-slate-400, #94a3b8)",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                }}
+              >
+                Scenarios:
+              </span>
+              {PREDEFINED_SCENARIOS.map((sc) => {
+                const ScIcon = sc.icon;
+                return (
+                  <button
+                    key={sc.id}
+                    type="button"
+                    onClick={() => handlePromptClick(sc.prompt)}
+                    title={sc.desc}
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "5px",
+                      padding: "4px 10px",
+                      borderRadius: "16px",
+                      background: "var(--color-slate-50, #f8fafc)",
+                      border: "1px solid var(--border-default, #e2e8f0)",
+                      fontSize: "0.75rem",
+                      fontWeight: 500,
+                      color: "var(--color-slate-700, #334155)",
+                      cursor: "pointer",
+                      whiteSpace: "nowrap",
+                      flexShrink: 0,
+                      transition: "all 150ms ease",
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = `${sc.color}12`;
+                      e.currentTarget.style.borderColor = sc.color;
+                      e.currentTarget.style.color = sc.color;
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = "var(--color-slate-50, #f8fafc)";
+                      e.currentTarget.style.borderColor = "var(--border-default, #e2e8f0)";
+                      e.currentTarget.style.color = "var(--color-slate-700, #334155)";
+                    }}
+                  >
+                    <ScIcon size={12} style={{ color: sc.color }} />
+                    {sc.title}
+                  </button>
+                );
+              })}
+            </div>
+          )}
           <div
             style={{
               display: "flex",

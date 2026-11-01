@@ -426,7 +426,7 @@ export function SubAgentTelemetry({ workflow }: Props) {
             </div>
           ) : (
             <p style={{ fontSize: "0.6875rem", color: C.slate400, fontStyle: "italic", margin: 0 }}>
-              Healthcare rules passed — zero compliance violations detected.
+              Healthcare rules passed: zero compliance violations detected.
             </p>
           )}
         </AgentCard>

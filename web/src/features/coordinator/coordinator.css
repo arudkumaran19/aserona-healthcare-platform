@@ -1,5 +1,5 @@
 /* ============================================================
-   Aserona Coordinator Agent — Premium Component Styles
+   Aserona Coordinator Agent: Premium Component Styles
    OpenIntelligentUI-inspired visual language
    ============================================================ */
 
@@ -264,8 +264,9 @@
   max-width: calc(100vw - 24px);
   height: 580px;
   max-height: calc(100vh - 100px);
-  background: #fff;
-  border: 1px solid rgba(226, 232, 240, 0.8);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(226, 232, 240, 0.85);
   border-radius: 18px;
   box-shadow: 0 28px 56px rgba(15,23,42,0.18), 0 4px 8px rgba(15,23,42,0.08);
   display: flex;
@@ -361,14 +362,8 @@
 /* ── OpenIntelligentUI Chat Canvas ───────────────────────── */
 /* Mimics the premium dark dot-grid background from OpenIntelligentUI */
 .open-intelligent-canvas {
-  background-color: #f6f8fb;
-  background-image: radial-gradient(
-    circle,
-    rgba(148, 163, 184, 0.32) 1.1px,
-    transparent 1.1px
-  );
-  background-size: 22px 22px;
-  background-attachment: local;
+  background-color: #ffffff;
+  background-image: none;
 }
 
 /* ── Custom range slider ─────────────────────────────────── */
@@ -407,8 +402,8 @@ input[type="range"].coord-slider::-moz-range-thumb {
 
 /* ── Chat conversation container ─────────────────────────── */
 .coord-conversation-container {
-  max-width: 100%;
-  margin: 0;
+  max-width: 768px;
+  margin: 0 auto;
   width: 100%;
 }
 
@@ -669,3 +664,12 @@ input[type="range"].coord-slider::-moz-range-thumb {
 }
 .coord-typing-dot:nth-child(2) { animation-delay: 0.2s; }
 .coord-typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.animate-spin-slow {
+  animation: spin-slow 8s linear infinite;
+}

@@ -352,7 +352,7 @@ export function AdaptiveResponseRenderer({
       {!isUser && structuredUI?.response_metadata?.is_partial && (
         <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px]">
           <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-amber-600" />
-          <span>Notice: Partial operational response — some specialist metrics could not be verified from backend.</span>
+          <span>Notice: Partial operational response: some specialist metrics could not be verified from backend.</span>
         </div>
       )}
 

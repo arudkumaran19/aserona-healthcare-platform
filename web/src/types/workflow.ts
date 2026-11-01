@@ -63,7 +63,7 @@ export interface WorkflowRun {
   initiatedAt?: string;
 }
 
-// Phase 02 – Stage E: Viewport context payload forwarded from the React hook
+// Phase 02 - Stage E: Viewport context payload forwarded from the React hook
 // to the backend and onward to the agent service.
 // Note: optional fields use `string | null` to match the ViewportContext hook return type.
 export interface ViewportContextPayload {
@@ -89,7 +89,7 @@ export interface StartWorkflowRequest {
   shortageQuantity?: number;
   initiatorUserId?: string;
   additionalContext?: string;
-  /** Phase 02 Stage E – active screen context supplied to the CoordinatorAgent */
+  /** Phase 02 Stage E - active screen context supplied to the CoordinatorAgent */
   viewportContext?: ViewportContextPayload;
 }
 

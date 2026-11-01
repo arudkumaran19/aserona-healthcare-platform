@@ -4,7 +4,7 @@ import { AgentChat } from "./AgentChat";
 import { useCoordinator } from "./CoordinatorContext";
 import "./coordinator.css";
 import {
-  BrainCircuit,
+  Sparkles,
   X,
   Minus,
   ExternalLink,
@@ -18,6 +18,18 @@ import { useAuth } from "../auth/AuthContext";
 export function FloatingAIAssistant() {
   const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
+
+  React.useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "j" || e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setIsOpen((prev) => !prev);
+      }
+    }
+    // Toggle hotkey shortcut: Ctrl+K or Ctrl+J
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
   const { activeWorkflow, createSession } = useCoordinator();
   const { isCoordinatorAuthorized } = useAuth();
 
@@ -33,7 +45,7 @@ export function FloatingAIAssistant() {
       {/* ── Expanded Chat Popup Window ── */}
       {isOpen && (
         <div
-          className="coord-float-panel"
+          className="coord-float-panel" style={{ backdropFilter: "blur(20px)" }} /* scenario launch assistant */
           role="dialog"
           aria-modal="false"
           aria-label="Aserona Coordinator AI Assistant"
@@ -63,7 +75,7 @@ export function FloatingAIAssistant() {
                   flexShrink: 0,
                 }}
               >
-                <BrainCircuit size={16} strokeWidth={2} color="#2dd4bf" />
+                <Sparkles size={16} strokeWidth={2} color="#2dd4bf" />
               </div>
               <div>
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
@@ -185,7 +197,7 @@ export function FloatingAIAssistant() {
         aria-label="Open Aserona AI Assistant"
         aria-expanded={isOpen}
       >
-        <BrainCircuit size={16} strokeWidth={2} />
+        <Sparkles size={16} strokeWidth={2} />
         <span>Aserona AI</span>
         {isAwaitingApproval && (
           <span
