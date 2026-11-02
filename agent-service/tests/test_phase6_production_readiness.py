@@ -92,12 +92,12 @@ def test_non_clinical_boundary_intent_invariant():
     # Every intent is within sanctioned supply chain / assistant categories
     sanctioned_roots = {
         "AsnReceivingVerification", "AuditTrailQuery", "AutonomousProcurement",
-        "CatalogueQuery", "Clarification", "ColdChainMonitoring", "CombinedResolution",
-        "DemandForecast", "ExpiryAudit", "ExpiryRescue", "GeneralInquiry", "Greeting",
-        "InsufficientData", "InventoryAudit", "NationalSupplyExchange", "Neither",
+        "BatchRecallContainment", "CatalogueQuery", "Clarification", "ColdChainMonitoring", "CombinedResolution",
+        "DemandForecast", "EpidemicForesight", "ExpiryAudit", "ExpiryRescue", "FormularyEquivalence",
+        "GeneralInquiry", "Greeting", "InsufficientData", "InventoryAudit", "NationalSupplyExchange", "Neither",
         "NextBestAction", "OutOfDomain", "ProactiveRiskAnalysis", "ProcurementEvaluation",
         "RedistributionEvaluation", "RouteOptimization", "SafetyStockAnalysis",
-        "ShortageAnalysis", "StockRedistribution", "SupplyShockSimulation"
+        "ShortageAnalysis", "StockRedistribution", "SupplierRiskAssessment", "SupplyShockSimulation"
     }
     assert set(ALLOWED_INTENTS) == sanctioned_roots
 
