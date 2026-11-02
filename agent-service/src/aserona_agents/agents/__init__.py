@@ -10,15 +10,22 @@ from aserona_agents.agents.recall_containment_agent import RecallContainmentAgen
 from aserona_agents.agents.redistribution_agent import RedistributionAgent
 from aserona_agents.agents.supplier_risk_agent import DualSourcingSplit, SupplierRiskAgent, SupplierRiskEvaluation
 
+# Architectural Aliases
+ColdChainComplianceAgent = ColdChainAgent
+FormularyLogisticsAgent = FormularyAgent
+SupplierRiskIntelligenceAgent = SupplierRiskAgent
+
 __all__ = [
     "ColdChainAgent",
     "ColdChainAssessment",
+    "ColdChainComplianceAgent",
     "DemandShortageAgent",
     "DualSourcingSplit",
     "EpidemicForesightAgent",
     "EpidemicForesightBrief",
     "FormularyAgent",
     "FormularyRecommendation",
+    "FormularyLogisticsAgent",
     "InventoryAgent",
     "ProcurementValidationAgent",
     "RecallContainmentAgent",
@@ -26,5 +33,5 @@ __all__ = [
     "RedistributionAgent",
     "SupplierRiskAgent",
     "SupplierRiskEvaluation",
+    "SupplierRiskIntelligenceAgent",
 ]
-

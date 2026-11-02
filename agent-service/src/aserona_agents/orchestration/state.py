@@ -53,6 +53,11 @@ class CoordinatorState(TypedDict, total=False):
     redistribution_proposal: dict[str, Any] | None
     procurement_proposal: dict[str, Any] | None
     policy_validation: dict[str, Any] | None
+    cold_chain_assessment: dict[str, Any] | None
+    recall_containment_plan: dict[str, Any] | None
+    formulary_recommendation: dict[str, Any] | None
+    epidemic_foresight_brief: dict[str, Any] | None
+    supplier_risk_evaluation: dict[str, Any] | None
 
     # Stage 6: Evidence & Confidence Aggregation
     evidence_records: list[dict[str, Any]]
@@ -82,4 +87,3 @@ class CoordinatorState(TypedDict, total=False):
     delegation_depth: int
     retry_count: int
     errors: list[str]
-
