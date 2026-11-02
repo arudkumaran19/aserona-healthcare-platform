@@ -8,12 +8,13 @@ from aserona_agents.agents.inventory_agent import InventoryAgent
 from aserona_agents.agents.procurement_validation_agent import ProcurementValidationAgent
 from aserona_agents.agents.recall_containment_agent import RecallContainmentAgent, RecallContainmentPlan
 from aserona_agents.agents.redistribution_agent import RedistributionAgent
-from aserona_agents.agents.supplier_risk_agent import SupplierRiskAgent, SupplierRiskEvaluation
+from aserona_agents.agents.supplier_risk_agent import DualSourcingSplit, SupplierRiskAgent, SupplierRiskEvaluation
 
 __all__ = [
     "ColdChainAgent",
     "ColdChainAssessment",
     "DemandShortageAgent",
+    "DualSourcingSplit",
     "EpidemicForesightAgent",
     "EpidemicForesightBrief",
     "FormularyAgent",

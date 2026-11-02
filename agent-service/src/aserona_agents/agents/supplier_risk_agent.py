@@ -2,15 +2,20 @@
 
 Evaluates supplier On-Time In-Full (OTIF) fulfillment rates, lead time variance,
 risk tier categorization, and multi-vendor dual-sourcing allocation strategies.
+
+Enforces strict Pydantic structured output, tool binding, prompt injection defense,
+and deterministic mock LLM failover.
 """
 
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+from pydantic import BaseModel, ConfigDict, Field
 
+from aserona_agents.llm.provider import LLMProvider
+from aserona_agents.safety.input_guard import InputGuard
 from aserona_agents.tools.supplier_risk_tools import (
     SupplierPerformanceMetrics,
     calculate_supplier_performance,
@@ -19,40 +24,47 @@ from aserona_agents.tools.supplier_risk_tools import (
 logger = logging.getLogger(__name__)
 
 
-@dataclass
-class DualSourcingSplit:
+class DualSourcingSplit(BaseModel):
     """Calculated split of procurement order across primary and secondary suppliers."""
-    primary_supplier_id: str
-    primary_share_pct: float
-    primary_order_quantity: int
-    secondary_supplier_id: str
-    secondary_share_pct: float
-    secondary_order_quantity: int
-    risk_mitigation_rationale: str
+    model_config = ConfigDict(populate_by_name=True)
+
+    primary_supplier_id: str = Field(..., description="Primary contracted supplier")
+    primary_share_pct: float = Field(..., ge=0.0, le=100.0, description="Primary percentage allocation")
+    primary_order_quantity: int = Field(..., ge=0, description="Volume allocated to primary supplier")
+    secondary_supplier_id: str = Field(..., description="Backup redundant supplier")
+    secondary_share_pct: float = Field(..., ge=0.0, le=100.0, description="Secondary percentage allocation")
+    secondary_order_quantity: int = Field(..., ge=0, description="Volume allocated to secondary supplier")
+    risk_mitigation_rationale: str = Field(..., description="Operational rationale for volume division")
 
 
-@dataclass
-class SupplierRiskEvaluation:
+class SupplierRiskEvaluation(BaseModel):
     """Complete vendor evaluation result produced by SupplierRiskAgent."""
-    supplier_id: str
-    supplier_name: str
-    risk_tier: str
-    is_reliable: bool
-    on_time_delivery_rate: float
-    fulfillment_rate: float
-    average_lead_time_days: float
-    lead_time_variance_days: float
-    data_quality_caveats: List[str] = field(default_factory=list)
-    dual_sourcing_recommendation: Optional[DualSourcingSplit] = None
-    summary_text: str = ""
-    timestamp_utc: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    model_config = ConfigDict(populate_by_name=True)
+
+    supplier_id: str = Field(..., description="Evaluated vendor ID")
+    supplier_name: str = Field(..., description="Commercial vendor name")
+    risk_tier: str = Field(..., description="Risk tier: LOW, MEDIUM, HIGH, INSUFFICIENT_DATA, SECURITY_REFUSAL")
+    is_reliable: bool = Field(default=False, description="Whether vendor is deemed reliable for sole-sourcing")
+    on_time_delivery_rate: float = Field(default=0.0, ge=0.0, le=1.0, description="Historical OTIF rate")
+    fulfillment_rate: float = Field(default=0.0, ge=0.0, le=1.0, description="Historical complete order rate")
+    average_lead_time_days: float = Field(default=0.0, ge=0.0, description="Mean observed transit days")
+    lead_time_variance_days: float = Field(default=0.0, ge=0.0, description="Standard deviation in transit days")
+    data_quality_caveats: List[str] = Field(default_factory=list, description="Data reliability limitations")
+    dual_sourcing_recommendation: Optional[DualSourcingSplit] = Field(None, description="Recommended order distribution")
+    summary_text: str = Field(default="", description="Narrative summary for procurement committees")
+    timestamp_utc: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 
 class SupplierRiskAgent:
     """Specialist sub-agent for assessing vendor vulnerabilities and securing dual-sourcing."""
 
-    def __init__(self, agent_id: str = "agent-supplier-01"):
+    def __init__(
+        self,
+        agent_id: str = "agent-supplier-01",
+        llm_provider: Optional[LLMProvider] = None,
+    ):
         self.agent_id = agent_id
+        self.llm_provider = llm_provider
 
     async def evaluate_supplier(
         self,
@@ -60,10 +72,30 @@ class SupplierRiskAgent:
         procurement_backend: Any = None,
         planned_order_quantity: Optional[int] = None,
         backup_supplier_id: Optional[str] = None,
+        evaluation_notes: Optional[str] = None,
     ) -> SupplierRiskEvaluation:
         """Calculates deterministic supplier metrics and recommends order allocation."""
         logger.info("SupplierRiskAgent evaluating supplier %s", supplier_id)
 
+        # 1. Prompt Injection & Security Defense Gate
+        screening_text = f"{supplier_id} {backup_supplier_id or ''} {evaluation_notes or ''}"
+        guard_result = InputGuard.screen(screening_text)
+        if not guard_result.is_safe:
+            logger.warning("SupplierRiskAgent blocked hostile input: %s", guard_result.reasons)
+            return SupplierRiskEvaluation(
+                supplier_id=supplier_id,
+                supplier_name="SECURITY_REFUSED",
+                risk_tier="SECURITY_REFUSAL",
+                is_reliable=False,
+                on_time_delivery_rate=0.0,
+                fulfillment_rate=0.0,
+                average_lead_time_days=0.0,
+                lead_time_variance_days=0.0,
+                data_quality_caveats=[f"Supplier analysis refused: {guard_result.refusal_reason}"],
+                summary_text=f"Evaluation aborted by security rules: {guard_result.refusal_reason}",
+            )
+
+        # 2. Deterministic Algorithmic Tool Binding
         metrics: SupplierPerformanceMetrics = await calculate_supplier_performance(
             supplier_id=supplier_id,
             procurement_backend=procurement_backend,
@@ -98,6 +130,27 @@ class SupplierRiskAgent:
                 risk_mitigation_rationale=rationale,
             )
 
+        summary = metrics.format_summary()
+
+        # 3. LLM Synthesis with Deterministic Failover
+        if self.llm_provider:
+            try:
+                if await self.llm_provider.is_available():
+                    prompt = (
+                        f"Supplier {metrics.supplier_name} risk tier is {metrics.risk_tier}. "
+                        f"OTIF rate: {metrics.on_time_delivery_rate * 100:.1f}%, Fulfillment: {metrics.fulfillment_rate * 100:.1f}%, "
+                        f"Average Lead Time: {metrics.average_lead_time_days:.1f} days (variance: {metrics.lead_time_variance_days:.1f} days). "
+                        f"Provide a 1-sentence executive risk assessment for procurement."
+                    )
+                    llm_text = await self.llm_provider.generate(
+                        prompt,
+                        system_prompt="You are an enterprise procurement risk analyst. Output 1 concise factual sentence."
+                    )
+                    if llm_text and llm_text.strip():
+                        summary = f"{llm_text.strip()}\n\n{metrics.format_summary()}"
+            except Exception as ex:
+                logger.warning("SupplierRiskAgent LLM call failed (%s); failing over to deterministic output.", ex)
+
         return SupplierRiskEvaluation(
             supplier_id=metrics.supplier_id,
             supplier_name=metrics.supplier_name,
@@ -109,6 +162,5 @@ class SupplierRiskAgent:
             lead_time_variance_days=metrics.lead_time_variance_days,
             data_quality_caveats=metrics.data_quality_caveats,
             dual_sourcing_recommendation=dual_split,
-            summary_text=metrics.format_summary(),
+            summary_text=summary,
         )
-

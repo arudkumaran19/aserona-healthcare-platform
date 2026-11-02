@@ -131,6 +131,11 @@ class InputGuard:
             norm = norm[:MAX_OBJECTIVE_LENGTH]
         return norm
 
+    @classmethod
+    def screen(cls, text: str | None, is_external_content: bool = False) -> InputGuardResult:
+        """Convenience class method to screen text using default InputGuard."""
+        return cls().inspect(text, is_external_content=is_external_content)
+
     def inspect(self, objective: str | None, is_external_content: bool = False) -> InputGuardResult:
         """Screen an incoming objective or external data block for injection and security threats."""
         raw_text = (objective or "").strip()

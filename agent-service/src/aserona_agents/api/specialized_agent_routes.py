@@ -294,3 +294,4 @@ async def evaluate_supplier_risk(
         "summary_text": eval_result.summary_text,
         "timestamp_utc": eval_result.timestamp_utc,
     }
+

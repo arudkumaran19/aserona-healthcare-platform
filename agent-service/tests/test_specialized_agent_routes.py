@@ -131,3 +131,4 @@ def test_specialized_endpoint_unauthorized_rejection():
     # No headers provided
     response = client.post("/api/agents/cold-chain/evaluate", json=payload)
     assert response.status_code in (401, 403)
+
