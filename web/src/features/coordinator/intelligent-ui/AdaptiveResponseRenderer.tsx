@@ -25,6 +25,11 @@ import { NextBestActionPanel, type NextBestActionItem } from "./NextBestActionPa
 import { SupplyShockScenarioBuilder, type SupplyShockScenarioData } from "./SupplyShockScenarioBuilder";
 import { NationalSupplyExchangeDashboard, type NationalSupplyExchangeData } from "./NationalSupplyExchangeDashboard";
 import { DynamicOperationalCanvas } from "../dynamic-canvas/DynamicOperationalCanvas";
+import { ArrheniusStabilityGauge } from "../../../components/telemetry/ArrheniusStabilityGauge";
+import { RecallContainmentRadar } from "../../../components/interop/RecallContainmentRadar";
+import { EpidemicSurgeEnvelope } from "../../../components/telemetry/EpidemicSurgeEnvelope";
+import { ATCSubstitutionMatrix } from "../../../components/inventory/ATCSubstitutionMatrix";
+import { EcoLogisticsPill } from "../../../components/telemetry/EcoLogisticsPill";
 import type { DynamicCanvasDSL } from "../dynamic-canvas/dynamicCanvasTypes";
 import { Renderer as OpenUIRenderer } from "@openuidev/react-lang";
 import { aseronaOpenUILibrary } from "./openuiLibrary";
@@ -72,6 +77,11 @@ const ALLOWED_COMPONENTS = new Set([
   "SupplyShockScenarioBuilder",
   "NationalSupplyExchangeDashboard",
   "DynamicOperationalCanvas",
+  "ArrheniusStabilityGauge",
+  "RecallContainmentRadar",
+  "EpidemicSurgeEnvelope",
+  "ATCSubstitutionMatrix",
+  "EcoLogisticsPill",
 ]);
 
 interface AdaptiveResponseRendererProps {
@@ -501,6 +511,26 @@ export function AdaptiveResponseRenderer({
             <NationalSupplyExchangeDashboard
               data={structuredUI.component_props as NationalSupplyExchangeData}
             />
+          )}
+
+          {resolvedComponent === "ArrheniusStabilityGauge" && (
+            <ArrheniusStabilityGauge {...(structuredUI.component_props as any)} />
+          )}
+
+          {resolvedComponent === "RecallContainmentRadar" && (
+            <RecallContainmentRadar {...(structuredUI.component_props as any)} />
+          )}
+
+          {resolvedComponent === "EpidemicSurgeEnvelope" && (
+            <EpidemicSurgeEnvelope {...(structuredUI.component_props as any)} />
+          )}
+
+          {resolvedComponent === "ATCSubstitutionMatrix" && (
+            <ATCSubstitutionMatrix {...(structuredUI.component_props as any)} />
+          )}
+
+          {resolvedComponent === "EcoLogisticsPill" && (
+            <EcoLogisticsPill {...(structuredUI.component_props as any)} />
           )}
         </div>
       )}
