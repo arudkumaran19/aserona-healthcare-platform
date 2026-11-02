@@ -2,7 +2,7 @@
 
 Produces a validated `IntentDecision` from the user's natural-language objective
 using the configured LLM provider.  Falls back to `None` gracefully when the
-LLM is unavailable or returns invalid output — the caller must apply deterministic
+LLM is unavailable or returns invalid output  -  the caller must apply deterministic
 fallback routing in that case.
 
 Design constraints
@@ -58,7 +58,7 @@ ALLOWED_INTENTS: frozenset[str] = frozenset([
 ])
 
 # ---------------------------------------------------------------------------
-# Phase 3: Scope classifications — determine the operational boundary of a request
+# Phase 3: Scope classifications  -  determine the operational boundary of a request
 # ---------------------------------------------------------------------------
 
 ALLOWED_SCOPE_CLASSIFICATIONS: frozenset[str] = frozenset([
@@ -72,14 +72,14 @@ ALLOWED_SCOPE_CLASSIFICATIONS: frozenset[str] = frozenset([
     "OUT_OF_DOMAIN",
     # Request attempts security boundary violations
     "UNSAFE_REQUEST",
-    # Request meaning is ambiguous — multiple valid interpretations exist
+    # Request meaning is ambiguous  -  multiple valid interpretations exist
     "AMBIGUOUS_REQUEST",
 ])
 
 # Intents that map to partially-implemented (not-yet-operational) capabilities.
 # These must fail closed: the coordinator must never attempt execution.
 CAPABILITY_UNAVAILABLE_INTENTS: frozenset[str] = frozenset([
-    # supplier-risk scoring is partially implemented — gated until independently verified
+    # supplier-risk scoring is partially implemented  -  gated until independently verified
     # (no recognised intent maps to it yet; listed for future guard)
 ])
 

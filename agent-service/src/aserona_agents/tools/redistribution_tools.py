@@ -643,7 +643,7 @@ def execute_tool_with_logging(
 
 
 # ---------------------------------------------------------------------------
-# RedistributionToolClient – Feature-branch compatibility adapter
+# RedistributionToolClient - Feature-branch compatibility adapter
 # Lets redistribution_routes.py (feature/arudkumaran-procurement) use the
 # backend's /internal/tools/redistribution endpoint instead of direct DB.
 # ---------------------------------------------------------------------------

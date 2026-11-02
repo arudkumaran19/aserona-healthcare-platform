@@ -123,15 +123,15 @@ public static class SeedData
 			new DemoInventorySeed("VITC-DEMO", "CENTRAL", "DEMO-VITC-CENTRAL-001", 34, 36, -2, 0, 80, 180),
 
 			// ── Near-expiry batches (exercise the expiry page & shortage scan) ──
-			// Expires in 7 days – critical
+			// Expires in 7 days - critical
 			new DemoInventorySeed("AMOX-250", "EAST-HOSPITAL", "DEMO-AMOX-EAST-EXPIRING-007", 45, 45, 0, 0, 7, 270),
-			// Expires in 14 days – high alert (Amox 500mg, Kandy shortage-risk scenario)
+			// Expires in 14 days - high alert (Amox 500mg, Kandy shortage-risk scenario)
 			new DemoInventorySeed("AMOX-500", "KANDY-BASE", "DEMO-AMOX500-KANDY-EXPIRING-014", 35, 35, 0, 0, 14, 180),
-			// Expires in 15 days – high alert
+			// Expires in 15 days - high alert
 			new DemoInventorySeed("AZI-250", "CENTRAL", "DEMO-AZI-CENTRAL-EXPIRING-015", 30, 30, 0, 0, 15, 210),
-			// Expires in 30 days – warning
+			// Expires in 30 days - warning
 			new DemoInventorySeed("VITC-DEMO", "NORTH-CLINIC", "DEMO-VITC-NORTH-EXPIRING-030", 60, 60, 0, 0, 30, 200),
-			// Expires in 60 days – informational
+			// Expires in 60 days - informational
 			new DemoInventorySeed("CET-10", "KANDY-BASE", "DEMO-CET-KANDY-EXPIRING-060", 80, 80, 0, 0, 60, 180),
 			// Already expired batch (audit trail / history)
 			new DemoInventorySeed("IBU-200", "WEST-DISPENSARY", "DEMO-IBU-WEST-EXPIRED-000", 0, 20, -20, 0, -5, 400)
@@ -239,7 +239,7 @@ public static class SeedData
 		var ome      = db.Medicines.First(x => x.Code == "OME-20");
 		var vitc     = db.Medicines.First(x => x.Code == "VITC-DEMO");
 
-		// PO 1 – Approved (Paracetamol + Amoxicillin, Central)
+		// PO 1 - Approved (Paracetamol + Amoxicillin, Central)
 		db.PurchaseOrders.Add(new PurchaseOrder
 		{
 			Id = Po1Id, SupplierId = Supplier1Id, FacilityId = CentralFacilityId,
@@ -252,7 +252,7 @@ public static class SeedData
 			}
 		});
 
-		// PO 2 – PendingApproval (Ibuprofen, East Hospital)
+		// PO 2 - PendingApproval (Ibuprofen, East Hospital)
 		db.PurchaseOrders.Add(new PurchaseOrder
 		{
 			Id = Po2Id, SupplierId = Supplier2Id, FacilityId = EastHospitalFacilityId,
@@ -264,7 +264,7 @@ public static class SeedData
 			}
 		});
 
-		// PO 3 – Received (Azithromycin, North Clinic)
+		// PO 3 - Received (Azithromycin, North Clinic)
 		db.PurchaseOrders.Add(new PurchaseOrder
 		{
 			Id = Po3Id, SupplierId = Supplier3Id, FacilityId = NorthClinicFacilityId,
@@ -276,7 +276,7 @@ public static class SeedData
 			}
 		});
 
-		// PO 4 – Draft (Omeprazole + Vitamin C, Central)
+		// PO 4 - Draft (Omeprazole + Vitamin C, Central)
 		db.PurchaseOrders.Add(new PurchaseOrder
 		{
 			Id = Po4Id, SupplierId = Supplier4Id, FacilityId = CentralFacilityId,
@@ -289,7 +289,7 @@ public static class SeedData
 			}
 		});
 
-		// PO 5 – Rejected (Paracetamol, West Dispensary)
+		// PO 5 - Rejected (Paracetamol, West Dispensary)
 		db.PurchaseOrders.Add(new PurchaseOrder
 		{
 			Id = Po5Id, SupplierId = Supplier1Id, FacilityId = WestDispensaryFacilityId,
@@ -301,12 +301,12 @@ public static class SeedData
 			}
 		});
 
-		// PO 6 – RevisionRequired (Amoxicillin + Azithromycin, East Hospital)
+		// PO 6 - RevisionRequired (Amoxicillin + Azithromycin, East Hospital)
 		db.PurchaseOrders.Add(new PurchaseOrder
 		{
 			Id = Po6Id, SupplierId = Supplier2Id, FacilityId = EastHospitalFacilityId,
 			Status = PurchaseOrderStatus.RevisionRequired,
-			RequestedAt = now.AddDays(-6), RevisionReason = "Quantities must be adjusted — reduce Azithromycin by 50 units",
+			RequestedAt = now.AddDays(-6), RevisionReason = "Quantities must be adjusted  -  reduce Azithromycin by 50 units",
 			Items = new List<PurchaseOrderItem>
 			{
 				new() { Id = Guid.NewGuid(), MedicineId = amox.Id, RequestedQuantity = 100, UnitPrice = 3.50m },

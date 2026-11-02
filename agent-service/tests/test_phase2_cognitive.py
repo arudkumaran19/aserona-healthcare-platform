@@ -79,7 +79,7 @@ class TestMultilingualEntities:
 
 class TestDisambiguationEngine:
     def test_exact_strength_no_ambiguity(self):
-        """User says '200 mg' explicitly — no clarification needed."""
+        """User says '200 mg' explicitly  -  no clarification needed."""
         result = DisambiguationEngine.check_medicine_ambiguity(
             "Ibuprofen 200 mg",
             "How much stock do we have of Ibuprofen 200 mg at Central Facility?",
@@ -88,7 +88,7 @@ class TestDisambiguationEngine:
         assert result is None
 
     def test_canonical_medicine_no_ambiguity(self):
-        """Resolved canonical name already has a strength — no clarification needed."""
+        """Resolved canonical name already has a strength  -  no clarification needed."""
         result = DisambiguationEngine.check_medicine_ambiguity(
             "Amoxicillin 250 mg",
             "Check amoxicillin at Kandy",
@@ -97,7 +97,7 @@ class TestDisambiguationEngine:
         assert result is None
 
     def test_generic_name_triggers_disambiguation(self):
-        """Generic name with no strength — must return a ClarificationState."""
+        """Generic name with no strength  -  must return a ClarificationState."""
         result = DisambiguationEngine.check_medicine_ambiguity(
             "amoxicillin",
             "Check amoxicillin stock at Kandy",

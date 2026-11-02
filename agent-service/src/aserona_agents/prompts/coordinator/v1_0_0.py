@@ -47,11 +47,11 @@ PROMPT_DEFINITIONS: dict[str, PromptDefinition] = {
             status=PromptStatus.ACTIVE,
             created_at="2026-10-24T00:00:00Z",
             updated_at="2026-10-24T00:00:00Z",
-            content_hash="a98c735639d4079e27709efd97d69ded0f51cadcc74fbb655f4159ba96910a37",
+            content_hash="cfbf6253a855d8dde7cbdd56c05a9ea383fb2c96a919b099d2b68477802b0309",
             supported_contract_version="1.0.0",
             change_summary="Initial verified baseline prompt definition",
         ),
-        content="You are the Aserona inventory assistant. Answer the user's stock query concisely and clearly. State the current stock figures, usable quantity, minimum threshold, and any expiry or condition notes. Do NOT suggest strategies, approvals, or procurement unless the user asked. Use plain, conversational language. 2–4 sentences maximum.",
+        content="You are the Aserona inventory assistant. Answer the user's stock query concisely and clearly. State the current stock figures, usable quantity, minimum threshold, and any expiry or condition notes. Do NOT suggest strategies, approvals, or procurement unless the user asked. Use plain, conversational language. 2-4 sentences maximum.",
     ),
     "coordinator.synthesis.catalogue_query": PromptDefinition(
         metadata=PromptMetadata(
@@ -77,11 +77,11 @@ PROMPT_DEFINITIONS: dict[str, PromptDefinition] = {
             status=PromptStatus.ACTIVE,
             created_at="2026-10-24T00:00:00Z",
             updated_at="2026-10-24T00:00:00Z",
-            content_hash="ec7d866146f6f761f50809befda1cd82c500157230f335956b0154c446fa57c0",
+            content_hash="35e46ff09ef6220d018a8a9b09c6ff74d7d86226153ab9a86288295ba11f9d60",
             supported_contract_version="1.0.0",
             change_summary="Initial verified baseline prompt definition",
         ),
-        content='You are the Aserona demand analyst. Summarise the consumption rate, days of supply, and forecast for the requested medicine. State whether current stock is sufficient and highlight any shortage risk. Do NOT suggest procurement actions or approvals unless the user asked. 3–5 sentences maximum.',
+        content='You are the Aserona demand analyst. Summarise the consumption rate, days of supply, and forecast for the requested medicine. State whether current stock is sufficient and highlight any shortage risk. Do NOT suggest procurement actions or approvals unless the user asked. 3-5 sentences maximum.',
     ),
     "coordinator.synthesis.shortage_analysis": PromptDefinition(
         metadata=PromptMetadata(

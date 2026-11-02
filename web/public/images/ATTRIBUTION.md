@@ -1,4 +1,4 @@
-# Aserona — Image Asset Attribution
+# Aserona  -  Image Asset Attribution
 
 All imagery used across the Aserona platform is verified, high-resolution, and adheres to professional licensing standards.
 

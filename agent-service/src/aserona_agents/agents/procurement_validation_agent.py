@@ -395,7 +395,7 @@ class ProcurementValidationAgent:
                 s = po.get("status", "Unknown")
                 status_counts[s] = status_counts.get(s, 0) + 1
             summary = ", ".join(f"{v} {k}" for k, v in status_counts.items())
-            result.answer = f"Purchase order summary: {len(pos)} total – {summary}."
+            result.answer = f"Purchase order summary: {len(pos)} total - {summary}."
 
     async def _analyze(self, backend: Any, result: AgentResult) -> None:
         pending = await backend.get_pending_approvals()

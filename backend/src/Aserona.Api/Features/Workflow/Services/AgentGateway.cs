@@ -144,7 +144,7 @@ public sealed class AgentGateway : IAgentGateway
                 parametersDict["user_id"] = workflowRun.InitiatedByUserId.Value.ToString();
             }
 
-            // Phase 02 Stage E – extract viewport_context from params dict before building payload
+            // Phase 02 Stage E - extract viewport_context from params dict before building payload
             object? viewportContextPayload = null;
             if (parametersDict.TryGetValue("viewport_context", out var vcRaw) && vcRaw is not null)
             {
@@ -424,7 +424,7 @@ public sealed class AgentGateway : IAgentGateway
                     }
                 }
             }
-            catch { catalogueLines.AppendLine("| (data unavailable — backend offline) | | | | |"); }
+            catch { catalogueLines.AppendLine("| (data unavailable  -  backend offline) | | | | |"); }
 
             planSteps.Add("Step 1: [Inventory Specialist] Retrieve all medicine records and aggregate stock balances across facilities");
             planSteps.Add("Step 2: [Coordinator] Format catalogue with totals");
@@ -510,7 +510,7 @@ public sealed class AgentGateway : IAgentGateway
             string advice = projectedDeficit > 0
                 ? "DEFICIT IMMINENT: Replenishment via inter-facility transfer or procurement recommended to prevent stockout."
                 : usableStock < minStock
-                ? "CRITICAL BUFFER: Usable stock is below safety threshold — monitor consumption and prepare order."
+                ? "CRITICAL BUFFER: Usable stock is below safety threshold  -  monitor consumption and prepare order."
                 : "STOCK ADEQUATE: Maintain standard inventory monitoring.";
 
             recommendation = $"DEMAND & SHORTAGE PROJECTION: Average consumption velocity for {medicineName} at {facilityName} is {dailyBurnRate:F1} {unit}/day. Available stock ({usableStock:F0} {unit}) yields {daysOfSupply:F1} days of supply. Forecast {horizonDays}-day demand is {forecastDemand:F0} {unit} (projected deficit: {projectedDeficit:F0} {unit}). Recommended next step: {advice}";

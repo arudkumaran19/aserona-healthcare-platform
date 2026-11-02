@@ -318,7 +318,7 @@ public sealed class WorkflowService : IWorkflowService
                 normalizedObj, @"(\d+)\s*(mg|g|mcg|iu|ml)", "$1 $2");
             var meds = await _db.Medicines.AsNoTracking().ToListAsync(cancellationToken);
             
-            // 1. Exact full-name match (both sides normalised) – preserves strength identity
+            // 1. Exact full-name match (both sides normalised) - preserves strength identity
             Medicine? matched = meds.FirstOrDefault(m =>
             {
                 var mNorm = System.Text.RegularExpressions.Regex.Replace(
@@ -621,7 +621,7 @@ public sealed class WorkflowService : IWorkflowService
             : new Dictionary<string, object>();
         if (!string.IsNullOrWhiteSpace(userRole)) runContextDict["user_role"] = userRole;
         if (userId.HasValue) runContextDict["user_id"] = userId.Value.ToString();
-        // Phase 02 Stage E – embed viewport context so AgentGateway can forward it
+        // Phase 02 Stage E - embed viewport context so AgentGateway can forward it
         if (request.ViewportContext is not null)
         {
             runContextDict["viewport_context"] = new

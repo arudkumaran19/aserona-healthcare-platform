@@ -154,7 +154,7 @@ class MultilingualEngine:
 
         # Only apply transliteration/translation mapping if input is non-English or code-switched
         if lang != "en":
-            # 1. Medicine resolution — search the original text (preserving Unicode chars) with
+            # 1. Medicine resolution  -  search the original text (preserving Unicode chars) with
             # UNICODE flag so that Unicode word chars are matched correctly.
             for pattern, canonical_name in cls.MEDICINE_MAP:
                 if re.search(pattern, text, re.IGNORECASE | re.UNICODE):

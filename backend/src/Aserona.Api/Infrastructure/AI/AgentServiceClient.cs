@@ -143,7 +143,7 @@ public sealed class AgentServiceClient
     /// <summary>
     /// Runs the inventory agent for a given action. Inventory vertical proxy.
     /// Returns the raw JSON payload from the agent, or null when the service is
-    /// unconfigured, unreachable, or refuses – same safe-failure semantics.
+    /// unconfigured, unreachable, or refuses - same safe-failure semantics.
     /// </summary>
     public async Task<System.Text.Json.JsonElement?> RunInventoryAgentAsync(
         object request,

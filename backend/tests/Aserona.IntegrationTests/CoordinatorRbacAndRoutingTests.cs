@@ -20,7 +20,7 @@ using Xunit;
 ///   2. MedicinesController / InventoryController AddMedicineAndExpiry policy
 ///   3. WorkflowService in-process role-scoping enforcement (access-denied short-circuits)
 ///   4. WorkflowService non-shortage routing invariant (ambiguous / out-of-domain must not silently
-///      become ShortageAnalysis — the most critical routing regression guard)
+///      become ShortageAnalysis  -  the most critical routing regression guard)
 /// </summary>
 public class CoordinatorRbacAndRoutingTests : IClassFixture<DemandApiFactory>
 {
@@ -33,7 +33,7 @@ public class CoordinatorRbacAndRoutingTests : IClassFixture<DemandApiFactory>
     public CoordinatorRbacAndRoutingTests(DemandApiFactory factory) => _factory = factory;
 
     // -----------------------------------------------------------------------
-    // 1. Coordinator RBAC — HTTP layer
+    // 1. Coordinator RBAC  -  HTTP layer
     // -----------------------------------------------------------------------
 
     [Fact]
@@ -101,7 +101,7 @@ public class CoordinatorRbacAndRoutingTests : IClassFixture<DemandApiFactory>
     }
 
     // -----------------------------------------------------------------------
-    // 2. Add-Medicine and Expiry Management RBAC — HTTP layer
+    // 2. Add-Medicine and Expiry Management RBAC  -  HTTP layer
     // -----------------------------------------------------------------------
 
     [Theory]
@@ -271,7 +271,7 @@ public class CoordinatorRbacAndRoutingTests : IClassFixture<DemandApiFactory>
     //    silently fall through to ShortageAnalysis.
     //    Note: The agent service (Python sidecar) is not available during
     //    integration tests, so the result may be "AgentFailure" when the
-    //    coordinator cannot reach the agent gateway. That is acceptable —
+    //    coordinator cannot reach the agent gateway. That is acceptable  - 
     //    what is NOT acceptable is silently routing to "ShortageAnalysis".
     // -----------------------------------------------------------------------
 
@@ -599,7 +599,7 @@ public class CoordinatorRbacAndRoutingTests : IClassFixture<DemandApiFactory>
         var adminClient = _factory.CreateClientAs(Constants.Roles.Admin);
         var directAccessResponse = await adminClient.GetAsync($"/api/workflows/session/{sessionId}");
 
-        // Administrator access is NOT automatic — must be 403 Forbidden
+        // Administrator access is NOT automatic  -  must be 403 Forbidden
         directAccessResponse.StatusCode.Should().Be(HttpStatusCode.Forbidden);
         var content = await directAccessResponse.Content.ReadAsStringAsync();
         content.Should().Contain("ACCESS_DENIED");

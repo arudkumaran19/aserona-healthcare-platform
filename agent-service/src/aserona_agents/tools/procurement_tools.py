@@ -61,7 +61,7 @@ class ProcurementBackend:
         return headers
 
     # ------------------------------------------------------------------
-    # READ – Purchase Orders
+    # READ - Purchase Orders
     # ------------------------------------------------------------------
 
     async def get_purchase_orders(
@@ -107,7 +107,7 @@ class ProcurementBackend:
         return await self.get_purchase_orders(status="PendingApproval")
 
     # ------------------------------------------------------------------
-    # READ – Suppliers
+    # READ - Suppliers
     # ------------------------------------------------------------------
 
     async def get_suppliers(
@@ -160,7 +160,7 @@ class ProcurementBackend:
             ) from error
 
     # ------------------------------------------------------------------
-    # READ – Inventory & Medicines (for replenishment and stock checks)
+    # READ - Inventory & Medicines (for replenishment and stock checks)
     # ------------------------------------------------------------------
 
     async def get_inventory(
@@ -212,7 +212,7 @@ class ProcurementBackend:
             ) from error
 
     # ------------------------------------------------------------------
-    # READ – Policy / Validation
+    # READ - Policy / Validation
     # ------------------------------------------------------------------
 
     async def get_authorization_rules(self) -> list[dict[str, Any]]:
@@ -256,7 +256,7 @@ class ProcurementBackend:
             ) from error
 
     # ------------------------------------------------------------------
-    # WRITE – Approval workflow (guarded mutations)
+    # WRITE - Approval workflow (guarded mutations)
     # ------------------------------------------------------------------
 
     async def approve_purchase_order(self, po_id: str) -> dict[str, Any]:
@@ -302,7 +302,7 @@ class ProcurementBackend:
             ) from error
 
     # ------------------------------------------------------------------
-    # WRITE – Deliveries & Inventory Receiving
+    # WRITE - Deliveries & Inventory Receiving
     # ------------------------------------------------------------------
 
     async def get_delivery(self, po_id: str) -> dict[str, Any] | None:

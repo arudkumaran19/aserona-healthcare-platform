@@ -111,7 +111,7 @@ async def test_coordinator_paracetamol_colombo_analysis():
     assert "Paracetamol 500" in inv["medicine"]  # normalised: 500 mg or 500mg both match
     assert "Colombo General Hospital" in inv["facility"]
     assert dem["daily_consumption_rate"] == 20.0
-    # Plan steps may use "500mg" or "500 mg" — either is correct
+    # Plan steps may use "500mg" or "500 mg"  -  either is correct
     assert any(
         ("Paracetamol 500" in step or "Paracetamol" in step) and "Colombo General Hospital" in step
         for step in result["plan"]
@@ -234,7 +234,7 @@ async def test_simple_stock_query_does_not_trigger_shortage_workflow():
         objective="What is the current stock of Paracetamol 500 mg?",
     )
 
-    # Must classify as InventoryAudit — NOT ShortageAnalysis
+    # Must classify as InventoryAudit  -  NOT ShortageAnalysis
     assert result["intent"] == "InventoryAudit", (
         f"Expected InventoryAudit but got {result['intent']!r}. "
         "Simple factual stock queries must not trigger the full shortage workflow."

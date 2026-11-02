@@ -862,7 +862,7 @@ class CoordinatorWorkflow:
         # ── Stage D: Detect script / language ──
         detected_lang = MultilingualEngine.detect_language(clean_objective)
         state["language_detected"] = detected_lang
-        # Stage I: Observability – language detection event
+        # Stage I: Observability - language detection event
         logger.info(
             "COGNITIVE_EVENT event=lang_detected lang=%s session_id=%s",
             detected_lang,
@@ -1013,7 +1013,7 @@ class CoordinatorWorkflow:
         # ── Stage F: Compound Intent Decomposer ──
         if CompoundIntentDecomposer.is_compound(clean_objective) and not is_apply_strategy and not selected_strategy:
             subtasks = CompoundIntentDecomposer.decompose(clean_objective, entities)
-            # Stage I: Observability – compound intent detected
+            # Stage I: Observability - compound intent detected
             logger.info(
                 "COGNITIVE_EVENT event=compound_intent_detected sub_task_count=%d intents=%s session_id=%s",
                 len(subtasks),
@@ -1144,7 +1144,7 @@ class CoordinatorWorkflow:
 
                     "final_recommendation": (
 
-                        f"**{_cap_name}** — This capability is on the Aserona roadmap but is not yet operational. "
+                        f"**{_cap_name}**  -  This capability is on the Aserona roadmap but is not yet operational. "
 
                         f"{_cap_msg}"
 
@@ -2705,7 +2705,7 @@ class CoordinatorWorkflow:
 
                 f"(Scanned {total_batches_scanned} total batches). "
 
-                f"Critical (≤30 days): {critical_count} | Warning (31–60 days): {warning_count} | Notice (61–{window_days} days): {notice_count}."
+                f"Critical (≤30 days): {critical_count} | Warning (31-60 days): {warning_count} | Notice (61-{window_days} days): {notice_count}."
 
             )
 
@@ -3101,7 +3101,7 @@ class CoordinatorWorkflow:
 
             elif requested_has_strength:
 
-                # Strength was specified but no exact DB match — report NOT_FOUND honestly
+                # Strength was specified but no exact DB match  -  report NOT_FOUND honestly
 
                 logger.warning(
 
@@ -3311,7 +3311,7 @@ class CoordinatorWorkflow:
 
 
 
-        # 2. Grounded Fallbacks — only when backend was unavailable (stock_on_hand still None)
+        # 2. Grounded Fallbacks  -  only when backend was unavailable (stock_on_hand still None)
 
         lower_med = medicine.lower()
 
@@ -3339,7 +3339,7 @@ class CoordinatorWorkflow:
 
                             f"Medicine '{medicine}' is not registered in the catalogue at {facility}. "
 
-                            f"Cannot retrieve stock — please verify the medicine name and strength."
+                            f"Cannot retrieve stock  -  please verify the medicine name and strength."
 
                         ),
 
@@ -3375,7 +3375,7 @@ class CoordinatorWorkflow:
 
                                 f"Medicine '{medicine}' is not registered in the catalogue at {facility}. "
 
-                                f"Cannot retrieve stock — please verify the medicine name and strength."
+                                f"Cannot retrieve stock  -  please verify the medicine name and strength."
 
                             ),
 
@@ -3415,7 +3415,7 @@ class CoordinatorWorkflow:
 
                                 f"Medicine '{medicine}' is not registered in the catalogue at {facility}. "
 
-                                f"Cannot retrieve stock — please verify the medicine name and strength."
+                                f"Cannot retrieve stock  -  please verify the medicine name and strength."
 
                             ),
 
@@ -3477,7 +3477,7 @@ class CoordinatorWorkflow:
 
                                 f"Medicine '{medicine}' is not registered in the catalogue at {facility}. "
 
-                                f"Cannot retrieve stock — please verify the medicine name and strength."
+                                f"Cannot retrieve stock  -  please verify the medicine name and strength."
 
                             ),
 
@@ -4569,7 +4569,7 @@ class CoordinatorWorkflow:
 
                 lines = [
 
-                    f"**Expiry Audit — Next {window_days} Days** ({total_expiring} batches expiring across all facilities):\n",
+                    f"**Expiry Audit  -  Next {window_days} Days** ({total_expiring} batches expiring across all facilities):\n",
 
                 ]
 
@@ -4605,7 +4605,7 @@ class CoordinatorWorkflow:
 
                 lines.append(
 
-                    f"\n**Summary Breakdown:** Critical (≤30d): {critical_count} | Warning (31–60d): {warning_count} | Notice (61–{window_days}d): {notice_count}"
+                    f"\n**Summary Breakdown:** Critical (≤30d): {critical_count} | Warning (31-60d): {warning_count} | Notice (61-{window_days}d): {notice_count}"
 
                 )
 
@@ -4708,7 +4708,7 @@ class CoordinatorWorkflow:
 
             if inv.get("not_found"):
 
-                full_rec = inv.get("agent_findings") or f"Medicine '{inv.get('medicine', 'the requested medicine')}' is not registered in the catalogue at {inv.get('facility', 'the facility')}. Cannot retrieve stock — please verify the medicine name and strength."
+                full_rec = inv.get("agent_findings") or f"Medicine '{inv.get('medicine', 'the requested medicine')}' is not registered in the catalogue at {inv.get('facility', 'the facility')}. Cannot retrieve stock  -  please verify the medicine name and strength."
 
                 requires_approval = False
 
@@ -4744,7 +4744,7 @@ class CoordinatorWorkflow:
 
                 status_note = (
 
-                    f"⚠️ This is **below the minimum threshold of {min_thr:g} {unit_lbl}s** — a restocking action may be warranted."
+                    f"⚠️ This is **below the minimum threshold of {min_thr:g} {unit_lbl}s**  -  a restocking action may be warranted."
 
                     if status == "CRITICAL_DEFICIT"
 
@@ -4766,7 +4766,7 @@ class CoordinatorWorkflow:
 
                         f" The earliest batch expires in **{exp_days} days**"
 
-                        + (" — consider FEFO rotation." if exp_days < 60 else ".")
+                        + ("  -  consider FEFO rotation." if exp_days < 60 else ".")
 
                     )
 
@@ -4872,7 +4872,7 @@ class CoordinatorWorkflow:
 
                 if deficit > 0:
 
-                    risk_note = f" At this rate, a **deficit of {deficit:g} {unit_lbl}s** is projected over the next {horizon} days — consider replenishment."
+                    risk_note = f" At this rate, a **deficit of {deficit:g} {unit_lbl}s** is projected over the next {horizon} days  -  consider replenishment."
 
                 else:
 
@@ -4916,25 +4916,25 @@ class CoordinatorWorkflow:
 
                 full_rec = state.get("final_recommendation") or (
 
-                    "Hello! I am your **Aserona Clinical Supply Coordinator** — your AI-powered assistant "
+                    "Hello! I am your **Aserona Clinical Supply Coordinator**  -  your AI-powered assistant "
 
                     "for healthcare supply chain operations.\n\n"
 
                     "**What I can help you with:**\n"
 
-                    "- 📦 **Inventory Audit** — check current stock levels and batch status for any medicine at any facility\n"
+                    "- 📦 **Inventory Audit**  -  check current stock levels and batch status for any medicine at any facility\n"
 
-                    "- 📊 **Demand Forecast** — calculate consumption rates, days-of-supply remaining, and shortage risk\n"
+                    "- 📊 **Demand Forecast**  -  calculate consumption rates, days-of-supply remaining, and shortage risk\n"
 
-                    "- 🚫 **Expiry Audit** — scan all batches expiring within a specified time window across all facilities\n"
+                    "- 🚫 **Expiry Audit**  -  scan all batches expiring within a specified time window across all facilities\n"
 
-                    "- 🔍 **Shortage Analysis** — full shortage investigation with redistribution and procurement options\n"
+                    "- 🔍 **Shortage Analysis**  -  full shortage investigation with redistribution and procurement options\n"
 
-                    "- 🔄 **Stock Redistribution** — evaluate and execute inter-facility transfers with human approval\n"
+                    "- 🔄 **Stock Redistribution**  -  evaluate and execute inter-facility transfers with human approval\n"
 
-                    "- 💳 **Procurement** — multi-criteria supplier scoring and draft purchase orders with dual approval\n"
+                    "- 💳 **Procurement**  -  multi-criteria supplier scoring and draft purchase orders with dual approval\n"
 
-                    "- 📄 **Medicine Catalogue** — view all registered medicines and stock levels across facilities\n\n"
+                    "- 📄 **Medicine Catalogue**  -  view all registered medicines and stock levels across facilities\n\n"
 
                     "Just describe what you need and I'll route it to the right specialist. What would you like to check today?"
 

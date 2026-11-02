@@ -1,4 +1,4 @@
-"""Validation tools — thin adapter over the backend's policy-validation
+"""Validation tools  -  thin adapter over the backend's policy-validation
 endpoints for use by the procurement agent.
 
 These are separated from procurement_tools.py because they map to the
