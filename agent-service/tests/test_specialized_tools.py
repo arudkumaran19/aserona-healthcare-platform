@@ -240,3 +240,4 @@ def test_optimize_route_milk_run_empty() -> None:
     result = optimize_route_milk_run([])
     assert result.total_co2e_kg == 0.0
     assert result.consolidation_applied is False
+

@@ -43,3 +43,4 @@ describe('ArrheniusStabilityGauge', () => {
     expect(screen.getByText('180.0')).toBeInTheDocument();
   });
 });
+

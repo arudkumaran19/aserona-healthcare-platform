@@ -66,3 +66,4 @@ __all__ = [
     "CarbonFootprintResult",
     "ConsolidatedMilkRunLeg",
 ]
+

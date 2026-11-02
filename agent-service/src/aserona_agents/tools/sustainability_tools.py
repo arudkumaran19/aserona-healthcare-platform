@@ -118,3 +118,4 @@ def optimize_route_milk_run(
         consolidation_applied=len(individual_transfer_legs) > 1,
         diagnostic_notes=notes
     )
+

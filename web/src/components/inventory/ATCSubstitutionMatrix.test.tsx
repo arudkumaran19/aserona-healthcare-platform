@@ -44,3 +44,4 @@ describe('ATCSubstitutionMatrix', () => {
     expect(onSelect).toHaveBeenCalledWith(candidates[0]);
   });
 });
+

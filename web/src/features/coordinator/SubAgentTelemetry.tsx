@@ -11,6 +11,11 @@ import {
   ChevronDown,
   ChevronUp,
   Layers,
+  Thermometer,
+  AlertOctagon,
+  Pill,
+  Activity,
+  Briefcase,
 } from "lucide-react";
 import "./coordinator.css";
 
@@ -130,6 +135,52 @@ interface SubAgentTelemetryData {
     cross_agent_agreement?: number;
     policy_validity?: boolean;
     explanation?: string;
+    [key: string]: unknown;
+  };
+  cold_chain_assessment?: {
+    batch_number?: string;
+    mean_kinetic_temperature_c?: number;
+    status?: string;
+    action?: string;
+    acceleration_factor?: number;
+    equivalent_hours_lost?: number;
+    reasoning?: string;
+    [key: string]: unknown;
+  };
+  recall_containment_plan?: {
+    recall_id?: string;
+    target_lot_number?: string;
+    target_gtin?: string;
+    containment_status?: string;
+    total_units_quarantined?: number;
+    affected_facility_count?: number;
+    reverse_manifest_id?: string;
+    [key: string]: unknown;
+  };
+  formulary_recommendation?: {
+    origin_medicine_id?: string;
+    active_ingredient?: string;
+    atc_code?: string;
+    candidates_count?: number;
+    reasoning?: string;
+    [key: string]: unknown;
+  };
+  epidemic_foresight_brief?: {
+    disease_profile?: string;
+    effective_r0?: number;
+    surge_multiplier?: number;
+    days_to_stockout?: number;
+    buffer_deficit_units?: number;
+    [key: string]: unknown;
+  };
+  supplier_risk_evaluation?: {
+    supplier_name?: string;
+    risk_tier?: string;
+    on_time_delivery_rate?: number;
+    dual_sourcing_recommendation?: {
+      primary_share_pct?: number;
+      secondary_share_pct?: number;
+    };
     [key: string]: unknown;
   };
   evidence_records?: Array<{
@@ -393,6 +444,105 @@ export function SubAgentTelemetry({ workflow }: Props) {
             </p>
           )}
         </AgentCard>
+
+                {/* Cold Chain Specialist */}
+        {parsed?.cold_chain_assessment && (
+          <AgentCard
+            icon={<Thermometer size={14} strokeWidth={1.75} color="#0891b2" />}
+            name="Cold Chain & Thermal Kinetics"
+            badge={parsed.cold_chain_assessment.action || "EVALUATED"}
+            badgeColor={parsed.cold_chain_assessment.action === "ACCEPT"
+              ? { bg: "#dcfce7", text: "#166534" }
+              : { bg: "#fee2e2", text: "#991b1b" }}
+            iconBg="#ecfeff"
+            iconColor="#0891b2"
+          >
+            <div>
+              <KV label="Batch Number" value={parsed.cold_chain_assessment.batch_number} />
+              <KV label="MKT" value={`${parsed.cold_chain_assessment.mean_kinetic_temperature_c?.toFixed(2)} deg C`} />
+              <KV label="Status" value={parsed.cold_chain_assessment.status} />
+              <KV label="Storage Hours Lost" value={`${parsed.cold_chain_assessment.equivalent_hours_lost?.toFixed(1)}h`} />
+            </div>
+          </AgentCard>
+        )}
+
+        {/* Recall Containment Specialist */}
+        {parsed?.recall_containment_plan && (
+          <AgentCard
+            icon={<AlertOctagon size={14} strokeWidth={1.75} color="#e11d48" />}
+            name="Recall Containment"
+            badge={parsed.recall_containment_plan.containment_status || "CONTAINED"}
+            badgeColor={{ bg: "#ffe4e6", text: "#9f1239" }}
+            iconBg="#fff1f2"
+            iconColor="#e11d48"
+          >
+            <div>
+              <KV label="Notice / Lot" value={`${parsed.recall_containment_plan.recall_id} (${parsed.recall_containment_plan.target_lot_number})`} />
+              <KV label="Units Quarantined" value={<span style={{ color: "#e11d48", fontWeight: 800 }}>{parsed.recall_containment_plan.total_units_quarantined} units</span>} />
+              <KV label="Exposed Facilities" value={parsed.recall_containment_plan.affected_facility_count} />
+              {parsed.recall_containment_plan.reverse_manifest_id && (
+                <KV label="Reverse Manifest" value={<code>{parsed.recall_containment_plan.reverse_manifest_id}</code>} />
+              )}
+            </div>
+          </AgentCard>
+        )}
+
+        {/* Formulary Generic Equivalence */}
+        {parsed?.formulary_recommendation && (
+          <AgentCard
+            icon={<Pill size={14} strokeWidth={1.75} color="#0d9488" />}
+            name="Formulary Equivalence"
+            badge="NEML Mapped"
+            badgeColor={{ bg: "#ccfbf1", text: "#115e59" }}
+            iconBg="#f0fdfa"
+            iconColor="#0d9488"
+          >
+            <div>
+              <KV label="Medicine / ATC" value={`${parsed.formulary_recommendation.origin_medicine_id} (${parsed.formulary_recommendation.atc_code})`} />
+              <KV label="Active Ingredient" value={parsed.formulary_recommendation.active_ingredient} />
+              <KV label="Candidates Found" value={`${parsed.formulary_recommendation.candidates_count} options`} />
+            </div>
+          </AgentCard>
+        )}
+
+        {/* Epidemic Surge Foresight */}
+        {parsed?.epidemic_foresight_brief && (
+          <AgentCard
+            icon={<Activity size={14} strokeWidth={1.75} color="#7c3aed" />}
+            name="Epidemic Surge Foresight"
+            badge={`R0: ${parsed.epidemic_foresight_brief.effective_r0?.toFixed(1)}`}
+            badgeColor={{ bg: "#f3e8ff", text: "#6b21a8" }}
+            iconBg="#faf5ff"
+            iconColor="#7c3aed"
+          >
+            <div>
+              <KV label="Syndrome" value={parsed.epidemic_foresight_brief.disease_profile} />
+              <KV label="Peak Multiplier" value={`${parsed.epidemic_foresight_brief.surge_multiplier?.toFixed(2)}x`} />
+              <KV label="Days to Stockout" value={<span style={{ color: "#dc2626", fontWeight: 800 }}>{parsed.epidemic_foresight_brief.days_to_stockout?.toFixed(1)} days</span>} />
+              <KV label="Buffer Deficit" value={`${parsed.epidemic_foresight_brief.buffer_deficit_units} units`} />
+            </div>
+          </AgentCard>
+        )}
+
+        {/* Supplier Risk & Dual Sourcing */}
+        {parsed?.supplier_risk_evaluation && (
+          <AgentCard
+            icon={<Briefcase size={14} strokeWidth={1.75} color="#b45309" />}
+            name="Supplier Risk & Dual Sourcing"
+            badge={parsed.supplier_risk_evaluation.risk_tier || "ASSESSED"}
+            badgeColor={{ bg: "#fef3c7", text: "#92400e" }}
+            iconBg="#fffbeb"
+            iconColor="#b45309"
+          >
+            <div>
+              <KV label="Vendor" value={parsed.supplier_risk_evaluation.supplier_name} />
+              <KV label="OTIF Delivery Rate" value={`${Math.round((parsed.supplier_risk_evaluation.on_time_delivery_rate ?? 0) * 100)}%`} />
+              {parsed.supplier_risk_evaluation.dual_sourcing_recommendation && (
+                <KV label="Dual Sourcing Split" value={`${parsed.supplier_risk_evaluation.dual_sourcing_recommendation.primary_share_pct}% / ${parsed.supplier_risk_evaluation.dual_sourcing_recommendation.secondary_share_pct}%`} />
+              )}
+            </div>
+          </AgentCard>
+        )}
 
         {/* Policy */}
         <AgentCard

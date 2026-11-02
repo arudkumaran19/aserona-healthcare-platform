@@ -111,3 +111,4 @@ class SupplierRiskAgent:
             dual_sourcing_recommendation=dual_split,
             summary_text=metrics.format_summary(),
         )
+
