@@ -16,6 +16,12 @@ from aserona_agents.orchestration.pareto_engine import (
     ParetoOptimizationEngine,
     PathwayStrategyType,
 )
+from aserona_agents.orchestration.rag_engine import (
+    FormularyGDPRAGEngine,
+    InstitutionalDocument,
+    get_rag_engine,
+)
+from aserona_agents.orchestration.memory_engine import CognitiveMemoryEngine
 
 
 @pytest.fixture(autouse=True)
@@ -190,3 +196,34 @@ def test_coordinator_sse_stream_endpoint():
     assert "text/event-stream" in response.headers.get("content-type", "")
     content = response.text
     assert "data:" in content
+
+
+def test_rag_knowledge_base_retrieval():
+    """Verify RAG Knowledge Base retrieves GDP, NEML, and 21 CFR regulatory standards."""
+    rag = get_rag_engine()
+
+    # Query 1: Cold Chain GDP & Arrhenius MKT
+    cold_results = rag.query_cold_chain_rules("Arrhenius temperature excursion MKT")
+    assert len(cold_results) > 0
+    assert cold_results[0].document.doc_id == "GDP-COLD-01"
+    assert "2C to 8C" in cold_results[0].document.content
+
+    # Query 2: Formulary NEML generic substitution
+    form_results = rag.query_formulary_guidelines("generic therapeutic substitution NEML")
+    assert len(form_results) > 0
+    assert form_results[0].document.doc_id == "FORM-NEML-01"
+    assert "Chief Pharmacist" in form_results[0].document.content
+
+    # Query 3: Batch recall 21 CFR Part 11
+    recall_results = rag.query_recall_protocols("Class II drug recall reverse logistics quarantine")
+    assert len(recall_results) > 0
+    assert recall_results[0].document.doc_id == "REC-21CFR-01"
+
+
+def test_tiered_memory_engine_institutional_query():
+    """Verify CognitiveMemoryEngine interfaces Tier 3 institutional memory."""
+    memory_engine = CognitiveMemoryEngine()
+
+    matches = memory_engine.query_institutional_memory("Dengue outbreak 14-day surge pre-positioning buffer")
+    assert len(matches) > 0
+    assert any(m.document.category == "EPIDEMIC_SURGE" for m in matches)

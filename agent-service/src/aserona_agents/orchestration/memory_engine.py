@@ -1,8 +1,9 @@
-"""Tiered Working Memory & Fact Graph for Aserona Agentic AI (Phase 10).
+"""Tiered Working Memory & Fact Graph for Aserona Agentic AI.
 
 Provides:
 - Tier 1: Ephemeral working scratchpad (holds immediate sub-agent hypotheses & transient state).
 - Tier 2: Incident Fact Graph (holds immutable grounded facts extracted from backend APIs).
+- Tier 3: Institutional Knowledge Base & RAG Engine (holds regulatory guidelines, WHO NEML, and GDP rules).
 """
 
 from __future__ import annotations
@@ -10,6 +11,13 @@ from __future__ import annotations
 import time
 from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field
+
+from aserona_agents.orchestration.rag_engine import (
+    DocumentMatch,
+    FormularyGDPRAGEngine,
+    InstitutionalDocument,
+    get_rag_engine,
+)
 
 
 class IncidentFact(BaseModel):
@@ -41,11 +49,25 @@ class WorkingMemoryScratchpad(BaseModel):
 
 
 class CognitiveMemoryEngine:
-    """Manages working scratchpads and incident fact graphs across conversation turns."""
+    """Manages working scratchpads, incident fact graphs, and institutional memory across conversation turns."""
 
-    def __init__(self):
+    def __init__(self, rag_engine: Optional[FormularyGDPRAGEngine] = None):
         self._scratchpads: Dict[str, WorkingMemoryScratchpad] = {}
         self._fact_store: Dict[str, List[IncidentFact]] = {}
+        self._rag_engine = rag_engine or get_rag_engine()
+
+    @property
+    def rag_engine(self) -> FormularyGDPRAGEngine:
+        return self._rag_engine
+
+    def query_institutional_memory(
+        self,
+        query: str,
+        category: Optional[str] = None,
+        top_k: int = 3,
+    ) -> List[DocumentMatch]:
+        """Queries Tier 3 institutional knowledge base for regulatory and operational guidelines."""
+        return self._rag_engine.search(query=query, category=category, top_k=top_k)
 
     def get_or_create_scratchpad(self, session_id: str) -> WorkingMemoryScratchpad:
         if session_id not in self._scratchpads:
@@ -80,4 +102,3 @@ class CognitiveMemoryEngine:
     def clear_session(self, session_id: str) -> None:
         self._scratchpads.pop(session_id, None)
         self._fact_store.pop(session_id, None)
-
