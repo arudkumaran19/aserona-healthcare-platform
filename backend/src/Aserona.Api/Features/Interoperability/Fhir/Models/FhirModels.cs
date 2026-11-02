@@ -256,3 +256,50 @@ public sealed class FhirOperationOutcomeIssue
     public string Diagnostics { get; set; } = string.Empty;
 }
 
+public sealed class FhirMedicationRequest : FhirResource
+{
+    public FhirMedicationRequest() { ResourceType = "MedicationRequest"; }
+
+    [JsonPropertyName("identifier")]
+    public List<FhirIdentifier> Identifier { get; set; } = new();
+
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = "active"; // active | on-hold | cancelled | completed | entered-in-error | stopped | draft | unknown
+
+    [JsonPropertyName("intent")]
+    public string Intent { get; set; } = "order"; // proposal | plan | order | original-order | reflex-order | filler-order | instance-order | option
+
+    [JsonPropertyName("priority")]
+    public string Priority { get; set; } = "routine"; // routine | urgent | asap | stat
+
+    [JsonPropertyName("medicationCodeableConcept")]
+    public FhirCodeableConcept? MedicationCodeableConcept { get; set; }
+
+    [JsonPropertyName("subject")]
+    public FhirReference? Subject { get; set; }
+
+    [JsonPropertyName("encounter")]
+    public FhirReference? Encounter { get; set; }
+
+    [JsonPropertyName("performer")]
+    public FhirReference? Performer { get; set; }
+
+    [JsonPropertyName("authoredOn")]
+    public DateTime AuthoredOn { get; set; } = DateTime.UtcNow;
+
+    [JsonPropertyName("requester")]
+    public FhirReference? Requester { get; set; }
+
+    [JsonPropertyName("dispenseRequest")]
+    public FhirDispenseRequest? DispenseRequest { get; set; }
+}
+
+public sealed class FhirDispenseRequest
+{
+    [JsonPropertyName("quantity")]
+    public FhirQuantity Quantity { get; set; } = new();
+
+    [JsonPropertyName("expectedSupplyDuration")]
+    public FhirQuantity? ExpectedSupplyDuration { get; set; }
+}
+

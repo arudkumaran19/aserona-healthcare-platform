@@ -27,6 +27,9 @@ import {
   getEffectiveCompliance,
   getDscsaAssessment,
   getPart11Assessment,
+  getFhirMedicationRequests,
+  getFhirSupplyRequests,
+  getTelemetryMetricsJson,
   type EpcisEventItem,
 } from '../services/interoperabilityApi';
 import { Gs1BarcodeValidator } from '@/components/interop/Gs1BarcodeValidator';
@@ -35,11 +38,14 @@ import { TableSkeleton } from '@/components/ui/SkeletonPrimitive';
 import { EmptyStatePrimitive } from '@/components/ui/EmptyStatePrimitive';
 
 export function InteroperabilityConsolePage() {
-  const [activeTab, setActiveTab] = useState<'readiness' | 'epcis' | 'edi' | 'audit'>('readiness');
+  const [activeTab, setActiveTab] = useState<'readiness' | 'epcis' | 'edi' | 'audit' | 'fhir'>('readiness');
   const [jurisdiction, setJurisdiction] = useState<string>('US_FDA');
   const [verifyingAudit, setVerifyingAudit] = useState(false);
   const [auditResult, setAuditResult] = useState<any>(null);
   const [selectedEpcisEvent, setSelectedEpcisEvent] = useState<EpcisEventItem | null>(null);
+  const [fhirResourceType, setFhirResourceType] = useState<'MedicationRequest' | 'SupplyRequest'>('MedicationRequest');
+  const [selectedFhirJson, setSelectedFhirJson] = useState<any | null>(null);
+  const [copiedNotice, setCopiedNotice] = useState(false);
 
   // Queries
   const { data: compliancePolicy, isLoading: policyLoading, refetch: refetchPolicy } = useQuery({
@@ -70,6 +76,25 @@ export function InteroperabilityConsolePage() {
   const { data: ediTransactions, isLoading: transLoading, refetch: refetchTransactions } = useQuery({
     queryKey: ['edi-transactions'],
     queryFn: getEdiTransactions,
+  });
+
+  const { data: fhirMedRequests, isLoading: fhirMedLoading, refetch: refetchFhirMed } = useQuery({
+    queryKey: ['fhir-med-requests'],
+    queryFn: () => getFhirMedicationRequests(),
+    enabled: activeTab === 'fhir',
+  });
+
+  const { data: fhirSupplyRequests, isLoading: fhirSupplyLoading, refetch: refetchFhirSupply } = useQuery({
+    queryKey: ['fhir-supply-requests'],
+    queryFn: () => getFhirSupplyRequests(),
+    enabled: activeTab === 'fhir',
+  });
+
+  const { data: telemetryMetrics, isLoading: telemetryLoading, refetch: refetchTelemetry } = useQuery({
+    queryKey: ['telemetry-metrics'],
+    queryFn: getTelemetryMetricsJson,
+    enabled: activeTab === 'fhir',
+    refetchInterval: 15000,
   });
 
   async function handleVerifyAuditChain() {
@@ -188,6 +213,20 @@ export function InteroperabilityConsolePage() {
           >
             <Network size={18} className={activeTab === 'audit' ? 'text-teal-700' : 'text-slate-400'} />
             Cryptographic Audit Verification
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'fhir'}
+            onClick={() => setActiveTab('fhir')}
+            className={`py-3 px-4 font-semibold text-xs sm:text-sm flex items-center gap-2 rounded-t-lg transition-all ${
+              activeTab === 'fhir'
+                ? 'border-b-2 border-teal-600 text-teal-800 bg-teal-50/60 shadow-xs'
+                : 'border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+            }`}
+          >
+            <FileCode size={18} className={activeTab === 'fhir' ? 'text-teal-700' : 'text-slate-400'} />
+            HL7 FHIR R4 & Telemetry
           </button>
         </nav>
       </div>
@@ -677,6 +716,301 @@ export function InteroperabilityConsolePage() {
                   Discrepancy Details: {auditResult.discrepancyDetails}
                 </div>
               )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Tab: HL7 FHIR R4 & Telemetry */}
+      {activeTab === 'fhir' && (
+        <div className="space-y-6">
+          {/* Header Card */}
+          <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <FileCode className="text-teal-600" size={20} />
+                HL7 FHIR Release 4 Medication & Supply Interoperability
+              </h2>
+              <p className="text-xs text-slate-500 mt-1">
+                Authoritative endpoints conforming to US Core / HL7 FHIR R4 profiles. Real-time EHR integration and telemetry metrics.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <a
+                href="/metrics"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono font-medium rounded-lg border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 shadow-xs"
+              >
+                <ExternalLink size={14} />
+                Prometheus /metrics
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  refetchFhirMed();
+                  refetchFhirSupply();
+                  refetchTelemetry();
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shadow-xs"
+              >
+                <RefreshCw size={14} />
+                Refresh
+              </button>
+            </div>
+          </div>
+
+          {/* Telemetry Live Diagnostics Grid */}
+          {telemetryMetrics && (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+                <span className="text-[11px] font-medium text-slate-500 uppercase tracking-wider block">API Uptime</span>
+                <span className="text-xl font-bold font-mono text-slate-900 mt-1 block">{telemetryMetrics.runtime.uptimeFormatted}</span>
+                <span className="text-[11px] text-emerald-600 font-medium">Process Live</span>
+              </div>
+              <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+                <span className="text-[11px] font-medium text-slate-500 uppercase tracking-wider block">PostgreSQL Status</span>
+                <span className="text-xl font-bold text-slate-900 mt-1 flex items-center gap-1.5">
+                  {telemetryMetrics.database.connected ? (
+                    <>
+                      <CheckCircle2 size={18} className="text-emerald-500" />
+                      <span className="text-emerald-700 text-sm font-semibold">Connected</span>
+                    </>
+                  ) : (
+                    <>
+                      <AlertTriangle size={18} className="text-amber-500" />
+                      <span className="text-amber-700 text-sm font-semibold">Disconnected</span>
+                    </>
+                  )}
+                </span>
+                <span className="text-[11px] text-slate-400 font-mono">EF Core 8</span>
+              </div>
+              <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+                <span className="text-[11px] font-medium text-slate-500 uppercase tracking-wider block">Active Swarm Runs</span>
+                <span className="text-xl font-bold font-mono text-slate-900 mt-1 block">{telemetryMetrics.operations.activeWorkflows}</span>
+                <span className="text-[11px] text-teal-600 font-medium">Pareto Optimization</span>
+              </div>
+              <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+                <span className="text-[11px] font-medium text-slate-500 uppercase tracking-wider block">Memory (Working Set)</span>
+                <span className="text-xl font-bold font-mono text-slate-900 mt-1 block">{telemetryMetrics.runtime.workingSetMegabytes} MB</span>
+                <span className="text-[11px] text-slate-400 font-mono">Heap: {telemetryMetrics.runtime.managedHeapMegabytes} MB</span>
+              </div>
+            </div>
+          )}
+
+          {/* Resource Type Switcher */}
+          <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
+              <button
+                type="button"
+                onClick={() => setFhirResourceType('MedicationRequest')}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${
+                  fhirResourceType === 'MedicationRequest'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                MedicationRequest ({fhirMedRequests?.total ?? 0})
+              </button>
+              <button
+                type="button"
+                onClick={() => setFhirResourceType('SupplyRequest')}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${
+                  fhirResourceType === 'SupplyRequest'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                SupplyRequest ({fhirSupplyRequests?.total ?? 0})
+              </button>
+            </div>
+            <span className="text-xs text-slate-500 font-mono">
+              Profile: US Core HL7 FHIR v4.0.1
+            </span>
+          </div>
+
+          {/* Table */}
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+            {fhirResourceType === 'MedicationRequest' ? (
+              fhirMedLoading ? (
+                <div className="p-6"><TableSkeleton /></div>
+              ) : !fhirMedRequests?.entry?.length ? (
+                <div className="p-10">
+                  <EmptyStatePrimitive
+                    title="No FHIR MedicationRequests"
+                    description="No incoming or synchronized MedicationRequests found for the current tenant."
+                  />
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
+                    <thead className="bg-slate-50 text-slate-700 font-semibold">
+                      <tr>
+                        <th className="px-4 py-3">Resource ID</th>
+                        <th className="px-4 py-3">Status / Intent</th>
+                        <th className="px-4 py-3">Medication</th>
+                        <th className="px-4 py-3">Location / Encounter</th>
+                        <th className="px-4 py-3">Quantity</th>
+                        <th className="px-4 py-3">Authored Date</th>
+                        <th className="px-4 py-3 text-right">Raw FHIR</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 text-slate-600">
+                      {fhirMedRequests.entry.map((entry) => {
+                        const res = entry.resource;
+                        return (
+                          <tr key={res.id} className="hover:bg-slate-50/60 transition-colors">
+                            <td className="px-4 py-3 font-mono font-medium text-slate-900">
+                              {res.id.slice(0, 8)}...
+                            </td>
+                            <td className="px-4 py-3">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-50 text-emerald-800 border border-emerald-200 mr-1.5">
+                                {res.status}
+                              </span>
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono bg-slate-100 text-slate-700">
+                                {res.intent}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3 font-medium text-slate-900">
+                              {res.medicationCodeableConcept?.text || res.medicationCodeableConcept?.coding?.[0]?.display || "Medication"}
+                            </td>
+                            <td className="px-4 py-3 text-slate-500">
+                              {res.encounter?.display || res.encounter?.reference || "Hospital Ward"}
+                            </td>
+                            <td className="px-4 py-3 font-mono">
+                              {res.dispenseRequest?.quantity?.value ?? "-"} {res.dispenseRequest?.quantity?.unit ?? ""}
+                            </td>
+                            <td className="px-4 py-3 text-slate-500">
+                              {new Date(res.authoredOn).toLocaleDateString()}
+                            </td>
+                            <td className="px-4 py-3 text-right">
+                              <button
+                                type="button"
+                                onClick={() => setSelectedFhirJson(res)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium rounded border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 shadow-2xs"
+                              >
+                                <FileJson size={13} className="text-teal-600" />
+                                JSON
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )
+            ) : (
+              fhirSupplyLoading ? (
+                <div className="p-6"><TableSkeleton /></div>
+              ) : !fhirSupplyRequests?.entry?.length ? (
+                <div className="p-10">
+                  <EmptyStatePrimitive
+                    title="No FHIR SupplyRequests"
+                    description="No synchronized SupplyRequests found for the current facility."
+                  />
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
+                    <thead className="bg-slate-50 text-slate-700 font-semibold">
+                      <tr>
+                        <th className="px-4 py-3">Resource ID</th>
+                        <th className="px-4 py-3">Status</th>
+                        <th className="px-4 py-3">Item</th>
+                        <th className="px-4 py-3">Deliver To</th>
+                        <th className="px-4 py-3">Quantity</th>
+                        <th className="px-4 py-3">Authored Date</th>
+                        <th className="px-4 py-3 text-right">Raw FHIR</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 text-slate-600">
+                      {fhirSupplyRequests.entry.map((entry) => {
+                        const res = entry.resource;
+                        return (
+                          <tr key={res.id} className="hover:bg-slate-50/60 transition-colors">
+                            <td className="px-4 py-3 font-mono font-medium text-slate-900">
+                              {res.id.slice(0, 8)}...
+                            </td>
+                            <td className="px-4 py-3">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-teal-50 text-teal-800 border border-teal-200">
+                                {res.status}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3 font-medium text-slate-900">
+                              {res.itemCodeableConcept?.text || res.itemCodeableConcept?.coding?.[0]?.display || "Supply Item"}
+                            </td>
+                            <td className="px-4 py-3 text-slate-500">
+                              {res.deliverTo?.display || res.deliverTo?.reference || "Facility"}
+                            </td>
+                            <td className="px-4 py-3 font-mono">
+                              {res.quantity?.value ?? "-"} {res.quantity?.unit ?? ""}
+                            </td>
+                            <td className="px-4 py-3 text-slate-500">
+                              {new Date(res.authoredOn).toLocaleDateString()}
+                            </td>
+                            <td className="px-4 py-3 text-right">
+                              <button
+                                type="button"
+                                onClick={() => setSelectedFhirJson(res)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium rounded border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 shadow-2xs"
+                              >
+                                <FileJson size={13} className="text-teal-600" />
+                                JSON
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )
+            )}
+          </div>
+
+          {/* Raw FHIR JSON Modal */}
+          {selectedFhirJson && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+              <div className="bg-white rounded-xl max-w-2xl w-full p-5 shadow-xl border border-slate-200 space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+                  <div className="flex items-center gap-2">
+                    <FileCode className="text-teal-600" size={18} />
+                    <h3 className="font-bold text-sm text-slate-900">
+                      HL7 FHIR R4 Resource - {selectedFhirJson.resourceType}/{selectedFhirJson.id}
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedFhirJson(null);
+                      setCopiedNotice(false);
+                    }}
+                    className="text-slate-400 hover:text-slate-600 text-sm font-bold px-2 py-1"
+                  >
+                    X
+                  </button>
+                </div>
+                <pre className="p-3 bg-slate-950 text-emerald-400 font-mono text-xs rounded-lg max-h-96 overflow-y-auto leading-relaxed">
+                  {JSON.stringify(selectedFhirJson, null, 2)}
+                </pre>
+                <div className="flex items-center justify-between pt-2">
+                  <span className="text-xs text-slate-500 font-mono">
+                    application/fhir+json; fhirVersion=4.0.1
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(JSON.stringify(selectedFhirJson, null, 2));
+                      setCopiedNotice(true);
+                      setTimeout(() => setCopiedNotice(false), 2000);
+                    }}
+                    className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-teal-600 text-white hover:bg-teal-700 shadow-xs transition-colors"
+                  >
+                    {copiedNotice ? "Copied to Clipboard!" : "Copy FHIR JSON"}
+                  </button>
+                </div>
+              </div>
             </div>
           )}
         </div>

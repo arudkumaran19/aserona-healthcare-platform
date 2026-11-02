@@ -15,6 +15,15 @@ import "./styles/components.css";
 
 const queryClient = new QueryClient();
 
+// Register Service Worker for offline field logistics in production
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {
+      // Ignore registration errors in environments without SW support
+    });
+  });
+}
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>

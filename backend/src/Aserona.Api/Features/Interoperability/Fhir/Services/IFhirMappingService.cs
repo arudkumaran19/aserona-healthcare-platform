@@ -17,12 +17,19 @@ public interface IFhirMappingService
 
     FhirSupplyRequest ToFhirSupplyRequest(ReplenishmentRequest request, Medicine? medicine, Facility? facility);
 
+    FhirMedicationRequest ToFhirMedicationRequest(ReplenishmentRequest request, Medicine? medicine, Facility? facility);
+
     FhirSupplyDelivery ToFhirSupplyDelivery(Delivery delivery, Facility? destination, Supplier? supplier);
 
     FhirAuditEvent ToFhirAuditEvent(SystemAuditLog log);
 
     Task<ReplenishmentRequest> CreateFromFhirSupplyRequestAsync(
         FhirSupplyRequest fhirRequest,
+        Guid? tenantId,
+        CancellationToken ct = default);
+
+    Task<ReplenishmentRequest> CreateFromFhirMedicationRequestAsync(
+        FhirMedicationRequest fhirRequest,
         Guid? tenantId,
         CancellationToken ct = default);
 }

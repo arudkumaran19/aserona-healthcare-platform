@@ -118,3 +118,96 @@ export async function getPart11Assessment(): Promise<RegulatoryReadinessReport> 
   return apiRequest<RegulatoryReadinessReport>('/api/compliance/assessments/part11');
 }
 
+export interface FhirBundleEntry<T> {
+  fullUrl: string;
+  resource: T;
+}
+
+export interface FhirBundleResponse<T> {
+  resourceType: string;
+  type: string;
+  total: number;
+  entry: FhirBundleEntry<T>[];
+}
+
+export interface FhirMedicationRequestItem {
+  id: string;
+  resourceType: 'MedicationRequest';
+  status: string;
+  intent: string;
+  priority?: string;
+  authoredOn: string;
+  medicationCodeableConcept?: {
+    text?: string;
+    coding: Array<{ system: string; code: string; display: string }>;
+  };
+  encounter?: {
+    reference: string;
+    display: string;
+  };
+  dispenseRequest?: {
+    quantity: { value: number; unit: string };
+  };
+}
+
+export interface FhirSupplyRequestItem {
+  id: string;
+  resourceType: 'SupplyRequest';
+  status: string;
+  authoredOn: string;
+  itemCodeableConcept?: {
+    text?: string;
+    coding: Array<{ system: string; code: string; display: string }>;
+  };
+  deliverTo?: {
+    reference: string;
+    display: string;
+  };
+  quantity: { value: number; unit: string };
+}
+
+export async function getFhirMedicationRequests(status?: string, count: number = 50): Promise<FhirBundleResponse<FhirMedicationRequestItem>> {
+  const query = new URLSearchParams();
+  if (status) query.append('status', status);
+  query.append('_count', count.toString());
+  return apiRequest<FhirBundleResponse<FhirMedicationRequestItem>>(`/api/fhir/r4/MedicationRequest?${query.toString()}`);
+}
+
+export async function getFhirSupplyRequests(status?: string, count: number = 50): Promise<FhirBundleResponse<FhirSupplyRequestItem>> {
+  const query = new URLSearchParams();
+  if (status) query.append('status', status);
+  query.append('_count', count.toString());
+  return apiRequest<FhirBundleResponse<FhirSupplyRequestItem>>(`/api/fhir/r4/SupplyRequest?${query.toString()}`);
+}
+
+export interface TelemetryMetricsJson {
+  timestamp: string;
+  service: string;
+  runtime: {
+    uptimeSeconds: number;
+    uptimeFormatted: string;
+    workingSetMegabytes: number;
+    managedHeapMegabytes: number;
+    gcCollections: {
+      generation0: number;
+      generation1: number;
+      generation2: number;
+    };
+  };
+  database: {
+    connected: boolean;
+    provider: string;
+  };
+  operations: {
+    activeWorkflows: number;
+    pendingReplenishments: number;
+    quarantinedBatches: number;
+    openAlerts: number;
+  };
+}
+
+export async function getTelemetryMetricsJson(): Promise<TelemetryMetricsJson> {
+  return apiRequest<TelemetryMetricsJson>('/api/telemetry/metrics');
+}
+
+

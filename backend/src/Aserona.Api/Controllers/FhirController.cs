@@ -106,6 +106,81 @@ public sealed class FhirController(
         }
     }
 
+    [HttpGet("MedicationRequest")]
+    [Authorize(Policy = "FacilityInventoryAccess")]
+    public async Task<ActionResult<FhirBundle<FhirMedicationRequest>>> GetMedicationRequests(
+        [FromQuery] string? status,
+        [FromQuery] int _count = 50,
+        CancellationToken ct = default)
+    {
+        var requests = await db.ReplenishmentRequests
+            .AsNoTracking()
+            .OrderByDescending(r => r.CreatedAt)
+            .Take(Math.Min(100, _count))
+            .ToListAsync(ct);
+
+        var medIds = requests.Select(r => r.MedicineId).Distinct().ToList();
+        var facIds = requests.Select(r => r.FacilityId).Distinct().ToList();
+
+        var medicines = await db.Medicines.Where(m => medIds.Contains(m.Id)).ToDictionaryAsync(m => m.Id, ct);
+        var facilities = await db.Facilities.Where(f => facIds.Contains(f.Id)).ToDictionaryAsync(f => f.Id, ct);
+
+        var bundle = new FhirBundle<FhirMedicationRequest>
+        {
+            Total = requests.Count,
+            Entry = requests.Select(r =>
+            {
+                medicines.TryGetValue(r.MedicineId, out var med);
+                facilities.TryGetValue(r.FacilityId, out var fac);
+                var res = fhirService.ToFhirMedicationRequest(r, med, fac);
+                return new FhirBundleEntry<FhirMedicationRequest>
+                {
+                    FullUrl = $"https://aserona.health/fhir/r4/MedicationRequest/{res.Id}",
+                    Resource = res
+                };
+            }).ToList()
+        };
+
+        return Ok(bundle);
+    }
+
+    [HttpGet("MedicationRequest/{id:guid}")]
+    [Authorize(Policy = "FacilityInventoryAccess")]
+    public async Task<ActionResult> GetMedicationRequestById(Guid id, CancellationToken ct)
+    {
+        var req = await db.ReplenishmentRequests.FindAsync([id], ct);
+        if (req is null)
+        {
+            return NotFound(CreateOutcome("not-found", $"MedicationRequest '{id}' not found."));
+        }
+
+        var med = await db.Medicines.FindAsync([req.MedicineId], ct);
+        var fac = await db.Facilities.FindAsync([req.FacilityId], ct);
+
+        return Ok(fhirService.ToFhirMedicationRequest(req, med, fac));
+    }
+
+    [HttpPost("MedicationRequest")]
+    [Authorize(Policy = "FacilityInventoryAccess")]
+    public async Task<ActionResult> CreateMedicationRequest(
+        [FromBody] FhirMedicationRequest fhirRequest,
+        CancellationToken ct)
+    {
+        try
+        {
+            var created = await fhirService.CreateFromFhirMedicationRequestAsync(fhirRequest, CurrentTenantId, ct);
+            var med = await db.Medicines.FindAsync([created.MedicineId], ct);
+            var fac = await db.Facilities.FindAsync([created.FacilityId], ct);
+            var res = fhirService.ToFhirMedicationRequest(created, med, fac);
+
+            return Created($"https://aserona.health/fhir/r4/MedicationRequest/{res.Id}", res);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(CreateOutcome("invalid", ex.Message));
+        }
+    }
+
     [HttpGet("SupplyDelivery")]
     [Authorize(Policy = "FacilityInventoryAccess")]
     public async Task<ActionResult<FhirBundle<FhirSupplyDelivery>>> GetSupplyDeliveries(

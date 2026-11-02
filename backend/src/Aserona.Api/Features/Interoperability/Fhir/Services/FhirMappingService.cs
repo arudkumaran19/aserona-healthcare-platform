@@ -133,6 +133,61 @@ public sealed class FhirMappingService(AseronaDbContext db) : IFhirMappingServic
         return req;
     }
 
+    public FhirMedicationRequest ToFhirMedicationRequest(ReplenishmentRequest request, Medicine? medicine, Facility? facility)
+    {
+        var req = new FhirMedicationRequest
+        {
+            Id = request.Id.ToString(),
+            Status = request.Status == "PO_CREATED" ? "completed"
+                   : request.Status == "Rejected" ? "cancelled"
+                   : "active",
+            Intent = "order",
+            AuthoredOn = request.CreatedAt,
+            DispenseRequest = new FhirDispenseRequest
+            {
+                Quantity = new FhirQuantity
+                {
+                    Value = request.RequestedQuantity,
+                    Unit = medicine?.Unit ?? "EA"
+                }
+            }
+        };
+
+        req.Identifier.Add(new FhirIdentifier
+        {
+            System = "https://aserona.health/identifiers/medication-request",
+            Value = $"MEDREQ-{request.Id.ToString()[..8].ToUpperInvariant()}"
+        });
+
+        if (medicine != null)
+        {
+            req.MedicationCodeableConcept = new FhirCodeableConcept
+            {
+                Text = medicine.Name,
+                Coding = new List<FhirCoding>
+                {
+                    new()
+                    {
+                        System = "https://aserona.health/catalog/medicines",
+                        Code = medicine.Code,
+                        Display = medicine.Name
+                    }
+                }
+            };
+        }
+
+        if (facility != null)
+        {
+            req.Encounter = new FhirReference
+            {
+                Reference = $"Location/{facility.Id}",
+                Display = facility.Name
+            };
+        }
+
+        return req;
+    }
+
     public FhirSupplyDelivery ToFhirSupplyDelivery(Delivery delivery, Facility? destination, Supplier? supplier)
     {
         var del = new FhirSupplyDelivery
@@ -240,6 +295,81 @@ public sealed class FhirMappingService(AseronaDbContext db) : IFhirMappingServic
             MedicineId = medicine.Id,
             FacilityId = targetFacilityId,
             RequestedQuantity = qty,
+            Status = "PendingPO",
+            CreatedAt = fhirRequest.AuthoredOn
+        };
+
+        db.ReplenishmentRequests.Add(request);
+        await db.SaveChangesAsync(ct);
+
+        return request;
+    }
+
+    public async Task<ReplenishmentRequest> CreateFromFhirMedicationRequestAsync(
+        FhirMedicationRequest fhirRequest,
+        Guid? tenantId,
+        CancellationToken ct = default)
+    {
+        if (fhirRequest == null) throw new ArgumentNullException(nameof(fhirRequest));
+
+        // Resolve Medicine by Code or Display
+        var code = fhirRequest.MedicationCodeableConcept?.Coding.FirstOrDefault()?.Code;
+        var display = fhirRequest.MedicationCodeableConcept?.Coding.FirstOrDefault()?.Display
+            ?? fhirRequest.MedicationCodeableConcept?.Text;
+
+        Medicine? medicine = null;
+        if (!string.IsNullOrEmpty(code))
+        {
+            medicine = await db.Medicines.FirstOrDefaultAsync(m => m.Code == code, ct);
+        }
+        if (medicine == null && !string.IsNullOrEmpty(display))
+        {
+            medicine = await db.Medicines.FirstOrDefaultAsync(m => m.Name == display, ct);
+        }
+
+        if (medicine == null)
+        {
+            throw new InvalidOperationException($"Medication with code '{code}' or name '{display}' does not exist in authoritative catalog.");
+        }
+
+        // Resolve Facility
+        Guid targetFacilityId;
+        var locRef = fhirRequest.Encounter?.Reference ?? fhirRequest.Performer?.Reference;
+        if (!string.IsNullOrWhiteSpace(locRef))
+        {
+            var refParts = locRef.Split('/');
+            string idStr = refParts[^1];
+            if (Guid.TryParse(idStr, out var parsedGuid))
+            {
+                targetFacilityId = parsedGuid;
+            }
+            else
+            {
+                var fac = await db.Facilities.FirstOrDefaultAsync(f => f.Code == idStr || f.Gln == idStr, ct)
+                    ?? throw new InvalidOperationException($"Referenced Location '{idStr}' was not found.");
+                targetFacilityId = fac.Id;
+            }
+        }
+        else
+        {
+            var defaultFac = await db.Facilities.FirstOrDefaultAsync(f => f.IsActive, ct)
+                ?? throw new InvalidOperationException("No destination facility available for this request.");
+            targetFacilityId = defaultFac.Id;
+        }
+
+        int qty = (int)Math.Max(1, fhirRequest.DispenseRequest?.Quantity?.Value ?? 1);
+        string priority = string.Equals(fhirRequest.Priority, "stat", StringComparison.OrdinalIgnoreCase) ||
+                          string.Equals(fhirRequest.Priority, "urgent", StringComparison.OrdinalIgnoreCase)
+                          ? "Critical" : "High";
+
+        var request = new ReplenishmentRequest
+        {
+            Id = Guid.NewGuid(),
+            MedicineId = medicine.Id,
+            FacilityId = targetFacilityId,
+            RequestedQuantity = qty,
+            Priority = priority,
+            Reason = $"EHR MedicationRequest {fhirRequest.Id}: {fhirRequest.Intent} - {fhirRequest.Status}",
             Status = "PendingPO",
             CreatedAt = fhirRequest.AuthoredOn
         };

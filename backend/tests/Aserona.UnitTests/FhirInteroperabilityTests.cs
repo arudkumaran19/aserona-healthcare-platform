@@ -147,5 +147,80 @@ public sealed class FhirInteroperabilityTests
         var inDb = await db.ReplenishmentRequests.FindAsync([created.Id]);
         Assert.NotNull(inDb);
     }
+
+    [Fact]
+    public void FhirMappingService_ToFhirMedicationRequest_MapsAllAttributes()
+    {
+        using var db = CreateInMemoryDb();
+        var service = new FhirMappingService(db);
+
+        var fac = new Facility { Id = Guid.NewGuid(), Name = "St. Paul ICU", Code = "ICU-01" };
+        var med = new Medicine { Id = Guid.NewGuid(), Name = "Epinephrine 1mg/mL", Code = "EPI-1MG", Unit = "Ampoule" };
+        var req = new ReplenishmentRequest
+        {
+            Id = Guid.NewGuid(),
+            FacilityId = fac.Id,
+            MedicineId = med.Id,
+            RequestedQuantity = 50,
+            Priority = "High",
+            Status = "PendingPO",
+            CreatedAt = DateTime.UtcNow
+        };
+
+        var fhirMedReq = service.ToFhirMedicationRequest(req, med, fac);
+
+        Assert.Equal("MedicationRequest", fhirMedReq.ResourceType);
+        Assert.Equal(req.Id.ToString(), fhirMedReq.Id);
+        Assert.Equal("active", fhirMedReq.Status);
+        Assert.Equal("order", fhirMedReq.Intent);
+        Assert.Equal("Epinephrine 1mg/mL", fhirMedReq.MedicationCodeableConcept?.Text);
+        Assert.Equal(50, fhirMedReq.DispenseRequest?.Quantity.Value);
+        Assert.Equal("Ampoule", fhirMedReq.DispenseRequest?.Quantity.Unit);
+        Assert.Equal($"Location/{fac.Id}", fhirMedReq.Encounter?.Reference);
+    }
+
+    [Fact]
+    public async Task FhirMappingService_CreateFromFhirMedicationRequest_IngestsValidMedicationRequest()
+    {
+        using var db = CreateInMemoryDb();
+        var service = new FhirMappingService(db);
+
+        var fac = new Facility { Id = Guid.NewGuid(), Name = "Emergency Ward", Code = "ER-01" };
+        var med = new Medicine { Id = Guid.NewGuid(), Name = "Dopamine 40mg/mL", Code = "DOP-40MG" };
+
+        db.Facilities.Add(fac);
+        db.Medicines.Add(med);
+        await db.SaveChangesAsync();
+
+        var fhirReq = new FhirMedicationRequest
+        {
+            AuthoredOn = DateTime.UtcNow,
+            Priority = "stat",
+            MedicationCodeableConcept = new FhirCodeableConcept
+            {
+                Coding = new List<FhirCoding>
+                {
+                    new() { System = "https://aserona.health/catalog/medicines", Code = "DOP-40MG" }
+                }
+            },
+            Encounter = new FhirReference { Reference = $"Location/{fac.Id}" },
+            DispenseRequest = new FhirDispenseRequest
+            {
+                Quantity = new FhirQuantity { Value = 100, Unit = "Vial" }
+            }
+        };
+
+        var created = await service.CreateFromFhirMedicationRequestAsync(fhirReq, null);
+
+        Assert.NotNull(created);
+        Assert.Equal(med.Id, created.MedicineId);
+        Assert.Equal(fac.Id, created.FacilityId);
+        Assert.Equal(100, created.RequestedQuantity);
+        Assert.Equal("Critical", created.Priority);
+        Assert.Equal("PendingPO", created.Status);
+
+        var inDb = await db.ReplenishmentRequests.FindAsync([created.Id]);
+        Assert.NotNull(inDb);
+    }
 }
 
