@@ -5,7 +5,6 @@ import { BrowserRouter } from "react-router-dom";
 import { CoordinatorProvider, useCoordinator } from "./CoordinatorContext";
 import { WorkflowTimeline } from "./WorkflowTimeline";
 import { FloatingAIAssistant } from "./FloatingAIAssistant";
-import { GovernanceApprovalCard } from "./GovernanceApprovalCard";
 import { InChatApprovalCard } from "./InChatApprovalCard";
 import { DualSignatureModal } from "./DualSignatureModal";
 import { SessionSidebar } from "./SessionSidebar";
@@ -169,28 +168,6 @@ describe("Coordinator Agent Orchestration Suite", () => {
     expect(screen.getByText(/Shared Coordinator Agent Session/i)).toBeInTheDocument();
   });
 
-  it("enforces RBAC on GovernanceApprovalCard: shows authorization controls for manager/admin and read-only notice for staff", () => {
-    // 1. Render without manager role
-    const mockSubmit = vi.fn();
-    render(
-      <AuthProvider>
-        <GovernanceApprovalCard
-          workflow={MOCK_WORKFLOW}
-          onSubmitApproval={mockSubmit}
-        />
-      </AuthProvider>
-    );
-
-    expect(
-      screen.getByText(/Human-in-the-Loop Governance Checkpoint/i)
-    ).toBeInTheDocument();
-
-    // Notice about role authorization when user is not manager
-    expect(
-      screen.getByText(/Role Authorization Required/i)
-    ).toBeInTheDocument();
-  });
-
   it("renders InChatApprovalCard with proposal data, shortage metrics, and role notice", () => {
     const mockSubmit = vi.fn();
     const mockMsg = {
@@ -222,6 +199,14 @@ describe("Coordinator Agent Orchestration Suite", () => {
     expect(screen.getByText(/1.8 days supply remaining/i)).toBeInTheDocument();
     // Role Authorization required notice for unauthenticated/staff user
     expect(screen.getByText(/Role Authorization Required/i)).toBeInTheDocument();
+
+    // Algorithmic Rationale & Formula Derivations toggle (REC-MED-03)
+    const inspectorToggle = screen.getByRole("button", { name: /Toggle algorithmic transparency inspector/i });
+    expect(inspectorToggle).toBeInTheDocument();
+    fireEvent.click(inspectorToggle);
+
+    expect(screen.getByText(/Deterministic Calculation & Multi-Agent Consensus/i)).toBeInTheDocument();
+    expect(screen.getByText(/Safety Stock \(SS\) & Reorder Point \(ROP\):/i)).toBeInTheDocument();
   });
 
   it("renders SessionSidebar in expanded and collapsed states without crashing", () => {
