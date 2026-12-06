@@ -6,10 +6,10 @@ import { NotificationBell } from '../features/redistribution/NotificationBell';
 import { redistributionApi } from '../services/redistributionApi';
 import { TransferNotificationDto } from '../types/redistribution';
 
-let capturedSignalROptions: any = null;
+let capturedSignalROptions: { onNotificationCreated?: (n: TransferNotificationDto) => void } | null = null;
 
 vi.mock('../features/redistribution/useTransferSignalR', () => ({
-  useTransferSignalR: (options: any) => {
+  useTransferSignalR: (options: { onNotificationCreated?: (n: TransferNotificationDto) => void }) => {
     capturedSignalROptions = options;
     return { isConnected: true, connectionState: 'Connected' };
   },
@@ -163,7 +163,7 @@ describe('NotificationBell Component (Manager)', () => {
     };
 
     act(() => {
-      capturedSignalROptions.onNotificationCreated(newNotif);
+      capturedSignalROptions?.onNotificationCreated?.(newNotif);
     });
 
     // Unread count should increment from 2 to 3
