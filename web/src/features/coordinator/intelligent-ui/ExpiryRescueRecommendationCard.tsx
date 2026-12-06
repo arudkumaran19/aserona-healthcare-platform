@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { AlertTriangle, Clock, ArrowRight, ShieldCheck, CheckCircle2, Truck } from "lucide-react";
+import { Clock, ArrowRight, CheckCircle2, Truck } from "lucide-react";
 import { apiRequest } from "@/services/apiClient";
 
 export interface ExpiryRescueCardData {
