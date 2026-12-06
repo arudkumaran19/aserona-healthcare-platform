@@ -20,6 +20,7 @@ using TransferRequest = Aserona.Api.Features.Redistribution.Models.TransferReque
 using TransferStatusHistory = Aserona.Api.Features.Redistribution.Models.TransferStatusHistory;
 
 using Aserona.Api.Security;
+using Aserona.Api.Features.SupplyIntelligence.Models;
 
 namespace Aserona.Api.Infrastructure.Persistence;
 
@@ -113,6 +114,20 @@ public class AseronaDbContext
     public DbSet<EdiPartner> EdiPartners => Set<EdiPartner>();
     public DbSet<EdiTransaction> EdiTransactions => Set<EdiTransaction>();
     public DbSet<Aserona.Api.Features.Compliance.Governance.Models.CompliancePolicy> CompliancePolicies => Set<Aserona.Api.Features.Compliance.Governance.Models.CompliancePolicy>();
+
+    // Enterprise Identity, SSO, MFA & Sessions
+    public DbSet<Aserona.Api.Features.Auth.Models.IdentityProviderConfig> IdentityProviderConfigs => Set<Aserona.Api.Features.Auth.Models.IdentityProviderConfig>();
+    public DbSet<Aserona.Api.Features.Auth.Models.UserSession> UserSessions => Set<Aserona.Api.Features.Auth.Models.UserSession>();
+    public DbSet<Aserona.Api.Features.Auth.Models.UserMfaFactor> UserMfaFactors => Set<Aserona.Api.Features.Auth.Models.UserMfaFactor>();
+    public DbSet<Aserona.Api.Features.Auth.Models.ExternalIdentityLink> ExternalIdentityLinks => Set<Aserona.Api.Features.Auth.Models.ExternalIdentityLink>();
+
+    // Package 09: Enterprise Supply Intelligence Business Workflows
+    public DbSet<ColdChainIncident> ColdChainIncidents => Set<ColdChainIncident>();
+    public DbSet<RecallContainmentRecord> RecallContainmentRecords => Set<RecallContainmentRecord>();
+    public DbSet<RecallFacilityAcknowledgement> RecallFacilityAcknowledgements => Set<RecallFacilityAcknowledgement>();
+    public DbSet<SurgePrepositionPlan> SurgePrepositionPlans => Set<SurgePrepositionPlan>();
+    public DbSet<DualSourcingPlan> DualSourcingPlans => Set<DualSourcingPlan>();
+    public DbSet<SustainableRedistributionPlan> SustainableRedistributionPlans => Set<SustainableRedistributionPlan>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
