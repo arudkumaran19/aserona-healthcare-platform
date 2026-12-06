@@ -3,8 +3,16 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "../services/apiClient";
 import { useAuth } from "../features/auth/AuthContext";
 import {
+  subscriptionApi,
+  type CurrentSubscription,
+  type PlanComparisonItem,
+} from "../services/subscriptionApi";
+import { SubscriptionEntitlementsModal } from "../features/subscription/SubscriptionEntitlementsModal";
+import { EnterpriseRoiReportModal } from "../features/subscription/EnterpriseRoiReportModal";
+import {
   Users,
   ShieldCheck,
+  TrendingUp,
   UserCheck,
   UserX,
   Trash2,
@@ -18,6 +26,7 @@ import {
   Shield,
   Briefcase,
   UserCog,
+  Zap,
 } from "lucide-react";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
@@ -357,6 +366,21 @@ export function AdminPage() {
 
   const isAdmin = currentUser?.roles?.some((r) => ["Administrator", "ADMIN"].includes(r)) ?? false;
 
+  const [isSubscriptionModalOpen, setIsSubscriptionModalOpen] = useState(false);
+  const [isRoiModalOpen, setIsRoiModalOpen] = useState(false);
+
+  const { data: subscription, refetch: refetchSubscription } = useQuery<CurrentSubscription>({
+    queryKey: ["current-subscription"],
+    queryFn: () => subscriptionApi.getCurrentSubscription(),
+    staleTime: 1000 * 60,
+  });
+
+  const { data: plans = [] } = useQuery<PlanComparisonItem[]>({
+    queryKey: ["subscription-plans"],
+    queryFn: () => subscriptionApi.getAvailablePlans(),
+    staleTime: 1000 * 60 * 10,
+  });
+
   // ── Fetch users ───────────────────────────────────────────────────────────
   const { data: users = [], isLoading, error, refetch, isFetching } = useQuery<UserDto[]>({
     queryKey: ["admin-users"],
@@ -506,7 +530,7 @@ export function AdminPage() {
                   width: 36,
                   height: 36,
                   borderRadius: 10,
-                  background: "linear-gradient(135deg, #7c3aed, #4f46e5)",
+                  background: "#0f766e",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -549,6 +573,134 @@ export function AdminPage() {
           </button>
         </div>
       </div>
+
+      {/* ── Organization Subscription & Entitlements Banner ───────────────────── */}
+      {subscription && (
+        <div
+          style={{
+            background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)",
+            border: "1px solid #334155",
+            borderRadius: 14,
+            padding: "20px 24px",
+            marginBottom: 24,
+            color: "#ffffff",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: 16,
+            boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+            <div
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: 12,
+                backgroundColor: "#0d9488",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                color: "#fff",
+              }}
+            >
+              <Zap size={22} />
+            </div>
+            <div>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
+                <span style={{ fontSize: "1.0625rem", fontWeight: 700 }}>
+                  {subscription.organizationName}
+                </span>
+                <span
+                  style={{
+                    backgroundColor: "#0d948825",
+                    border: "1px solid #0d9488",
+                    color: "#2dd4bf",
+                    fontSize: "0.75rem",
+                    fontWeight: 700,
+                    padding: "2px 8px",
+                    borderRadius: 6,
+                    textTransform: "uppercase",
+                    letterSpacing: "0.05em",
+                  }}
+                >
+                  {subscription.tierDisplayName}
+                </span>
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: "0.8125rem", color: "#94a3b8" }}>
+                <span>
+                  Facilities: <strong style={{ color: "#fff" }}>{subscription.usage.currentFacilitiesCount} / {subscription.entitlements.maxFacilities >= 999999 ? "∞" : subscription.entitlements.maxFacilities}</strong>
+                </span>
+                <span>•</span>
+                <span>
+                  Staff: <strong style={{ color: "#fff" }}>{subscription.usage.currentUsersCount} / {subscription.entitlements.maxUsers >= 999999 ? "∞" : subscription.entitlements.maxUsers}</strong>
+                </span>
+                <span>•</span>
+                <span>
+                  Catalog: <strong style={{ color: "#fff" }}>{subscription.usage.currentProductsCount} / {subscription.entitlements.maxProducts >= 999999 ? "∞" : subscription.entitlements.maxProducts}</strong>
+                </span>
+                <span>•</span>
+                <span>
+                  AI Queries: <strong style={{ color: "#fff" }}>{subscription.usage.currentAiQueriesCount} / {subscription.entitlements.maxMonthlyAiQueries >= 999999 ? "∞" : subscription.entitlements.maxMonthlyAiQueries}</strong>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <button
+              type="button"
+              id="view-roi-report-btn"
+              onClick={() => setIsRoiModalOpen(true)}
+              style={{
+                padding: "10px 18px",
+                backgroundColor: "rgba(255, 255, 255, 0.12)",
+                color: "#ffffff",
+                border: "1px solid rgba(255, 255, 255, 0.25)",
+                borderRadius: 8,
+                fontSize: "0.875rem",
+                fontWeight: 600,
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                transition: "background 150ms",
+              }}
+              onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = "rgba(255, 255, 255, 0.2)"; }}
+              onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = "rgba(255, 255, 255, 0.12)"; }}
+            >
+              <TrendingUp size={16} />
+              Executive ROI Report
+            </button>
+
+            <button
+              type="button"
+              id="manage-plan-btn"
+              onClick={() => setIsSubscriptionModalOpen(true)}
+              style={{
+                padding: "10px 18px",
+                backgroundColor: "#0d9488",
+                color: "#ffffff",
+                border: "none",
+                borderRadius: 8,
+                fontSize: "0.875rem",
+                fontWeight: 600,
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                transition: "background 150ms",
+              }}
+              onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = "#0f766e"; }}
+              onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = "#0d9488"; }}
+            >
+              <ShieldCheck size={16} />
+              Manage Plan & Entitlements
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* ── Stats Cards ─────────────────────────────────────────────────────── */}
       <div
@@ -909,6 +1061,22 @@ export function AdminPage() {
           </div>
         )}
       </div>
+
+      <SubscriptionEntitlementsModal
+        isOpen={isSubscriptionModalOpen}
+        onClose={() => setIsSubscriptionModalOpen(false)}
+        subscription={subscription ?? null}
+        plans={plans}
+        onSubscriptionUpdated={() => {
+          void refetchSubscription();
+        }}
+      />
+
+      <EnterpriseRoiReportModal
+        isOpen={isRoiModalOpen}
+        onClose={() => setIsRoiModalOpen(false)}
+        organizationName={subscription?.organizationName}
+      />
 
       <style>{`
         @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
