@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShieldAlert, AlertTriangle, AlertOctagon, CheckCircle2, ChevronRight, Activity, ArrowRight } from 'lucide-react';
+import { AlertTriangle, AlertOctagon, ChevronRight, Activity } from 'lucide-react';
 import { apiRequest } from '@/services/apiClient';
 
 export interface ProactiveRecommendationData {
@@ -52,8 +52,8 @@ export const ProactiveRiskCard: React.FC<{ data?: ProactiveRiskData } & Partial<
       }
       setStatus(newStatus);
       setFeedback(`Status updated to ${newStatus}`);
-    } catch (err: any) {
-      setFeedback(err.message || 'Failed to update status');
+    } catch (err: unknown) {
+      setFeedback((err as Error).message || 'Failed to update status');
     } finally {
       setSubmitting(false);
     }
