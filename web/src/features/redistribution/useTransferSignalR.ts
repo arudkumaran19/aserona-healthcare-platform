@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import * as signalR from '@microsoft/signalr';
-import { useQueryClient } from '@tanstack/react-query';
+import { QueryClientContext } from '@tanstack/react-query';
 import { TransferDto, TransferLocationUpdate, TransferNotificationDto } from '../../types/redistribution';
 import { getStoredToken } from '../../services/apiClient';
 import { useAuth } from '../auth/AuthContext';
@@ -11,7 +11,7 @@ interface UseTransferSignalROptions {
   onStatusChanged?: (transfer: TransferDto) => void;
   onLocationUpdated?: (location: TransferLocationUpdate) => void;
   onNotificationCreated?: (notification: TransferNotificationDto) => void;
-  onShortageDismissed?: (shortage: any) => void;
+  onShortageDismissed?: (shortage: { id?: string; [key: string]: unknown }) => void;
   enabled?: boolean;
 }
 
@@ -24,13 +24,7 @@ export function useTransferSignalR({
   onShortageDismissed,
   enabled = true,
 }: UseTransferSignalROptions = {}) {
-  let queryClient: any = null;
-  try {
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    queryClient = useQueryClient();
-  } catch {
-    queryClient = null;
-  }
+  const queryClient = useContext(QueryClientContext);
   const { token } = useAuth();
   const currentToken = token || getStoredToken();
 
@@ -76,7 +70,7 @@ export function useTransferSignalR({
 
     connectionRef.current = connection;
 
-    connection.on('TransferStatusChanged', (transfer: any) => {
+    connection.on('TransferStatusChanged', (transfer: TransferDto & { estimatedDistanceKm?: number; items?: Array<{ medicineId?: string; medicineName?: string; requestedQuantity?: number; allocatedQuantity?: number; receivedQuantity?: number; batchNumber?: string; expiryDate?: string }>; statusHistory?: TransferDto['statusHistories']; createdAt?: string }) => {
       const mappedTransfer: TransferDto = {
         id: transfer.id,
         transferNumber: transfer.transferNumber,
@@ -93,13 +87,13 @@ export function useTransferSignalR({
         lastLatitude: transfer.lastLatitude,
         lastLongitude: transfer.lastLongitude,
         lastLocationAt: transfer.lastLocationAt,
-        medicineId: transfer.items?.[0]?.medicineId ?? '',
-        medicineName: transfer.items?.[0]?.medicineName ?? '',
-        requestedQuantity: transfer.items?.[0]?.requestedQuantity ?? 0,
-        allocatedQuantity: transfer.items?.[0]?.allocatedQuantity ?? 0,
-        receivedQuantity: transfer.items?.[0]?.receivedQuantity,
-        medicineBatchNumber: transfer.items?.[0]?.batchNumber,
-        medicineExpiryDate: transfer.items?.[0]?.expiryDate,
+        medicineId: transfer.items?.[0]?.medicineId ?? transfer.medicineId ?? '',
+        medicineName: transfer.items?.[0]?.medicineName ?? transfer.medicineName ?? '',
+        requestedQuantity: transfer.items?.[0]?.requestedQuantity ?? transfer.requestedQuantity ?? 0,
+        allocatedQuantity: transfer.items?.[0]?.allocatedQuantity ?? transfer.allocatedQuantity ?? 0,
+        receivedQuantity: transfer.items?.[0]?.receivedQuantity ?? transfer.receivedQuantity,
+        medicineBatchNumber: transfer.items?.[0]?.batchNumber ?? transfer.medicineBatchNumber ?? '',
+        medicineExpiryDate: transfer.items?.[0]?.expiryDate ?? transfer.medicineExpiryDate,
         items: transfer.items,
         statusHistories: transfer.statusHistory || transfer.statusHistories,
         workflowRunId: transfer.workflowRunId,
@@ -116,7 +110,7 @@ export function useTransferSignalR({
       }
     });
 
-    connection.on('TransferLocationUpdated', (location: any) => {
+    connection.on('TransferLocationUpdated', (location: TransferLocationUpdate) => {
       const mappedLocation: TransferLocationUpdate = {
         transferId: location.transferId,
         latitude: location.latitude,
@@ -131,7 +125,7 @@ export function useTransferSignalR({
       }
     });
 
-    connection.on('NotificationCreated', (notif: any) => {
+    connection.on('NotificationCreated', (notif: TransferNotificationDto) => {
       const mappedNotif: TransferNotificationDto = {
         id: notif.id,
         transferId: notif.transferId,
@@ -148,13 +142,13 @@ export function useTransferSignalR({
       }
     });
 
-    connection.on('ShortageAlertDismissed', (shortage: any) => {
+    connection.on('ShortageAlertDismissed', (shortage: { id?: string; [key: string]: unknown }) => {
       if (queryClient) {
-        queryClient.setQueriesData({ queryKey: ['demand', 'shortages'] }, (old: any) => {
+        queryClient.setQueriesData({ queryKey: ['demand', 'shortages'] }, (old: { items?: Array<{ id?: string }>; total?: number } | undefined) => {
           if (!old || !old.items) return old;
           return {
             ...old,
-            items: old.items.filter((item: any) => item.id !== shortage.id),
+            items: old.items.filter((item) => item.id !== shortage.id),
             total: Math.max(0, (old.total ?? old.items.length) - 1),
           };
         });
