@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Route, MapPin, ArrowRight, CheckCircle2, Navigation, Clock } from "lucide-react";
+import { Route, ArrowRight, CheckCircle2, Navigation, Clock } from "lucide-react";
 import { apiRequest } from "@/services/apiClient";
 
 export interface MultiStopWaypoint {
