@@ -2,146 +2,109 @@ import React from "react";
 import { motion } from "framer-motion";
 
 interface PageHeaderProps {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   subtitle?: React.ReactNode;
+  description?: React.ReactNode;
+  breadcrumbs?: React.ReactNode;
   actions?: React.ReactNode;
+  primaryAction?: React.ReactNode;
+  secondaryAction?: React.ReactNode;
 }
 
-export function PageHeader({ eyebrow, title, subtitle, actions }: PageHeaderProps) {
+export function PageHeader({
+  eyebrow,
+  title,
+  subtitle,
+  description,
+  breadcrumbs,
+  actions,
+  primaryAction,
+  secondaryAction,
+}: PageHeaderProps) {
+  const effectiveSubtitle = subtitle ?? description;
+  const hasActions = Boolean(actions || primaryAction || secondaryAction);
+
   return (
     <div
       style={{
         display: "flex",
-        alignItems: "flex-end",
-        justifyContent: "space-between",
-        gap: "16px",
-        marginBottom: "28px",
-        flexWrap: "wrap",
+        flexDirection: "column",
+        gap: "6px",
+        marginBottom: "20px",
       }}
     >
-      <div>
-        <p
-          style={{
-            fontFamily: "var(--font-sans)",
-            fontSize: "var(--text-xs)",
-            fontWeight: 600,
-            color: "var(--color-primary-700)",
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-            margin: "0 0 4px 0",
-          }}
-        >
-          {eyebrow}
-        </p>
-        <h1
-          style={{
-            fontFamily: "var(--font-display)",
-            fontSize: "var(--text-3xl)",
-            fontWeight: 700,
-            color: "var(--text-primary)",
-            margin: 0,
-            lineHeight: 1.2,
-          }}
-        >
-          {title}
-        </h1>
-        {subtitle && (
-          <p
+      {breadcrumbs && <div style={{ marginBottom: "2px" }}>{breadcrumbs}</div>}
+
+      <div
+        style={{
+          display: "flex",
+          alignItems: "flex-end",
+          justifyContent: "space-between",
+          gap: "16px",
+          flexWrap: "wrap",
+        }}
+      >
+        <div>
+          {eyebrow && (
+            <p
+              style={{
+                fontFamily: "var(--font-sans)",
+                fontSize: "var(--text-xs, 0.75rem)",
+                fontWeight: 600,
+                color: "var(--brand-teal, #0f766e)",
+                letterSpacing: "0.06em",
+                textTransform: "uppercase",
+                margin: "0 0 3px 0",
+              }}
+            >
+              {eyebrow}
+            </p>
+          )}
+          <h1
             style={{
-              fontSize: "var(--text-base)",
-              color: "var(--text-secondary)",
-              margin: "6px 0 0 0",
+              fontFamily: "var(--font-sans, -apple-system, BlinkMacSystemFont, sans-serif)",
+              fontSize: "1.375rem",
+              fontWeight: 700,
+              color: "var(--text-primary, #0f172a)",
+              margin: 0,
+              lineHeight: 1.25,
+              letterSpacing: "-0.01em",
             }}
           >
-            {subtitle}
-          </p>
+            {title}
+          </h1>
+          {effectiveSubtitle && (
+            <p
+              style={{
+                fontSize: "var(--text-base, 0.875rem)",
+                color: "var(--text-secondary, #475569)",
+                margin: "4px 0 0 0",
+                lineHeight: 1.4,
+              }}
+            >
+              {effectiveSubtitle}
+            </p>
+          )}
+        </div>
+
+        {hasActions && (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              flexWrap: "wrap",
+            }}
+          >
+            {secondaryAction}
+            {primaryAction}
+            {actions}
+          </div>
         )}
       </div>
-      {actions && (
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "10px",
-            flexWrap: "wrap",
-          }}
-        >
-          {actions}
-        </div>
-      )}
     </div>
   );
-}
-
-// ─── Status Badge unified component ────────────────────────────────────────
-
-type BadgeVariant = "success" | "warning" | "danger" | "neutral" | "info" | "ai" | "primary";
-
-const BADGE_STYLES: Record<BadgeVariant, React.CSSProperties> = {
-  success: { background: "var(--color-success-100)", color: "var(--color-success-700)", border: "1px solid var(--color-success-200)" },
-  warning: { background: "var(--color-warning-100)", color: "var(--color-warning-700)", border: "1px solid var(--color-warning-200)" },
-  danger:  { background: "var(--color-danger-100)", color: "var(--color-danger-700)", border: "1px solid var(--color-danger-200)" },
-  neutral: { background: "var(--color-slate-100)", color: "var(--color-slate-700)", border: "1px solid var(--color-slate-200)" },
-  info:    { background: "var(--color-info-100)", color: "var(--color-info-700)", border: "1px solid var(--color-info-200)" },
-  ai:      { background: "var(--color-ai-100)", color: "var(--color-ai-700)", border: "1px solid var(--color-ai-200)" },
-  primary: { background: "var(--color-primary-100)", color: "var(--color-primary-700)", border: "1px solid var(--color-primary-200)" },
-};
-
-interface StatusBadgeProps {
-  variant: BadgeVariant;
-  children: React.ReactNode;
-  dot?: boolean;
-}
-
-export function StatusBadge({ variant, children, dot }: StatusBadgeProps) {
-  const style = BADGE_STYLES[variant];
-  return (
-    <span
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: "4px",
-        padding: "3px 8px",
-        fontSize: "0.75rem",
-        fontWeight: 600,
-        borderRadius: "9999px",
-        whiteSpace: "nowrap",
-        ...style,
-      }}
-    >
-      {dot && (
-        <span
-          aria-hidden="true"
-          style={{
-            width: 6,
-            height: 6,
-            borderRadius: "50%",
-            background: "currentColor",
-            flexShrink: 0,
-          }}
-        />
-      )}
-      {children}
-    </span>
-  );
-}
-
-// ─── Utility to map PO status → badge variant ──────────────────────────────
-
-export function getPOStatusBadge(status: string): { variant: BadgeVariant; label: string } {
-  switch (status) {
-    case "Draft":            return { variant: "neutral",  label: "Draft" };
-    case "PendingApproval":  return { variant: "warning",  label: "Pending approval" };
-    case "Approved":         return { variant: "success",  label: "Approved" };
-    case "Rejected":         return { variant: "danger",   label: "Rejected" };
-    case "RevisionRequired": return { variant: "warning",  label: "Revision required" };
-    case "Received":         return { variant: "primary",  label: "Received" };
-    case "Cancelled":        return { variant: "neutral",  label: "Cancelled" };
-    case "Delivered":        return { variant: "success",  label: "Delivered" };
-    case "InTransit":        return { variant: "info",     label: "In transit" };
-    default:                 return { variant: "neutral",  label: status };
-  }
 }
 
 // ─── KPI card ──────────────────────────────────────────────────────────────
@@ -240,13 +203,16 @@ export function KPICard({ label, value, context, icon, accent = "var(--color-pri
           {label}
         </p>
         <p
+          className="tabular-nums"
           style={{
-            fontFamily: "var(--font-display, 'Space Grotesk', system-ui, sans-serif)",
-            fontSize: compact ? "var(--text-2xl)" : "var(--text-3xl)",
+            fontFamily: "var(--font-mono, 'JetBrains Mono', monospace)",
+            fontVariantNumeric: "tabular-nums",
+            fontSize: compact ? "var(--text-xl, 1.25rem)" : "var(--text-2xl, 1.5rem)",
             fontWeight: 700,
             color: "#0f172a",
             margin: "2px 0 0",
             lineHeight: 1.15,
+            letterSpacing: "-0.01em",
           }}
         >
           {value}
@@ -287,76 +253,6 @@ export function KPICard({ label, value, context, icon, accent = "var(--color-pri
   );
 }
 
-// ─── Quick Action link ──────────────────────────────────────────────────────
-
-import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
-
-interface QuickActionProps {
-  to: string;
-  label: string;
-  description: string;
-  icon: React.ReactNode;
-  accent?: string;
-}
-
-export function QuickAction({ to, label, description, icon, accent = "var(--color-primary-700)" }: QuickActionProps) {
-  return (
-    <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }}>
-      <Link
-        to={to}
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "14px",
-          padding: "13px 16px",
-          background: "var(--bg-surface-subtle)",
-          border: "1px solid var(--border-default)",
-          borderRadius: "var(--radius-lg)",
-          textDecoration: "none",
-          color: "var(--text-primary)",
-          transition: "all var(--duration-fast)",
-        }}
-        onMouseEnter={(e) => {
-          const el = e.currentTarget as HTMLElement;
-          el.style.background = "var(--color-success-50)";
-          el.style.borderColor = "var(--color-success-200)";
-          el.style.textDecoration = "none";
-        }}
-        onMouseLeave={(e) => {
-          const el = e.currentTarget as HTMLElement;
-          el.style.background = "var(--bg-surface-subtle)";
-          el.style.borderColor = "var(--border-default)";
-        }}
-      >
-        <div
-          aria-hidden="true"
-          style={{
-            width: 36,
-            height: 36,
-            borderRadius: "var(--radius-md)",
-            background: `${accent}15`,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            flexShrink: 0,
-            color: accent,
-          }}
-        >
-          {icon}
-        </div>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ margin: 0, fontWeight: 600, fontSize: "var(--text-sm)", color: "var(--text-primary)" }}>
-            {label}
-          </p>
-          <p style={{ margin: 0, fontSize: "var(--text-xs)", color: "var(--text-secondary)" }}>{description}</p>
-        </div>
-        <ArrowRight size={14} style={{ color: "var(--text-tertiary)", flexShrink: 0 }} />
-      </Link>
-    </motion.div>
-  );
-}
-
 // ─── Skeleton loader ────────────────────────────────────────────────────────
 
 export function SkeletonRow({ cols = 5 }: { cols?: number }) {
@@ -389,182 +285,3 @@ export function TableSkeleton({ rows = 5, cols = 5 }: { rows?: number; cols?: nu
   );
 }
 
-// ─── Empty state ────────────────────────────────────────────────────────────
-
-interface EmptyTableStateProps {
-  icon: React.ReactNode;
-  title: string;
-  description?: string;
-  action?: React.ReactNode;
-  colSpan?: number;
-}
-
-export function EmptyTableState({
-  icon,
-  title,
-  description,
-  action,
-  colSpan = 6,
-}: EmptyTableStateProps) {
-  return (
-    <tr>
-      <td colSpan={colSpan}>
-        <div
-          style={{
-            padding: "48px 24px",
-            textAlign: "center",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: "10px",
-          }}
-        >
-          <div style={{ color: "#94a3b8" }}>{icon}</div>
-          <p style={{ fontWeight: 600, color: "#334155", margin: 0, fontSize: "0.9375rem" }}>
-            {title}
-          </p>
-          {description && (
-            <p style={{ color: "#64748b", fontSize: "0.875rem", margin: 0, maxWidth: 360 }}>
-              {description}
-            </p>
-          )}
-          {action && <div style={{ marginTop: 8 }}>{action}</div>}
-        </div>
-      </td>
-    </tr>
-  );
-}
-
-// ─── Confirm Dialog ─────────────────────────────────────────────────────────
-
-interface ConfirmDialogProps {
-  title: string;
-  message: React.ReactNode;
-  confirmLabel?: string;
-  cancelLabel?: string;
-  variant?: "danger" | "warning" | "primary";
-  onConfirm: () => void;
-  onCancel: () => void;
-  isLoading?: boolean;
-  children?: React.ReactNode;
-}
-
-export function ConfirmDialog({
-  title,
-  message,
-  confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
-  variant = "danger",
-  onConfirm,
-  onCancel,
-  isLoading,
-  children,
-}: ConfirmDialogProps) {
-  const variantStyle: React.CSSProperties =
-    variant === "danger"
-      ? { background: "var(--color-danger-600)", color: "#fff", border: "1px solid var(--color-danger-600)" }
-      : variant === "warning"
-      ? { background: "var(--color-warning-600)", color: "#fff", border: "1px solid var(--color-warning-600)" }
-      : { background: "var(--color-primary-700)", color: "#fff", border: "1px solid var(--color-primary-700)" };
-
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="confirm-dialog-title"
-      style={{
-        position: "fixed",
-        inset: 0,
-        background: "var(--bg-overlay)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        zIndex: "var(--z-modal-backdrop)",
-        padding: "16px",
-      }}
-    >
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 8 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 150 }}
-        style={{
-          background: "var(--bg-surface)",
-          borderRadius: "var(--radius-2xl)",
-          maxWidth: 440,
-          width: "100%",
-          boxShadow: "var(--shadow-2xl)",
-          overflow: "hidden",
-        }}
-      >
-        <div
-          style={{
-            padding: "20px 24px",
-            borderBottom: "1px solid var(--border-default)",
-          }}
-        >
-          <h2
-            id="confirm-dialog-title"
-            style={{
-              fontFamily: "var(--font-display)",
-              fontSize: "var(--text-lg)",
-              fontWeight: 600,
-              color: "var(--text-primary)",
-              margin: 0,
-            }}
-          >
-            {title}
-          </h2>
-        </div>
-        <div style={{ padding: "20px 24px", fontSize: "var(--text-sm)", color: "var(--text-secondary)" }}>
-          {typeof message === "string" ? <p style={{ margin: 0 }}>{message}</p> : message}
-          {children && <div style={{ marginTop: 16 }}>{children}</div>}
-        </div>
-        <div
-          style={{
-            padding: "14px 24px",
-            borderTop: "1px solid var(--border-default)",
-            background: "var(--bg-surface-subtle)",
-            display: "flex",
-            justifyContent: "flex-end",
-            gap: "10px",
-          }}
-        >
-          <button
-            onClick={onCancel}
-            disabled={isLoading}
-            style={{
-              padding: "8px 16px",
-              borderRadius: "var(--radius-md)",
-              border: "1px solid var(--border-strong)",
-              background: "var(--bg-surface)",
-              color: "var(--text-secondary)",
-              fontSize: "var(--text-sm)",
-              fontWeight: 600,
-              cursor: "pointer",
-            }}
-          >
-            {cancelLabel}
-          </button>
-          <button
-            onClick={onConfirm}
-            disabled={isLoading}
-            style={{
-              padding: "8px 16px",
-              borderRadius: "var(--radius-md)",
-              fontSize: "var(--text-sm)",
-              fontWeight: 600,
-              cursor: isLoading ? "not-allowed" : "pointer",
-              opacity: isLoading ? 0.6 : 1,
-              ...variantStyle,
-            }}
-          >
-            {isLoading ? "Processing…" : confirmLabel}
-          </button>
-        </div>
-      </motion.div>
-    </motion.div>
-  );
-}
