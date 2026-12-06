@@ -5,10 +5,8 @@ import {
   Clock,
   MapPin,
   AlertCircle,
-  ShieldCheck,
   Radio,
   Eye,
-  RotateCcw,
 } from "lucide-react";
 import TransferLiveMapLeaflet from "@/features/redistribution/TransferLiveMap";
 
