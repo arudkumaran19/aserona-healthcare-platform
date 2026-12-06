@@ -8,10 +8,10 @@ import { Sparkles, Layers } from 'lucide-react';
 
 interface DynamicOperationalCanvasProps {
   dsl: DynamicCanvasDSL | string;
-  onStateChangeDispatch?: (property: string, value: any) => void;
-  onStateChange?: (property: string, value: any) => void;
-  onActionExecute?: (actionId: string, payload: Record<string, any>) => void;
-  onActionGateSubmit?: (actionId: string, payload: Record<string, any>) => void;
+  onStateChangeDispatch?: (property: string, value: unknown) => void;
+  onStateChange?: (property: string, value: unknown) => void;
+  onActionExecute?: (actionId: string, payload: Record<string, unknown>) => void;
+  onActionGateSubmit?: (actionId: string, payload: Record<string, unknown>) => void;
 }
 
 export const DynamicOperationalCanvas: React.FC<DynamicOperationalCanvasProps> = ({
@@ -34,13 +34,13 @@ export const DynamicOperationalCanvas: React.FC<DynamicOperationalCanvasProps> =
     return null;
   }, [dsl]);
 
-  const [localState, setLocalState] = useState<Record<string, any>>(() => parsedDsl?.localState || {});
+  const [localState, setLocalState] = useState<Record<string, unknown>>(() => parsedDsl?.localState || {});
 
   useEffect(() => {
     if (parsedDsl?.localState) {
       setLocalState((prev) => ({ ...parsedDsl.localState, ...prev }));
     }
-  }, [parsedDsl?.canvasId]);
+  }, [parsedDsl?.canvasId, parsedDsl?.localState]);
 
   if (!parsedDsl || !parsedDsl.root) {
     return (
@@ -51,7 +51,7 @@ export const DynamicOperationalCanvas: React.FC<DynamicOperationalCanvasProps> =
     );
   }
 
-  const handleStateChange = (property: string, value: any, dispatchType?: string) => {
+  const handleStateChange = (property: string, value: unknown, dispatchType?: string) => {
     setLocalState((prev) => ({ ...prev, [property]: value }));
     onStateChange?.(property, value);
     if (dispatchType === 'RECALCULATE_PLAN') {
@@ -59,9 +59,37 @@ export const DynamicOperationalCanvas: React.FC<DynamicOperationalCanvasProps> =
     }
   };
 
+interface NodeProps {
+  direction?: string;
+  orientation?: string;
+  gap?: number;
+  columns?: number | Array<{ key: string; label: string; sortable?: boolean }>;
+  title?: string;
+  label?: string;
+  value?: string | number;
+  unit?: string;
+  status?: 'normal' | 'warning' | 'critical' | 'success' | 'info';
+  variant?: string;
+  icon?: string;
+  trend?: string;
+  min?: number | string;
+  max?: number | string;
+  step?: number | string;
+  impactFormula?: string;
+  rows?: Record<string, unknown>[];
+  actions?: Array<{ actionId: string; label: string; variant?: "primary" | "secondary" | "danger" | "outline"; requiresDualSignature?: boolean }>;
+  required_role?: string;
+  requiredRole?: string;
+  explanation?: string;
+  description?: string;
+  confirmPhrase?: string;
+  submitLabel?: string;
+  id?: string;
+}
+
   const renderNode = (node: CanvasNode): React.ReactNode => {
     if (!node) return null;
-    const props = { ...(node as any), ...(node.props || {}) };
+    const props = { ...(node.props || {}) } as NodeProps;
     const nodeType = (node.type || '').toString().toLowerCase();
 
     switch (nodeType) {
@@ -104,7 +132,7 @@ export const DynamicOperationalCanvas: React.FC<DynamicOperationalCanvasProps> =
         );
 
       case 'metric': {
-        const status = props.status || (props.variant === 'danger' ? 'critical' : props.variant === 'warning' ? 'warning' : 'optimal');
+        const status = props.status || (props.variant === 'danger' ? 'critical' : props.variant === 'warning' ? 'warning' : 'normal');
         return (
           <MetricPrimitive
             key={node.id}
@@ -146,7 +174,7 @@ export const DynamicOperationalCanvas: React.FC<DynamicOperationalCanvasProps> =
           <TablePrimitive
             key={node.id}
             title={props.title}
-            columns={props.columns || []}
+            columns={Array.isArray(props.columns) ? props.columns : []}
             rows={props.rows || []}
           />
         );
@@ -159,7 +187,7 @@ export const DynamicOperationalCanvas: React.FC<DynamicOperationalCanvasProps> =
               {
                 actionId: props.id || node.id,
                 label: props.submitLabel || 'Execute Action',
-                variant: 'primary',
+                variant: 'primary' as const,
                 requiresDualSignature: Boolean(props.requiredRole || props.confirmPhrase),
               },
             ];
