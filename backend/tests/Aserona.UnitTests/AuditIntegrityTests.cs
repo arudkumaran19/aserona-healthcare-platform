@@ -6,6 +6,8 @@ using Aserona.Api.Features.Compliance.Audit;
 using Aserona.Api.Features.Compliance.DualApproval;
 using Aserona.Api.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Xunit;
 
 namespace Aserona.UnitTests;
@@ -163,6 +165,45 @@ public sealed class AuditIntegrityTests
         var finalStage = await service.ApproveRequestAsync(request.Id, secondApprover, "alice@hospital.org", "ChiefPharmacist", "Final clinical safety sign-off");
         Assert.Equal(DualApprovalStatus.Approved, finalStage.Status);
         Assert.NotNull(finalStage.CompletedAtUtc);
+    }
+
+    [Fact]
+    public async Task AuditIntegrityBackgroundService_ExecutesVerificationSuccessfully()
+    {
+        var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+        var dbName = Guid.NewGuid().ToString();
+        services.AddDbContext<AseronaDbContext>(options => options.UseInMemoryDatabase(dbName));
+        services.AddScoped<IAuditIntegrityService, AuditIntegrityService>();
+        services.AddLogging();
+
+        using var provider = services.BuildServiceProvider();
+        var scopeFactory = provider.GetRequiredService<Microsoft.Extensions.DependencyInjection.IServiceScopeFactory>();
+        var logger = provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<AuditIntegrityBackgroundService>>();
+
+        // Seed an audit log and valid hash entry
+        using (var scope = scopeFactory.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AseronaDbContext>();
+            var integrity = scope.ServiceProvider.GetRequiredService<IAuditIntegrityService>();
+            var log = new SystemAuditLog
+            {
+                Id = Guid.NewGuid(),
+                Action = "BATCH_INSPECTED",
+                ResourceType = "MedicineBatch",
+                ResourceId = "BATCH-TEST-1",
+                Timestamp = DateTimeOffset.UtcNow
+            };
+            db.SystemAuditLogs.Add(log);
+            await db.SaveChangesAsync();
+            await integrity.AppendHashAsync(log);
+        }
+
+        var daemon = new AuditIntegrityBackgroundService(scopeFactory, logger, TimeSpan.FromMinutes(5));
+        var verificationResult = await daemon.PerformIntegrityCheckAsync();
+
+        Assert.True(verificationResult.IsChainIntact);
+        Assert.Equal(1, verificationResult.TotalRecordsVerified);
+        Assert.Null(verificationResult.BrokenSequenceNumber);
     }
 }
 
