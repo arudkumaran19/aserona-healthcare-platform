@@ -8,10 +8,7 @@ import {
 import styles from "../procurement/ProcurementPages.module.css";
 import {
   Truck,
-  Package,
-  Calendar,
   AlertCircle,
-  CheckCircle2,
   X,
   ShieldAlert,
 } from "lucide-react";
