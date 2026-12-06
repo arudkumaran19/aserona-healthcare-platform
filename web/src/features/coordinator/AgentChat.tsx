@@ -8,14 +8,12 @@ import { MarkdownMessage } from "./MarkdownMessage";
 import { InChatApprovalCard } from "./InChatApprovalCard";
 import { ExecutionDetails } from "./ExecutionDetails";
 import { AdaptiveResponseRenderer } from "./intelligent-ui";
-import { MullingThinkingIndicator } from "./MullingThinkingIndicator";
 import { ExecutionStepsTrace } from "./ExecutionStepsTrace";
 import "./coordinator.css";
 import {
   BrainCircuit,
   Send,
   LoaderCircle,
-  StopCircle,
   User,
   ShieldCheck,
   PackageSearch,
@@ -964,16 +962,58 @@ export function AgentChat({ compact = false, hideHeader = false, onOpenTimeline:
             );
           })}
 
-        {/* Running Live State: Cognitive Mulling & Shimmer Indicator */}
+        {/* Running Live State: Factual Status Indicator */}
         {isRunning && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 6, width: "100%", maxWidth: "85%" }}>
-            <MullingThinkingIndicator
-              prompt={messages.filter((m) => m.sender === "user").slice(-1)[0]?.text || ""}
-              phaseText={currentPhase || "Synthesizing operational strategy..."}
-              subagentName={activeWorkflow?.workflowType ? String(activeWorkflow.workflowType) : undefined}
-              elapsedSeconds={elapsedSeconds}
-              onCancel={cancelExecution}
+          <div
+            role="status"
+            aria-live="polite"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 10,
+              padding: "10px 14px",
+              borderRadius: "var(--radius-md)",
+              border: "1px solid var(--border-default)",
+              background: "#ffffff",
+              width: "fit-content",
+              maxWidth: "85%",
+              boxShadow: "var(--shadow-xs)",
+            }}
+          >
+            <LoaderCircle
+              size={16}
+              className="animate-spin text-teal-600"
+              style={{ color: "var(--color-primary-600)" }}
             />
+            <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+              <span style={{ fontSize: "0.8125rem", fontWeight: 600, color: "var(--color-slate-800)" }}>
+                {currentPhase || "Executing multi-agent workflow..."}
+              </span>
+              <span style={{ fontSize: "0.75rem", color: "var(--color-slate-500)" }}>
+                Elapsed: {elapsedSeconds}s
+                {activeWorkflow?.workflowType ? ` · Agent: ${activeWorkflow.workflowType}` : ""}
+              </span>
+            </div>
+            {cancelExecution && (
+              <button
+                type="button"
+                onClick={cancelExecution}
+                style={{
+                  marginLeft: 12,
+                  padding: "3px 8px",
+                  fontSize: "0.6875rem",
+                  fontWeight: 600,
+                  color: "var(--color-slate-600)",
+                  background: "var(--color-slate-100)",
+                  border: "1px solid var(--border-default)",
+                  borderRadius: "var(--radius-sm)",
+                  cursor: "pointer",
+                }}
+                className="focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:outline-none"
+              >
+                Cancel
+              </button>
+            )}
           </div>
         )}
 
