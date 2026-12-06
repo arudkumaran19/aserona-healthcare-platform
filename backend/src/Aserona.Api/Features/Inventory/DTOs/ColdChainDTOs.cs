@@ -63,3 +63,18 @@ public sealed record QuarantineRecordDto(
     Guid? ResolvedByUserId,
     string? DispositionAction);
 
+public sealed record PredictiveThermalDriftAlertDto(
+    string StorageZone,
+    Guid FacilityId,
+    string FacilityName,
+    string? SensorId,
+    decimal CurrentTemperature,
+    decimal MinThreshold,
+    decimal MaxThreshold,
+    decimal DriftRateDegreesPerHour,
+    int EstimatedMinutesUntilBreach,
+    string Severity, // "Warning" | "CriticalEarlyWarning"
+    string RecommendedAction,
+    DateTime DetectedAtUtc);
+
+
