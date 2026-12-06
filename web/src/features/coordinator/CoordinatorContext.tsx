@@ -17,7 +17,6 @@ import { useAuth } from "@/features/auth/AuthContext";
 import { useViewportContext } from "@/hooks/useViewportContext";
 import { ALL_SCENARIOS, getScenariosForRoles } from "./scenarios";
 import type { ChatMessage, ChatSession, SampleScenario } from "./types";
-import { getDynamicCognitivePhases } from "./cognitivePhases";
 import {
   createNewSession,
   generateSessionTitle,
@@ -197,27 +196,14 @@ export function CoordinatorProvider({ children }: { children: ReactNode }) {
     };
   }, [isRunning]);
 
-  // Dynamic phase messages during execution based on real-time process context
+  // Factual status message during execution
   useEffect(() => {
     if (!isRunning) {
       setCurrentPhase("Ready");
       return;
     }
-
-    const dynamicPhases = getDynamicCognitivePhases(
-      lastPromptRef.current || "",
-      activeWorkflow?.workflowType || ""
-    );
-
-    let step = 0;
-    setCurrentPhase(dynamicPhases[0].text);
-    const phaseInterval = setInterval(() => {
-      step = (step + 1) % dynamicPhases.length;
-      setCurrentPhase(dynamicPhases[step].text);
-    }, 2400);
-
-    return () => clearInterval(phaseInterval);
-  }, [isRunning, activeWorkflow?.workflowType]);
+    setCurrentPhase("Executing multi-agent workflow...");
+  }, [isRunning]);
 
   // Session Actions
   const createSession = useCallback((customTitle?: string) => {
@@ -519,7 +505,7 @@ export function CoordinatorProvider({ children }: { children: ReactNode }) {
         setIsRunning(false);
       }
     },
-    [activeSessionId, isRunning]
+    [activeSessionId, isRunning, viewportContext]
   );
 
   const retryLast = useCallback(async () => {
