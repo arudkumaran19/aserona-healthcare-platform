@@ -58,6 +58,14 @@ public class CandidateFacilityService : ICandidateFacilityService
         // Option B: Read from InventoryBalances (Single Source of Truth) if AseronaDbContext is available
         if (_appDbContext != null)
         {
+            // REC-CRIT-01: Multi-Tenant Sharing & Affiliation Privacy Filter
+            // Omit candidate facilities that have explicitly configured their sharing policy to "Private".
+            var privateFacilityIds = await _appDbContext.OrganisationSharingPolicies
+                .AsNoTracking()
+                .Where(p => p.SharingLevel == "Private" && p.IsActive && p.FacilityId.HasValue)
+                .Select(p => p.FacilityId!.Value)
+                .ToListAsync(ct);
+
             var balances = await _appDbContext.InventoryBalances
                 .AsNoTracking()
                 .Include(ib => ib.Facility)
@@ -65,7 +73,8 @@ public class CandidateFacilityService : ICandidateFacilityService
                 .Where(ib => ib.FacilityId != destinationFacilityId
                           && ib.MedicineId == medicineId
                           && ib.Facility != null
-                          && ib.Facility.IsActive)
+                          && ib.Facility.IsActive
+                          && !privateFacilityIds.Contains(ib.FacilityId))
                 .ToListAsync(ct);
 
             foreach (var ib in balances)
