@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { ShieldCheck, Award, FileText, CheckCircle2, Lock, ExternalLink } from "lucide-react";
+import React from "react";
+import { Award, CheckCircle2, Lock, ExternalLink } from "lucide-react";
 import { GuidedTooltip } from "../ui/GuidedTooltip";
 
 interface Accreditation {
@@ -61,8 +61,6 @@ const ACCREDITATIONS: Accreditation[] = [
 ];
 
 export function RegulatoryAccreditationPavilion() {
-  const [selectedAccreditation, setSelectedAccreditation] = useState<Accreditation | null>(null);
-
   return (
     <div
       role="region"
