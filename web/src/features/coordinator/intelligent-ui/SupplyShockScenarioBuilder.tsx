@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Play, AlertTriangle, ShieldCheck, TrendingDown, Layers, Info, CheckCircle2 } from 'lucide-react';
+import React from 'react';
+import { ShieldCheck, Info } from 'lucide-react';
 
 export interface SimulationDayDataPoint {
   dayIndex: number;
