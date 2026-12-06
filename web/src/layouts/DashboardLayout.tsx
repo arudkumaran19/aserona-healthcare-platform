@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../features/auth/AuthContext";
+import { MfaSetupModal } from "../features/auth/MfaSetupModal";
+import { ActiveSessionsModal } from "../features/auth/ActiveSessionsModal";
 import {
   LayoutDashboard,
   Pill,
@@ -31,11 +33,14 @@ import {
   Truck,
   Network,
   Search,
+  Key,
+  Laptop,
 } from "lucide-react";
 import { useProcurementAgent } from "../features/procurement/ProcurementAgentContext";
 import { FloatingAIAssistant } from "../features/coordinator/FloatingAIAssistant";
 import { NotificationBell } from "../features/notifications/NotificationBell";
 import { CommandPalette } from "../components/ui/CommandPalette";
+import { WorkspaceSwitcher } from "../components/navigation/WorkspaceSwitcher";
 import { BRAND } from "../constants/branding";
 import styles from './DashboardLayout.module.css';
 
@@ -67,10 +72,50 @@ const NAV_GROUPS: NavGroup[] = [
         path: "/dashboard",
         icon: <LayoutDashboard size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
       },
+      {
+        label: "Network Overview",
+        path: "/overview",
+        icon: <Activity size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
+      },
     ],
   },
   {
-    group: "Inventory",
+    group: "Clinical Workspaces",
+    items: [
+      {
+        label: "Pharmacist Station",
+        path: "/workspaces/pharmacist",
+        icon: <Pill size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
+        roles: ["OperationalStaff", "STORE_OFFICER", "StoreOfficer", "StoreOperator", "FacilityManager", "FACILITY_MANAGER", "Administrator", "ADMIN"],
+      },
+      {
+        label: "Facility Manager Hub",
+        path: "/workspaces/facility-manager",
+        icon: <Building2 size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
+        roles: ["FacilityManager", "FACILITY_MANAGER", "Administrator", "ADMIN"],
+      },
+      {
+        label: "Procurement Executive",
+        path: "/workspaces/procurement",
+        icon: <ClipboardList size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
+        roles: ["SupplierOfficer", "SUPPLIER_OFFICER", "FacilityManager", "FACILITY_MANAGER", "Administrator", "ADMIN"],
+      },
+      {
+        label: "Logistics Coordinator",
+        path: "/workspaces/logistics",
+        icon: <Truck size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
+        roles: ["OperationalStaff", "STORE_OFFICER", "FacilityManager", "FACILITY_MANAGER", "Administrator", "ADMIN"],
+      },
+      {
+        label: "Network Admin Console",
+        path: "/workspaces/network-admin",
+        icon: <ShieldCheck size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
+        roles: ["Administrator", "ADMIN"],
+      },
+    ],
+  },
+  {
+    group: "Clinical Logistics",
     items: [
       {
         label: "Inventory",
@@ -90,14 +135,6 @@ const NAV_GROUPS: NavGroup[] = [
         icon: <CalendarCheck size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
         roles: ["OperationalStaff", "STORE_OFFICER", "StoreOfficer", "StoreOperator", "FacilityManager", "FACILITY_MANAGER", "Administrator", "ADMIN"],
       },
-    ],
-  },
-  {
-    // Demand & Shortage vertical - Aserona Demand Service.
-    // Roles mirror the [Authorize] attributes on DemandController and
-    // ShortageController so the sidebar never offers a page the API refuses.
-    group: "Demand & Shortage",
-    items: [
       {
         label: "Shortages",
         path: "/demand/shortages",
@@ -116,11 +153,6 @@ const NAV_GROUPS: NavGroup[] = [
         icon: <LineChart size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
         roles: ["OperationalStaff", "STORE_OFFICER", "FacilityManager", "FACILITY_MANAGER", "Administrator", "ADMIN"],
       },
-    ],
-  },
-  {
-    group: "Redistribution",
-    items: [
       {
         label: "Transfers",
         path: "/transfers",
@@ -133,11 +165,12 @@ const NAV_GROUPS: NavGroup[] = [
         icon: <Clock size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
         roles: ["OperationalStaff", "STORE_OFFICER", "FacilityManager", "FACILITY_MANAGER", "Administrator", "ADMIN"],
       },
-    ],
-  },
-  {
-    group: "Procurement",
-    items: [
+      {
+        label: "Live Fleet Tracking",
+        path: "/tracking",
+        icon: <Truck size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
+        roles: ["OperationalStaff", "STORE_OFFICER", "FacilityManager", "FACILITY_MANAGER", "Administrator", "ADMIN"],
+      },
       {
         label: "Suppliers",
         path: "/procurement/suppliers",
@@ -174,11 +207,6 @@ const NAV_GROUPS: NavGroup[] = [
         icon: <GitBranch size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
         roles: ["SupplierOfficer", "SUPPLIER_OFFICER", "FacilityManager", "FACILITY_MANAGER", "Administrator", "ADMIN"],
       },
-    ],
-  },
-  {
-    group: "AI Coordination",
-    items: [
       {
         label: "Coordinator Console",
         path: "/coordinator",
@@ -250,6 +278,8 @@ function ProfileDropdown({
   isCollapsed?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const [isMfaModalOpen, setIsMfaModalOpen] = useState(false);
+  const [isSessionsModalOpen, setIsSessionsModalOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -423,6 +453,56 @@ function ProfileDropdown({
           </div>
 
           <div style={{ padding: "6px", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+            <button
+              role="menuitem"
+              onClick={() => { setOpen(false); setIsMfaModalOpen(true); }}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "10px",
+                width: "100%",
+                padding: "8px 10px",
+                background: "none",
+                border: "none",
+                borderRadius: "6px",
+                cursor: "pointer",
+                fontSize: "0.8125rem",
+                color: "#cbd5e1",
+                textAlign: "left",
+                transition: "background 150ms",
+              }}
+              onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.06)"; }}
+              onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = "none"; }}
+            >
+              <Key size={14} style={{ color: "#2dd4bf" }} />
+              Two-Factor & Passkeys (MFA)
+            </button>
+
+            <button
+              role="menuitem"
+              onClick={() => { setOpen(false); setIsSessionsModalOpen(true); }}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "10px",
+                width: "100%",
+                padding: "8px 10px",
+                background: "none",
+                border: "none",
+                borderRadius: "6px",
+                cursor: "pointer",
+                fontSize: "0.8125rem",
+                color: "#cbd5e1",
+                textAlign: "left",
+                transition: "background 150ms",
+              }}
+              onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.06)"; }}
+              onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = "none"; }}
+            >
+              <Laptop size={14} style={{ color: "#38bdf8" }} />
+              Active Sessions & Security
+            </button>
+
             {[
               { icon: <User size={14} />, label: "Profile" },
               { icon: <ShieldCheck size={14} />, label: "Role Information" },
@@ -477,6 +557,19 @@ function ProfileDropdown({
             </button>
           </div>
         </div>
+      )}
+
+      {isMfaModalOpen && (
+        <MfaSetupModal
+          isOpen={isMfaModalOpen}
+          onClose={() => setIsMfaModalOpen(false)}
+        />
+      )}
+      {isSessionsModalOpen && (
+        <ActiveSessionsModal
+          isOpen={isSessionsModalOpen}
+          onClose={() => setIsSessionsModalOpen(false)}
+        />
       )}
     </div>
   );
@@ -946,6 +1039,7 @@ export function DashboardLayout({ children }: { children?: React.ReactNode }) {
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+              <WorkspaceSwitcher />
               {/* Dynamic Route Breadcrumbs */}
               {breadcrumbs.length > 0 && (
                 <>
@@ -1089,7 +1183,7 @@ export function DashboardLayout({ children }: { children?: React.ReactNode }) {
             role="status"
             aria-live="polite"
             style={{
-              background: "linear-gradient(90deg, #042f2e 0%, #064e3b 100%)",
+              background: "#042f2e",
               borderBottom: "1px solid #0d9488",
               color: "#99f6e4",
               padding: "8px 24px",
