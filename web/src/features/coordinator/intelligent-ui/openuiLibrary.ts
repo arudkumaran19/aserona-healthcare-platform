@@ -14,7 +14,7 @@ import { createLibrary, defineComponent } from "@openuidev/react-lang";
 import { z } from "zod";
 
 import { MedicineStockCard, type MedicineStockData } from "./MedicineStockCard";
-import { MultiFacilityCatalogueView } from "./MultiFacilityCatalogueView";
+import { MultiFacilityCatalogueView, type FacilityStockMatrixItem } from "./MultiFacilityCatalogueView";
 import { TransferLiveMap, type TransferLiveMapData } from "./TransferLiveMap";
 import { DualSignatureModalCard, type DualSignatureCardData } from "./DualSignatureModal";
 import { ExpiryBatchTable, type ExpiryAuditData } from "./ExpiryBatchTable";
@@ -25,8 +25,8 @@ import { ColdChainAlertCard, type ColdChainAlertData } from "./ColdChainAlertCar
 import { MultiStopRoutePlanner, type MultiStopRouteData } from "./MultiStopRoutePlanner";
 import { ReceivingVerificationPanel, type ReceivingVerificationData } from "./ReceivingVerificationPanel";
 import { ProactiveRiskCard, type ProactiveRiskData } from "./ProactiveRiskCard";
-import { OperationalAlertTimeline, type AlertTimelineEntry } from "./OperationalAlertTimeline";
-import { NextBestActionPanel, type NextBestActionItem } from "./NextBestActionPanel";
+import { OperationalAlertTimeline,  } from "./OperationalAlertTimeline";
+import { NextBestActionPanel,  } from "./NextBestActionPanel";
 import { SupplyShockScenarioBuilder, type SupplyShockScenarioData } from "./SupplyShockScenarioBuilder";
 import { NationalSupplyExchangeDashboard, type NationalSupplyExchangeData } from "./NationalSupplyExchangeDashboard";
 
@@ -50,9 +50,9 @@ export const OpenUIMedicineStockCard = defineComponent({
     active_batches: z.array(z.any()).default([]).describe("Active batches"),
     facility_breakdown: z.array(z.any()).nullable().optional().describe("Multi-facility stock breakdown"),
   }),
-  component: (props: any) => {
+  component: (props) => {
     return React.createElement(MedicineStockCard, {
-      data: props as MedicineStockData,
+      data: props.props as unknown as MedicineStockData,
     });
   },
 });
@@ -72,14 +72,15 @@ export const OpenUIMultiFacilityCatalogueView = defineComponent({
     matrix_data: z.array(z.any()).nullable().optional().describe("Facility matrix rows"),
     last_updated: z.string().nullable().optional().describe("Last updated timestamp"),
   }),
-  component: (props: any) => {
+  component: (props) => {
+    const p = props.props;
     return React.createElement(MultiFacilityCatalogueView, {
-      items: props.items || [],
-      matrixData: props.matrix_data,
-      totalMedicines: props.total_medicines,
-      activeFacilities: props.active_facilities,
-      aboveThresholdCount: props.above_threshold_count,
-      belowThresholdCount: props.below_threshold_count,
+      items: p.items || [],
+      matrixData: (p.matrix_data || undefined) as FacilityStockMatrixItem[] | undefined,
+      totalMedicines: p.total_medicines,
+      activeFacilities: p.active_facilities,
+      aboveThresholdCount: p.above_threshold_count,
+      belowThresholdCount: p.below_threshold_count,
     });
   },
 });
@@ -105,9 +106,9 @@ export const OpenUITransferLiveMap = defineComponent({
     is_stale: z.boolean().default(false).describe("True if telemetry signal is older than threshold"),
     location_available: z.boolean().default(true).describe("True if coordinates are available"),
   }),
-  component: (props: any) => {
+  component: (props) => {
     return React.createElement(TransferLiveMap, {
-      data: props as TransferLiveMapData,
+      data: props.props as unknown as TransferLiveMapData,
     });
   },
 });
@@ -135,9 +136,9 @@ export const OpenUIDualSignatureModal = defineComponent({
     workflow_id: z.string().nullable().optional().describe("Associated workflow run ID"),
     approval_id: z.string().nullable().optional().describe("Associated approval entity ID"),
   }),
-  component: (props: any) => {
+  component: (props) => {
     return React.createElement(DualSignatureModalCard, {
-      data: props as DualSignatureCardData,
+      data: props.props as unknown as DualSignatureCardData,
     });
   },
 });
@@ -158,9 +159,9 @@ export const OpenUIExpiryBatchTable = defineComponent({
     batches_scanned: z.number().default(0).describe("Total batches scanned"),
     agent_findings: z.string().nullable().optional().describe("Specialist analytical summary"),
   }),
-  component: (props: any) => {
+  component: (props) => {
     return React.createElement(ExpiryBatchTable, {
-      data: props as ExpiryAuditData,
+      data: props.props as unknown as ExpiryAuditData,
     });
   },
 });
@@ -176,12 +177,13 @@ export const OpenUIContextualFollowUps = defineComponent({
     facilityName: z.string().optional().describe("Active facility in context"),
     chips: z.array(z.string()).default([]).describe("Actionable prompt strings"),
   }),
-  component: (props: any) => {
+  component: (props) => {
+    const p = props.props;
     return React.createElement(ContextualFollowUps, {
-      intent: props.intent,
-      medicineName: props.medicineName,
-      facilityName: props.facilityName,
-      chips: props.chips,
+      intent: p.intent,
+      medicineName: p.medicineName,
+      facilityName: p.facilityName,
+      chips: p.chips,
       onSelectPrompt: () => {},
     });
   },
@@ -210,9 +212,9 @@ export const OpenUIExpiryRescueRecommendationCard = defineComponent({
     rationale: z.string().describe("Analytical rationale explaining recipient need and donor surplus"),
     approval_status: z.string().optional().describe("Proposal status"),
   }),
-  component: (props: any) => {
+  component: (props) => {
     return React.createElement(ExpiryRescueRecommendationCard, {
-      data: props as ExpiryRescueCardData,
+      data: props.props as unknown as ExpiryRescueCardData,
     });
   },
 });
@@ -240,9 +242,9 @@ export const OpenUISafetyStockAnalysisPanel = defineComponent({
     recommended_action: z.enum(["REORDER_SUPPLIER", "REDISTRIBUTE", "SUFFICIENT"]).describe("Recommended action"),
     confidence_score: z.number().describe("Confidence score of forecast"),
   }),
-  component: (props: any) => {
+  component: (props) => {
     return React.createElement(SafetyStockAnalysisPanel, {
-      data: props as SafetyStockData,
+      data: props.props as unknown as SafetyStockData,
     });
   },
 });
@@ -266,9 +268,9 @@ export const OpenUIColdChainAlertCard = defineComponent({
     alert_severity: z.enum(["CRITICAL", "WARNING", "NORMAL"]).describe("Severity tier"),
     notes: z.string().nullable().optional().describe("Telemetry notes"),
   }),
-  component: (props: any) => {
+  component: (props) => {
     return React.createElement(ColdChainAlertCard, {
-      data: props as ColdChainAlertData,
+      data: props.props as unknown as ColdChainAlertData,
     });
   },
 });
@@ -290,9 +292,9 @@ export const OpenUIMultiStopRoutePlanner = defineComponent({
     is_approved: z.boolean().describe("Whether authorized by human coordinator"),
     rationale: z.string().describe("Route efficiency rationale"),
   }),
-  component: (props: any) => {
+  component: (props) => {
     return React.createElement(MultiStopRoutePlanner, {
-      data: props as MultiStopRouteData,
+      data: props.props as unknown as MultiStopRouteData,
     });
   },
 });
@@ -311,9 +313,9 @@ export const OpenUIReceivingVerificationPanel = defineComponent({
     discrepancies: z.array(z.any()).describe("Detected discrepancies vs ASN/PO"),
     destinationFacilityId: z.string().describe("Receiving hospital facility"),
   }),
-  component: (props: any) => {
+  component: (props) => {
     return React.createElement(ReceivingVerificationPanel, {
-      data: props as ReceivingVerificationData,
+      data: props.props as unknown as ReceivingVerificationData,
     });
   },
 });
@@ -337,9 +339,9 @@ export const OpenUIProactiveRiskCard = defineComponent({
     confidenceScore: z.number().default(0.95).describe("Confidence metric"),
     recommendedAction: z.string().optional().describe("Recommended proactive action"),
   }),
-  component: (props: any) => {
+  component: (props) => {
     return React.createElement(ProactiveRiskCard, {
-      data: props as ProactiveRiskData,
+      data: props.props as unknown as ProactiveRiskData,
     });
   },
 });
@@ -353,9 +355,9 @@ export const OpenUIOperationalAlertTimeline = defineComponent({
     alerts: z.array(z.any()).default([]).describe("Chronological operational alert entries"),
     sweepInterval: z.string().optional().describe("Sweep frequency"),
   }),
-  component: (props: any) => {
+  component: (props) => {
     return React.createElement(OperationalAlertTimeline, {
-      alerts: props.alerts || [],
+      alerts: props.props.alerts || [],
     });
   },
 });
@@ -369,9 +371,9 @@ export const OpenUINextBestActionPanel = defineComponent({
     actions: z.array(z.any()).default([]).describe("List of next best action items"),
     lastEvaluated: z.string().optional().describe("Evaluation timestamp"),
   }),
-  component: (props: any) => {
+  component: (props) => {
     return React.createElement(NextBestActionPanel, {
-      actions: props.actions || [],
+      actions: props.props.actions || [],
     });
   },
 });
@@ -396,9 +398,9 @@ export const OpenUISupplyShockScenarioBuilder = defineComponent({
     mitigationEffectivenessScore: z.number().default(0.9).describe("Mitigation score"),
     simulatedNotice: z.string().default("SIMULATION ONLY - NOT LIVE OPERATIONAL DATA").describe("Simulation notice"),
   }),
-  component: (props: any) => {
+  component: (props) => {
     return React.createElement(SupplyShockScenarioBuilder, {
-      data: props as SupplyShockScenarioData,
+      data: props.props as unknown as SupplyShockScenarioData,
     });
   },
 });
@@ -417,9 +419,9 @@ export const OpenUINationalSupplyExchangeDashboard = defineComponent({
     topShortageMedicines: z.array(z.string()).default([]).describe("Top shortage medicines"),
     surplusOffers: z.array(z.any()).optional().describe("Published surplus lots"),
   }),
-  component: (props: any) => {
+  component: (props) => {
     return React.createElement(NationalSupplyExchangeDashboard, {
-      data: props as NationalSupplyExchangeData,
+      data: props.props as unknown as NationalSupplyExchangeData,
     });
   },
 });
