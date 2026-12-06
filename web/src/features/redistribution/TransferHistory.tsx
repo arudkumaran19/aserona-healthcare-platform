@@ -27,8 +27,8 @@ export const TransferHistory: React.FC = () => {
       setError(null);
       const data = await redistributionApi.getTransfers();
       setTransfers(data);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load transfer history.');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to load transfer history.');
     } finally {
       setLoading(false);
     }
