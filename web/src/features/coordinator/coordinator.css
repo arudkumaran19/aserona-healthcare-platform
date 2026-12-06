@@ -623,12 +623,9 @@ input[type="range"].coord-slider::-moz-range-thumb {
   animation: coord-glow-pulse 2.5s ease-in-out infinite;
 }
 
-/* ── Premium gradient hero text ──────────────────────────── */
+/* ── Institutional hero text ────────────────────────────── */
 .coord-hero-title {
-  background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 50%, #0f766e 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--color-slate-900, #0f172a);
   font-family: 'Inter', system-ui, sans-serif;
   font-weight: 800;
   letter-spacing: -0.04em;
