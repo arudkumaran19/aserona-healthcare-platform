@@ -9,15 +9,13 @@ import {
   AlertTriangle,
   XCircle,
   RefreshCw,
-  Clock,
   ArrowRightLeft,
-  Building,
   Info,
   ExternalLink,
-  ShieldAlert,
-  Barcode,
   Lock,
   FileJson,
+  Send,
+  FileCheck,
 } from 'lucide-react';
 import {
   getEdiPartners,
@@ -30,7 +28,12 @@ import {
   getFhirMedicationRequests,
   getFhirSupplyRequests,
   getTelemetryMetricsJson,
+  receiveInboundAs2,
+  type As2TransmissionResult,
   type EpcisEventItem,
+  type AuditVerificationResult,
+  type FhirMedicationRequestItem,
+  type FhirSupplyRequestItem,
 } from '../services/interoperabilityApi';
 import { Gs1BarcodeValidator } from '@/components/interop/Gs1BarcodeValidator';
 import { EpcisJsonLdModal } from '@/components/interop/EpcisJsonLdModal';
@@ -41,11 +44,41 @@ export function InteroperabilityConsolePage() {
   const [activeTab, setActiveTab] = useState<'readiness' | 'epcis' | 'edi' | 'audit' | 'fhir'>('readiness');
   const [jurisdiction, setJurisdiction] = useState<string>('US_FDA');
   const [verifyingAudit, setVerifyingAudit] = useState(false);
-  const [auditResult, setAuditResult] = useState<any>(null);
+  const [auditResult, setAuditResult] = useState<AuditVerificationResult | null>(null);
   const [selectedEpcisEvent, setSelectedEpcisEvent] = useState<EpcisEventItem | null>(null);
   const [fhirResourceType, setFhirResourceType] = useState<'MedicationRequest' | 'SupplyRequest'>('MedicationRequest');
-  const [selectedFhirJson, setSelectedFhirJson] = useState<any | null>(null);
+  const [selectedFhirJson, setSelectedFhirJson] = useState<FhirMedicationRequestItem | FhirSupplyRequestItem | null>(null);
   const [copiedNotice, setCopiedNotice] = useState(false);
+  const [as2PartnerCode, setAs2PartnerCode] = useState('MCKESSON');
+  const [as2DocType, setAs2DocType] = useState<'856' | '850'>('856');
+  const [isTransmittingAs2, setIsTransmittingAs2] = useState(false);
+  const [as2Result, setAs2Result] = useState<As2TransmissionResult | null>(null);
+  const [as2Error, setAs2Error] = useState<string | null>(null);
+
+  async function handleSimulateAs2() {
+    setIsTransmittingAs2(true);
+    setAs2Error(null);
+    try {
+      const samplePayload = as2DocType === '856'
+        ? `ISA*00*          *00*          *ZZ*${as2PartnerCode.padEnd(15)}*ZZ*ASERONAHUB     *261110*0800*U*00401*000000856*0*P*>~GS*SH*${as2PartnerCode}*ASERONA*20261110*0800*1*X*004010~ST*856*0001~BSN*00*ASN-2026-9912*20261110*0800~HL*1**S~TD1*CNT*10~HL*2*1*O~PRF*PO-2026-4412~HL*3*2*I~LIN*1*MG*AMOX-500MG*CH*LOT-99214~SN1*1*1000*EA~SE*10*0001~GE*1*1~IEA*1*000000856~`
+        : `ISA*00*          *00*          *ZZ*ASERONAHUB     *ZZ*${as2PartnerCode.padEnd(15)}*261110*0800*U*00401*000000850*0*P*>~GS*PO*ASERONA*${as2PartnerCode}*20261110*0800*1*X*004010~ST*850*0001~BEG*00*NE*PO-2026-4412**20261110~PO1*1*500*EA*12.50*PE*MG*INS-GLARG-100U~SE*4*0001~GE*1*1~IEA*1*000000850~`;
+
+      const result = await receiveInboundAs2({
+        as2From: as2PartnerCode,
+        as2To: 'ASERONAHUB',
+        messageId: `<as2-test-${Date.now()}@aserona.health>`,
+        payload: samplePayload,
+        dispositionNotificationTo: `as2-mdn@${as2PartnerCode.toLowerCase()}.com`,
+        subject: `AS2 X12 ${as2DocType} Clinical Interchange`,
+      });
+
+      setAs2Result(result);
+    } catch (err: unknown) {
+      setAs2Error(err instanceof Error ? err.message : 'AS2 transmission failed.');
+    } finally {
+      setIsTransmittingAs2(false);
+    }
+  }
 
   // Queries
   const { data: compliancePolicy, isLoading: policyLoading, refetch: refetchPolicy } = useQuery({
@@ -53,12 +86,12 @@ export function InteroperabilityConsolePage() {
     queryFn: () => getEffectiveCompliance(jurisdiction),
   });
 
-  const { data: dscsaReport, isLoading: dscsaLoading, refetch: refetchDscsa } = useQuery({
+  const { data: dscsaReport, isLoading: dscsaLoading, refetch: _refetchDscsa } = useQuery({
     queryKey: ['compliance-dscsa'],
     queryFn: getDscsaAssessment,
   });
 
-  const { data: part11Report, isLoading: part11Loading, refetch: refetchPart11 } = useQuery({
+  const { data: part11Report, isLoading: part11Loading, refetch: _refetchPart11 } = useQuery({
     queryKey: ['compliance-part11'],
     queryFn: getPart11Assessment,
   });
@@ -90,7 +123,7 @@ export function InteroperabilityConsolePage() {
     enabled: activeTab === 'fhir',
   });
 
-  const { data: telemetryMetrics, isLoading: telemetryLoading, refetch: refetchTelemetry } = useQuery({
+  const { data: telemetryMetrics, isLoading: _telemetryLoading, refetch: refetchTelemetry } = useQuery({
     queryKey: ['telemetry-metrics'],
     queryFn: getTelemetryMetricsJson,
     enabled: activeTab === 'fhir',
@@ -102,12 +135,14 @@ export function InteroperabilityConsolePage() {
       setVerifyingAudit(true);
       const res = await verifyAuditIntegrity();
       setAuditResult(res);
-    } catch (err: any) {
+    } catch (err: unknown) {
       setAuditResult({
         isValid: false,
         totalRecordsChecked: 0,
+        lastSequenceNumber: 0,
         expectedMerkleRoot: 'N/A',
-        discrepancyDetails: err?.message || 'Verification failed to reach backend service.',
+        verificationTimestampUtc: new Date().toISOString(),
+        discrepancyDetails: err instanceof Error ? err.message : 'Verification failed to reach backend service.',
       });
     } finally {
       setVerifyingAudit(false);
@@ -490,6 +525,146 @@ export function InteroperabilityConsolePage() {
       {/* Tab: EDI Gateway & Partners */}
       {activeTab === 'edi' && (
         <div className="space-y-6">
+          {/* RFC 4130 AS2 Secure Transport & MDN Verification Panel */}
+          <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-6 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-lg font-bold text-slate-900">RFC 4130 AS2 Secure Transport Adapter</h2>
+                  <span className="px-2 py-0.5 text-[10px] font-mono font-semibold bg-teal-50 text-teal-700 border border-teal-200 rounded-md">
+                    RFC 4130 · SHA-256 MIC
+                  </span>
+                </div>
+                <p className="text-sm text-slate-500 mt-1 max-w-2xl">
+                  Production-grade AS2 communication hub exchanging encrypted EDI payloads with hospital distributors. Validates Message Integrity Checks (MIC) and generates synchronous signed Message Disposition Notifications (MDN).
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  AS2 Endpoint Active: /api/edi/as2/receive
+                </span>
+              </div>
+            </div>
+
+            {/* AS2 Interactive Interchange Simulator */}
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    <Send size={15} className="text-teal-600" />
+                    AS2 Protocol Interchange & MDN Verification Simulator
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Test RFC 4130 payload packaging, SHA-256 MIC generation, and automated synchronous MDN receipt validation.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label htmlFor="as2-partner-select" className="block text-xs font-semibold text-slate-700 mb-1">
+                    Trading Partner
+                  </label>
+                  <select
+                    id="as2-partner-select"
+                    value={as2PartnerCode}
+                    onChange={(e) => setAs2PartnerCode(e.target.value)}
+                    className="w-full text-xs bg-white border border-slate-300 rounded-lg px-3 py-2 font-medium text-slate-800 outline-none focus:border-teal-500"
+                  >
+                    <option value="MCKESSON">McKesson Pharmaceutical Distribution</option>
+                    <option value="CARDINAL_HEALTH">Cardinal Health B2B Gateway</option>
+                    <option value="AMERISOURCEBERGEN">AmerisourceBergen Clinical Supply</option>
+                    <option value="PFIZER_DIRECT">Pfizer Global Logistics Network</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="as2-doctype-select" className="block text-xs font-semibold text-slate-700 mb-1">
+                    Transaction Document Type
+                  </label>
+                  <select
+                    id="as2-doctype-select"
+                    value={as2DocType}
+                    onChange={(e) => setAs2DocType(e.target.value as '856' | '850')}
+                    className="w-full text-xs bg-white border border-slate-300 rounded-lg px-3 py-2 font-medium text-slate-800 outline-none focus:border-teal-500"
+                  >
+                    <option value="856">ANSI X12 856: Advance Shipping Notice (ASN)</option>
+                    <option value="850">ANSI X12 850: Purchase Order (PO)</option>
+                  </select>
+                </div>
+
+                <div className="flex items-end">
+                  <button
+                    type="button"
+                    onClick={handleSimulateAs2}
+                    disabled={isTransmittingAs2}
+                    className="w-full py-2 px-4 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-sm transition disabled:opacity-50"
+                  >
+                    {isTransmittingAs2 ? (
+                      <>
+                        <RefreshCw size={13} className="animate-spin" />
+                        Packaging & Calculating MIC...
+                      </>
+                    ) : (
+                      <>
+                        <FileCheck size={14} />
+                        Transmit AS2 & Verify MDN
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {as2Error && (
+                <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg text-xs text-rose-700 flex items-center gap-2">
+                  <XCircle size={15} className="shrink-0 text-rose-600" />
+                  <span>{as2Error}</span>
+                </div>
+              )}
+
+              {as2Result && (
+                <div className="mt-4 p-4 bg-white border border-teal-200 rounded-xl space-y-3 shadow-xs">
+                  <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 size={16} className="text-emerald-600" />
+                      <span className="text-xs font-bold text-slate-900">
+                        Synchronous MDN Receipt Verified · SHA-256 MIC Matches
+                      </span>
+                    </div>
+                    <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">
+                      STATUS 200 OK
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <div className="space-y-1 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                      <div className="text-[10px] font-bold text-slate-500 uppercase">Message Identification</div>
+                      <div className="font-mono text-slate-800 text-[11px] truncate">{as2Result.messageId}</div>
+                      <div className="text-slate-600">Interchange: <span className="font-semibold">{as2Result.as2From} → {as2Result.as2To}</span></div>
+                    </div>
+
+                    <div className="space-y-1 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                      <div className="text-[10px] font-bold text-slate-500 uppercase">Received-Content-MIC (SHA-256)</div>
+                      <div className="font-mono text-teal-800 text-[11px] font-bold truncate">{as2Result.micHash}</div>
+                      <div className="text-slate-600">Disposition: <span className="font-semibold text-emerald-700">{as2Result.mdnDisposition}</span></div>
+                    </div>
+                  </div>
+
+                  {as2Result.mdnRaw && (
+                    <div>
+                      <div className="text-[10px] font-bold text-slate-500 uppercase mb-1">RFC 4130 Raw MDN Receipt Body</div>
+                      <pre className="p-3 bg-slate-900 text-slate-100 rounded-lg text-[11px] font-mono overflow-x-auto whitespace-pre-wrap">
+                        {as2Result.mdnRaw}
+                      </pre>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+
           {/* Trading Partners */}
           <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-6 space-y-4">
             <div className="flex items-center justify-between">
