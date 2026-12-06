@@ -1,5 +1,5 @@
 import React from "react";
-import { ThermometerSnowflake, AlertOctagon, ShieldAlert, CheckCircle2, Radio, Info } from "lucide-react";
+import { ThermometerSnowflake, AlertOctagon, ShieldAlert, Radio } from "lucide-react";
 
 export interface ColdChainAlertData {
   facility_name: string;
