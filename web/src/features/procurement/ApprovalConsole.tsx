@@ -1,7 +1,7 @@
-import { DualSignatureModal } from "./DualSignatureModal";
 import React, { useState, useEffect, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "../../hooks/useAuth";
 import {
   procurementApi,
   type PurchaseOrder,
@@ -25,11 +25,8 @@ import {
 
 export function ApprovalConsole() {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
 
-
-  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
-  const [isDualSigOpen, setIsDualSigOpen] = useState(false);
-  const [orderForDualSig, setOrderForDualSig] = useState<PurchaseOrder | null>(null);
   const [activeFilter, setActiveFilter] = useState<"all" | "high-value" | "bulk" | "standard">("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -85,6 +82,18 @@ export function ApprovalConsole() {
   }, [queryClient, refetch]);
 
   async function handleApproveDirect(order: PurchaseOrder) {
+    const isInitiator = Boolean(
+      user?.userId && (
+        (order as unknown as Record<string, unknown>).requestedByUserId === user.userId ||
+        (order as unknown as Record<string, unknown>).initiatorId === user.userId ||
+        (order as unknown as Record<string, unknown>).createdByUserId === user.userId
+      )
+    );
+    if (isInitiator) {
+      setActionError("Self-approval restricted: An operation initiator cannot authorize their own requisition under 21 CFR Part 11 separation of duties.");
+      return;
+    }
+
     setIsSubmitting(true);
     setActionError(null);
     try {
@@ -433,15 +442,29 @@ export function ApprovalConsole() {
                     </td>
                     <td className={styles.td}>
                       <div className={styles.actionCell}>
-                        <button
-                          type="button"
-                          className={styles.actionBtnPrimary}
-                          onClick={() => void handleApproveDirect(order)}
-                          disabled={isSubmitting}
-                          title="Authorize purchase order"
-                        >
-                          <Check size={13} /> Approve
-                        </button>
+                        {user?.userId && (
+                          (order as unknown as Record<string, unknown>).requestedByUserId === user.userId ||
+                          (order as unknown as Record<string, unknown>).initiatorId === user.userId ||
+                          (order as unknown as Record<string, unknown>).createdByUserId === user.userId
+                        ) ? (
+                          <span
+                            className={styles.badgeWarning}
+                            title="Under 21 CFR Part 11 separation-of-duties compliance, the operation initiator cannot authorize their own requisition."
+                            style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "0.75rem", padding: "4px 8px" }}
+                          >
+                            <ShieldCheck size={12} /> Pending Dual Signer
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            className={styles.actionBtnPrimary}
+                            onClick={() => void handleApproveDirect(order)}
+                            disabled={isSubmitting}
+                            title="Authorize purchase order"
+                          >
+                            <Check size={13} /> Approve
+                          </button>
+                        )}
                         <button
                           type="button"
                           className={styles.actionBtnWarning}
