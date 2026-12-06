@@ -13,7 +13,12 @@ import {
   CheckCircle2,
   User,
   Sparkles,
+  Shield,
+  RefreshCw,
+  UserCheck,
 } from "lucide-react";
+import { EnterpriseSsoModal, GoogleIcon, MicrosoftIcon } from "../features/auth/EnterpriseSsoModal";
+import { federatedAuthService } from "../services/federatedAuthService";
 
 /* ─── Official Brand Mark ────────────────────────────────────────── */
 function BrandMark({ size = 32 }: { size?: number }) {
@@ -45,7 +50,51 @@ export function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+  const [isMicrosoftLoading, setIsMicrosoftLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [facilityType, setFacilityType] = useState("Hospital");
+  const [seedFormulary, setSeedFormulary] = useState(true);
+  const [isSsoModalOpen, setIsSsoModalOpen] = useState(false);
+  const [ssoInitialProvider, setSsoInitialProvider] = useState<"google" | "microsoft" | "all" | "personas">("all");
+
+  async function handleDirectGoogleSignUp() {
+    setIsGoogleLoading(true);
+    setError(null);
+    try {
+      if (!federatedAuthService.isGoogleOAuthConfigured()) {
+        setSsoInitialProvider("google");
+        setIsSsoModalOpen(true);
+        return;
+      }
+      await federatedAuthService.promptGoogleSignIn();
+      navigate("/dashboard");
+    } catch {
+      setSsoInitialProvider("google");
+      setIsSsoModalOpen(true);
+    } finally {
+      setIsGoogleLoading(false);
+    }
+  }
+
+  async function handleDirectMicrosoftSignUp() {
+    setIsMicrosoftLoading(true);
+    setError(null);
+    try {
+      if (!federatedAuthService.isMicrosoftOAuthConfigured()) {
+        setSsoInitialProvider("microsoft");
+        setIsSsoModalOpen(true);
+        return;
+      }
+      await federatedAuthService.promptMicrosoftSignIn();
+      navigate("/dashboard");
+    } catch {
+      setSsoInitialProvider("microsoft");
+      setIsSsoModalOpen(true);
+    } finally {
+      setIsMicrosoftLoading(false);
+    }
+  }
 
   const passwordsMatch = confirmPassword.length > 0 && password === confirmPassword;
   const passwordMismatch = confirmPassword.length > 0 && password !== confirmPassword;
@@ -707,6 +756,75 @@ export function RegisterPage() {
               </div>
             </div>
 
+            {/* Facility Profile & Onboarding Preferences */}
+            <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 10 }}>
+              <div>
+                <label
+                  htmlFor="reg-facility-type"
+                  style={{
+                    display: "block",
+                    fontSize: "0.8125rem",
+                    fontWeight: 600,
+                    color: "#334155",
+                    marginBottom: 5,
+                  }}
+                >
+                  Clinical Facility Category
+                </label>
+                <select
+                  id="reg-facility-type"
+                  value={facilityType}
+                  onChange={(e) => setFacilityType(e.target.value)}
+                  style={{
+                    width: "100%",
+                    boxSizing: "border-box",
+                    padding: "9px 12px",
+                    borderRadius: "8px",
+                    border: "1px solid #cbd5e1",
+                    fontSize: "0.875rem",
+                    outline: "none",
+                    color: "#0f172a",
+                    background: "#ffffff",
+                    cursor: "pointer",
+                  }}
+                >
+                  <option value="Hospital">General Hospital / Regional Medical Center</option>
+                  <option value="Clinic">Community Health Clinic / Outpatient Dispensary</option>
+                  <option value="TraumaCenter">Level-1 Trauma & Emergency Care Center</option>
+                  <option value="SpecialtyPharmacy">Specialty Pharmacy Network</option>
+                  <option value="ColdChainHub">Regional Cold-Chain Logistics Hub</option>
+                </select>
+              </div>
+
+              <label
+                style={{
+                  display: "flex",
+                  alignItems: "flex-start",
+                  gap: 8,
+                  padding: "9px 12px",
+                  borderRadius: "8px",
+                  background: "#f8fafc",
+                  border: "1px solid #e2e8f0",
+                  cursor: "pointer",
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={seedFormulary}
+                  onChange={(e) => setSeedFormulary(e.target.checked)}
+                  style={{ marginTop: 2, accentColor: "#0d9488" }}
+                />
+                <div>
+                  <span style={{ fontSize: "0.75rem", fontWeight: 600, color: "#0f172a", display: "block" }}>
+                    Seed WHO Essential Medicines Model List (2024 Template)
+                  </span>
+                  <span style={{ fontSize: "0.6875rem", color: "#64748b" }}>
+                    Instantly populates 35 core life-saving medications (insulins, antibiotics, IV fluids, analgesics) for immediate operational readiness.
+                  </span>
+                </div>
+              </label>
+            </div>
+
             <button
               type="submit"
               disabled={isLoading}
@@ -737,7 +855,176 @@ export function RegisterPage() {
                 </>
               )}
             </button>
+
+            <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "16px 0 12px" }}>
+              <div style={{ flex: 1, height: 1, background: "#e2e8f0" }} />
+              <span style={{ fontSize: "0.75rem", color: "#64748b", fontWeight: 500, letterSpacing: "0.02em" }}>or continue with</span>
+              <div style={{ flex: 1, height: 1, background: "#e2e8f0" }} />
+            </div>
+
+            {/* Federated Social & Enterprise Sign Up Options */}
+            <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
+              <button
+                type="button"
+                onClick={handleDirectGoogleSignUp}
+                disabled={isLoading || isGoogleLoading || isMicrosoftLoading}
+                style={{
+                  width: "100%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 10,
+                  padding: "10px 16px",
+                  borderRadius: "8px",
+                  background: "#ffffff",
+                  color: "#1e293b",
+                  fontSize: "0.875rem",
+                  fontWeight: 600,
+                  border: "1px solid #cbd5e1",
+                  cursor: (isLoading || isGoogleLoading) ? "not-allowed" : "pointer",
+                  boxShadow: "0 1px 2px rgba(0, 0, 0, 0.04)",
+                  transition: "all 140ms ease",
+                  boxSizing: "border-box",
+                }}
+                onMouseEnter={(e) => { e.currentTarget.style.borderColor = "#94a3b8"; e.currentTarget.style.backgroundColor = "#f8fafc"; }}
+                onMouseLeave={(e) => { e.currentTarget.style.borderColor = "#cbd5e1"; e.currentTarget.style.backgroundColor = "#ffffff"; }}
+              >
+                {isGoogleLoading ? (
+                  <>
+                    <RefreshCw size={16} className="animate-spin" color="#0d9488" />
+                    <span>Connecting to Google...</span>
+                  </>
+                ) : (
+                  <>
+                    <GoogleIcon size={18} />
+                    <span>Sign up with Google</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDirectMicrosoftSignUp}
+                disabled={isLoading || isGoogleLoading || isMicrosoftLoading}
+                style={{
+                  width: "100%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 10,
+                  padding: "10px 16px",
+                  borderRadius: "8px",
+                  background: "#ffffff",
+                  color: "#1e293b",
+                  fontSize: "0.875rem",
+                  fontWeight: 600,
+                  border: "1px solid #cbd5e1",
+                  cursor: (isLoading || isMicrosoftLoading) ? "not-allowed" : "pointer",
+                  boxShadow: "0 1px 2px rgba(0, 0, 0, 0.04)",
+                  transition: "all 140ms ease",
+                  boxSizing: "border-box",
+                }}
+                onMouseEnter={(e) => { e.currentTarget.style.borderColor = "#94a3b8"; e.currentTarget.style.backgroundColor = "#f8fafc"; }}
+                onMouseLeave={(e) => { e.currentTarget.style.borderColor = "#cbd5e1"; e.currentTarget.style.backgroundColor = "#ffffff"; }}
+              >
+                {isMicrosoftLoading ? (
+                  <>
+                    <RefreshCw size={16} className="animate-spin" color="#0d9488" />
+                    <span>Connecting to Microsoft...</span>
+                  </>
+                ) : (
+                  <>
+                    <MicrosoftIcon size={18} />
+                    <span>Sign up with Microsoft</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                disabled={isLoading || isGoogleLoading || isMicrosoftLoading}
+                onClick={() => {
+                  setSsoInitialProvider("all");
+                  setIsSsoModalOpen(true);
+                }}
+                style={{
+                  width: "100%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 8,
+                  padding: "9px 14px",
+                  borderRadius: "8px",
+                  background: "#f8fafc",
+                  color: "#475569",
+                  fontSize: "0.8125rem",
+                  fontWeight: 600,
+                  border: "1px solid #e2e8f0",
+                  cursor: "pointer",
+                  transition: "all 140ms ease",
+                  boxSizing: "border-box",
+                }}
+                onMouseEnter={(e) => { e.currentTarget.style.borderColor = "#cbd5e1"; e.currentTarget.style.color = "#0f172a"; e.currentTarget.style.backgroundColor = "#f1f5f9"; }}
+                onMouseLeave={(e) => { e.currentTarget.style.borderColor = "#e2e8f0"; e.currentTarget.style.color = "#475569"; e.currentTarget.style.backgroundColor = "#f8fafc"; }}
+              >
+                <Shield size={15} color="#0d9488" />
+                <span>Institutional Single Sign-On (SAML / OIDC)</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSsoInitialProvider("personas");
+                  setIsSsoModalOpen(true);
+                }}
+                style={{
+                  marginTop: 4,
+                  width: "100%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 6,
+                  padding: "8px 12px",
+                  borderRadius: "8px",
+                  background: "transparent",
+                  color: "#0f766e",
+                  fontSize: "0.75rem",
+                  fontWeight: 600,
+                  border: "1px dashed #cbd5e1",
+                  cursor: "pointer",
+                  transition: "all 140ms ease",
+                  boxSizing: "border-box",
+                }}
+                onMouseEnter={(e) => { e.currentTarget.style.borderColor = "#0d9488"; e.currentTarget.style.backgroundColor = "#f0fdfa"; }}
+                onMouseLeave={(e) => { e.currentTarget.style.borderColor = "#cbd5e1"; e.currentTarget.style.backgroundColor = "transparent"; }}
+              >
+                <UserCheck size={14} />
+                <span>Evaluating Aserona? Explore Clinical Personas in Sandbox</span>
+              </button>
+            </div>
+
+            <div
+              style={{
+                marginTop: 10,
+                padding: "10px 12px",
+                borderRadius: "8px",
+                background: "#f0fdfa",
+                border: "1px solid #ccfbf1",
+                fontSize: "0.75rem",
+                color: "#0f766e",
+                lineHeight: 1.45,
+              }}
+            >
+              <strong>Enterprise Healthcare Networks:</strong> If your hospital system uses Single Sign-On (Microsoft Entra ID, Okta, Ping Identity, Keycloak), your profile is automatically provisioned via JIT. You do not need to register manually.
+            </div>
           </form>
+
+          <EnterpriseSsoModal
+            isOpen={isSsoModalOpen}
+            initialProvider={ssoInitialProvider}
+            onClose={() => setIsSsoModalOpen(false)}
+            onSuccess={() => navigate("/dashboard")}
+          />
 
           {/* Sign In & Back Links */}
           <div
