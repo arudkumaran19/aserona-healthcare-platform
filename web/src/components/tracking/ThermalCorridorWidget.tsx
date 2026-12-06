@@ -1,5 +1,5 @@
 import React from "react";
-import { Thermometer, ShieldCheck, AlertCircle } from "lucide-react";
+import { Thermometer, ShieldCheck } from "lucide-react";
 import { ColdChainCorridorTooltip } from "../ui/GuidedTooltip";
 
 interface ThermalCorridorWidgetProps {
