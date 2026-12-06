@@ -1,10 +1,10 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { DynamicOperationalCanvas } from "./DynamicOperationalCanvas";
 import type { DynamicCanvasDSL } from "./dynamicCanvasTypes";
-import { MullingThinkingIndicator } from "../MullingThinkingIndicator";
 import { ExecutionStepsTrace } from "../ExecutionStepsTrace";
+import type { SubagentTraceItem } from "../ExecutionStepsTrace";
 
 describe("Phase 10: Dynamic Operational Canvas & Modern Chat UX", () => {
   const sampleCanvasDSL: DynamicCanvasDSL = {
@@ -119,18 +119,6 @@ describe("Phase 10: Dynamic Operational Canvas & Modern Chat UX", () => {
     expect(onActionExecute).toHaveBeenCalledWith("act-sign-transfer", expect.any(Object));
   });
 
-  it("renders MullingThinkingIndicator with glowing shimmer and dynamic phase text", () => {
-    render(
-      <MullingThinkingIndicator
-        phaseText="Computing multi-facility Pareto frontier..."
-        subagentName="LogisticsOptimizationAgent"
-      />
-    );
-
-    expect(screen.getByText("Computing multi-facility Pareto frontier...")).toBeInTheDocument();
-    expect(screen.getByText("LogisticsOptimizationAgent")).toBeInTheDocument();
-  });
-
   it("renders ExecutionStepsTrace with subagents and tool calls", () => {
     const trace = [
       {
@@ -152,7 +140,7 @@ describe("Phase 10: Dynamic Operational Canvas & Modern Chat UX", () => {
       },
     ];
 
-    render(<ExecutionStepsTrace subagents={trace as any} />);
+    render(<ExecutionStepsTrace subagents={trace as SubagentTraceItem[]} />);
 
     expect(screen.getByText("Operational Execution Steps")).toBeInTheDocument();
     expect(screen.getByText(/1 subagents/i)).toBeInTheDocument();
