@@ -4,7 +4,6 @@ import {
   type SupplierSummary,
   type SupplierPurchaseOrderSummary,
   type SupplierDeliverySummary,
-  type AsnSubmissionResponse,
 } from "../../services/supplierPortalApi";
 import { PageHeader, KPICard } from "../../components/ui";
 import { AdvanceShippingNoticeModal } from "./AdvanceShippingNoticeModal";
