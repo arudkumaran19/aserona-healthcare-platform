@@ -5,6 +5,22 @@
    ============================================================ */
 
 :root {
+  /* ============================================================
+     Aserona Core Semantic Design Tokens
+     Brand Foundation: Midnight Navy (#0F172A) & Clinical Teal (#0F766E)
+     Standard: Less visual noise, maximum operational clarity
+     Strict Standard: No Em-Dashes Used in Tokens or Copy
+     ============================================================ */
+
+  /* Brand Colors */
+  --brand-navy: #0f172a;
+  --brand-teal: #0f766e;
+  --brand-teal-hover: #115e59;
+  --brand-teal-subtle: #f0fdfa;
+  --brand-teal-active: #134e4a;
+  --brand-teal-muted: #ccfbf1;
+  --brand-accent: #0f766e;
+
   /* Color Palette: Brand Teal */
   --brand-teal-50: #f0fdfa;
   --brand-teal-100: #ccfbf1;
@@ -31,21 +47,44 @@
   --slate-900: #0f172a;
   --slate-950: #020617;
 
-  /* Surfaces & Canvas */
+  /* Canvas & Application Surfaces */
+  --surface: #ffffff;
   --surface-canvas: #f8fafc;
   --surface-card: #ffffff;
   --surface-elevated: #ffffff;
+  --surface-subtle: #f1f5f9;
   --surface-muted: #f1f5f9;
+  --surface-sunken: #f8fafc;
+  --surface-sidebar: #0f172a;
+  --surface-sidebar-hover: rgba(255, 255, 255, 0.05);
+  --surface-sidebar-active: rgba(13, 148, 136, 0.18);
   --surface-dark-canvas: #090d16;
   --surface-dark-card: #111827;
 
-  /* Subpixel Hairline Borders */
+  /* Accent & Wash */
+  --accent: #0f766e;
+  --accent-wash: #f0fdfa;
+
+  /* Semantic Typography Colors */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-tertiary: #94a3b8;
+  --text-inverted: #ffffff;
+  --text-disabled: #94a3b8;
+  --text-brand: #0f766e;
+
+  /* Borders & Dividers */
+  --border: #e2e8f0;
+  --border-default: #e2e8f0;
+  --border-subtle: #f1f5f9;
+  --border-strong: #cbd5e1;
   --border-hairline: rgba(226, 232, 240, 0.85);
   --border-hairline-dark: rgba(51, 65, 85, 0.65);
-  --border-subtle: rgba(241, 245, 249, 0.9);
-  --border-focus: #0d9488;
+  --border-focus: #0f766e;
+  --border-sidebar: rgba(255, 255, 255, 0.08);
 
-  /* Status Tokens: Optimal, Warning, Critical, Staged, Transit */
+  /* Semantic Status Tokens: Optimal, Warning, Critical, Transit, Staged */
   --status-optimal-bg: #ecfdf5;
   --status-optimal-border: #a7f3d0;
   --status-optimal-text: #059669;
@@ -56,7 +95,7 @@
 
   --status-critical-bg: #fff1f2;
   --status-critical-border: #fecdd3;
-  --status-critical-text: #e11d48;
+  --status-critical-text: #dc2626;
 
   --status-staged-bg: #eef2ff;
   --status-staged-border: #c7d2fe;
@@ -66,11 +105,59 @@
   --status-transit-border: #bae6fd;
   --status-transit-text: #0284c7;
 
-  /* Typography Stacks */
+  /* General Semantic Colors */
+  --color-success: #059669;
+  --color-success-bg: #ecfdf5;
+  --color-success-border: #a7f3d0;
+  --color-warning: #d97706;
+  --color-warning-bg: #fffbeb;
+  --color-warning-border: #fde68a;
+  --color-critical: #dc2626;
+  --color-critical-bg: #fff1f2;
+  --color-critical-border: #fecdd3;
+  --color-info: #0284c7;
+  --color-info-bg: #f0f9ff;
+  --color-info-border: #bae6fd;
+
+  /* Typographic Scale */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Radii */
+  --text-xs: 0.75rem;    /* 12px - Captions, status badges */
+  --text-sm: 0.8125rem;  /* 13px - Compact table cells, metadata */
+  --text-base: 0.875rem; /* 14px - Body text, inputs, navigation */
+  --text-md: 1rem;       /* 16px - Card headings, emphasized body */
+  --text-lg: 1.125rem;   /* 18px - Section subheadings */
+  --text-xl: 1.25rem;    /* 20px - Section headings, modal titles */
+  --text-2xl: 1.5rem;    /* 24px - Page titles */
+  --text-3xl: 1.875rem;  /* 30px - Primary metric values */
+  --text-4xl: 2.25rem;   /* 36px - Large statistics */
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --line-height-tight: 1.25;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.625;
+
+  /* Spacing Scale (4px increments) */
+  --space-0: 0;
+  --space-1: 0.25rem;  /* 4px */
+  --space-2: 0.5rem;   /* 8px */
+  --space-3: 0.75rem;  /* 12px */
+  --space-4: 1rem;     /* 16px */
+  --space-5: 1.25rem;  /* 20px */
+  --space-6: 1.5rem;   /* 24px */
+  --space-8: 2rem;     /* 32px */
+  --space-10: 2.5rem;  /* 40px */
+  --space-12: 3rem;    /* 48px */
+  --space-16: 4rem;    /* 64px */
+
+  /* Standard Border Radii */
+  --radius: 8px;
   --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 8px;
@@ -91,8 +178,11 @@
 
   /* Dual-Layer Ambient Shadows */
   --shadow-micro: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
-  --shadow-ambient: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 6px 12px -2px rgba(15, 23, 42, 0.02);
-  --shadow-elevated: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+  --shadow-ambient: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 4px 12px -2px rgba(15, 23, 42, 0.03);
+  --shadow-elevated: 0 8px 24px -4px rgba(15, 23, 42, 0.08), 0 4px 8px -2px rgba(15, 23, 42, 0.03);
+  --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
 }
 
 /* Tabular Figures for Clinical Dosages and Telemetry */
@@ -163,8 +253,8 @@
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 8px;
-  background: linear-gradient(90deg, #0d9488 0%, #0284c7 50%, #f43f5e 100%);
+  height: 6px;
+  background: #cbd5e1;
   border-radius: 9999px;
   outline: none;
   cursor: pointer;
@@ -174,28 +264,28 @@
 .supply-shock-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  background: #ffffff;
-  border: 3px solid #0d9488;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  background: #0f766e;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
   cursor: pointer;
-  transition: transform 120ms ease, box-shadow 120ms ease;
+  transition: transform 120ms ease, background 120ms ease;
 }
 
 .supply-shock-slider::-webkit-slider-thumb:hover {
   transform: scale(1.15);
-  box-shadow: 0 0 0 6px rgba(13, 148, 136, 0.25);
+  background: #115e59;
 }
 
 .supply-shock-slider::-moz-range-thumb {
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  background: #ffffff;
-  border: 3px solid #0d9488;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  background: #0f766e;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
   cursor: pointer;
 }
 
@@ -223,3 +313,185 @@
 
 /* Strict No Em-Dash Enforcement Guard */
 /* Use colons, hyphens, or commas for punctuation */
+
+/* ─── Premium Healthcare Enterprise UI Components ─────────── */
+.glass-elevated {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.03);
+  border-radius: var(--radius-lg, 12px);
+  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+}
+
+.glass-elevated-dark {
+  background: rgba(16, 29, 43, 0.82);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.45);
+  border-radius: var(--radius-lg, 12px);
+}
+
+.trust-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(13, 148, 136, 0.12);
+  border: 1px solid rgba(45, 212, 191, 0.3);
+  color: #0f766e;
+}
+
+.trust-chip-dark {
+  background: rgba(13, 148, 136, 0.22);
+  border: 1px solid rgba(45, 212, 191, 0.38);
+  color: #ccfbf1;
+}
+
+.beacon-pulse {
+  position: relative;
+  display: inline-flex;
+  width: 8px;
+  height: 8px;
+}
+
+.beacon-pulse::before {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #10b981;
+  opacity: 0.75;
+  animation: pulseBeacon 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.beacon-pulse::after {
+  content: '';
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #059669;
+}
+
+@keyframes pulseBeacon {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+}
+
+.btn-premium-teal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 2px 8px rgba(13, 148, 136, 0.25);
+  cursor: pointer;
+  transition: all 140ms ease;
+  text-decoration: none;
+}
+
+.btn-premium-teal:hover {
+  background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+  box-shadow: 0 4px 14px rgba(13, 148, 136, 0.35);
+  transform: translateY(-1px);
+}
+
+.btn-premium-teal:active {
+  transform: translateY(0);
+}
+
+/* Bento Tile Interactive Surface & Tactical Hover */
+.bento-tile {
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease;
+  position: relative;
+  background: var(--surface-card, #ffffff);
+}
+
+.bento-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(13, 148, 136, 0.16);
+}
+
+/* Clinical Status Badges (WCAG 2.2 AA triple-redundant) */
+.badge-clinical-optimal {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--status-optimal-bg, #ecfdf5);
+  border: 1px solid var(--status-optimal-border, #a7f3d0);
+  color: var(--status-optimal-text, #059669);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.badge-clinical-warning {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--status-warning-bg, #fffbeb);
+  border: 1px solid var(--status-warning-border, #fde68a);
+  color: var(--status-warning-text, #d97706);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.badge-clinical-critical {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--status-critical-bg, #fef2f2);
+  border: 1px solid var(--status-critical-border, #fecaca);
+  color: var(--status-critical-text, #dc2626);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.badge-clinical-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  color: #0f766e;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
