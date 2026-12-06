@@ -90,6 +90,60 @@ export async function getEdiTransactions(): Promise<EdiTransaction[]> {
   return apiRequest<EdiTransaction[]>('/api/edi/transactions');
 }
 
+export interface InboundAs2Message {
+  as2From: string;
+  as2To: string;
+  messageId: string;
+  payload: string;
+  dispositionNotificationTo?: string;
+  subject?: string;
+}
+
+export interface OutboundAs2Request {
+  as2To: string;
+  x12Payload: string;
+  transactionType: string;
+  businessReferenceId: string;
+  partnerEndpoint?: string;
+}
+
+export interface OutboundAs2Package {
+  messageId: string;
+  as2From: string;
+  as2To: string;
+  contentType: string;
+  micSha256: string;
+  envelopeHeaders: string;
+  payload: string;
+}
+
+export interface As2TransmissionResult {
+  success: boolean;
+  messageId: string;
+  as2From: string;
+  as2To: string;
+  micHash: string;
+  mdnDisposition: string;
+  mdnRaw?: string;
+  errorMessage?: string;
+}
+
+export async function packageOutboundAs2(request: OutboundAs2Request): Promise<OutboundAs2Package> {
+  const res = await apiRequest<{ data?: OutboundAs2Package } | OutboundAs2Package>('/api/edi/as2/package', {
+    method: 'POST',
+    body: JSON.stringify(request),
+  });
+  return (res as { data?: OutboundAs2Package }).data ?? (res as OutboundAs2Package);
+}
+
+export async function receiveInboundAs2(message: InboundAs2Message): Promise<As2TransmissionResult> {
+  const res = await apiRequest<{ data?: As2TransmissionResult } | As2TransmissionResult>('/api/edi/as2/receive', {
+    method: 'POST',
+    body: JSON.stringify(message),
+  });
+  return (res as { data?: As2TransmissionResult }).data ?? (res as As2TransmissionResult);
+}
+
 export async function getEpcisEvents(params?: { eventType?: string; bizStep?: string; limit?: number }): Promise<EpcisEventItem[]> {
   const query = new URLSearchParams();
   if (params?.eventType) query.append('eventType', params.eventType);
