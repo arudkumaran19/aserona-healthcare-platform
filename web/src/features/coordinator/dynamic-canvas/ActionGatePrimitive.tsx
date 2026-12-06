@@ -1,13 +1,13 @@
 import React from 'react';
-import { ShieldCheck, ArrowRight, AlertTriangle } from 'lucide-react';
+import { ShieldCheck, ArrowRight } from 'lucide-react';
 import type { ActionButton } from './dynamicCanvasTypes';
 
 interface ActionGateProps {
   requiredRole?: string;
   explanation?: string;
   actions: ActionButton[];
-  localState: Record<string, any>;
-  onExecuteAction: (actionId: string, resolvedPayload: Record<string, any>) => void;
+  localState: Record<string, unknown>;
+  onExecuteAction: (actionId: string, resolvedPayload: Record<string, unknown>) => void;
 }
 
 export const ActionGatePrimitive: React.FC<ActionGateProps> = ({
@@ -17,9 +17,9 @@ export const ActionGatePrimitive: React.FC<ActionGateProps> = ({
   localState,
   onExecuteAction,
 }) => {
-  const resolvePayload = (mapping?: Record<string, string>): Record<string, any> => {
+  const resolvePayload = (mapping?: Record<string, string>): Record<string, unknown> => {
     if (!mapping) return {};
-    const resolved: Record<string, any> = {};
+    const resolved: Record<string, unknown> = {};
     for (const [key, val] of Object.entries(mapping)) {
       if (typeof val === 'string' && val.startsWith('$')) {
         const stateKey = val.slice(1);
