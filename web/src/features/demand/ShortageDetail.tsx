@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { ErrorState } from '@/components/ErrorState';
+import { Breadcrumbs } from '@/components/common/Breadcrumbs';
 import { toErrorMessage } from './errors';
 import { AgentPanel } from './AgentPanel';
 import { DemandChain } from './DemandChain';
@@ -176,6 +177,17 @@ export function ShortageDetail({ shortageId }: { shortageId?: string }) {
 
   return (
     <section aria-labelledby="shortage-detail-heading" className="demand-vertical stack" data-theme="light">
+      <Breadcrumbs
+        items={[
+          { label: 'Demand', to: '/demand' },
+          { label: 'Shortages', to: '/demand/shortages' },
+          {
+            label: medicineName(alert.medicineId),
+            isCurrent: true,
+            copyableValue: alert.id,
+          },
+        ]}
+      />
       <PageHeader
         title={medicineName(alert.medicineId)}
         subtitle={`${facilityName(alert.facilityId)} · raised ${formatDate(alert.generatedAt)}`}
