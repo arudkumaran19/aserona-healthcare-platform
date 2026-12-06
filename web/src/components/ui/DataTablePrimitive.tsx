@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { ArrowUpDown, ArrowUp, ArrowDown, AlignJustify, Search, HelpCircle } from "lucide-react";
+import { ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
 import { TableSkeleton } from "./SkeletonPrimitive";
 import { EmptyStatePrimitive, EmptyStateArchetype } from "./EmptyStatePrimitive";
 import { GuidedTooltip } from "./GuidedTooltip";
@@ -30,6 +30,8 @@ interface DataTablePrimitiveProps<T> {
   emptyArchetype?: EmptyStateArchetype;
   defaultDensity?: TableDensity;
   showDensityToggle?: boolean;
+  pageSize?: number;
+  pageSizeOptions?: number[];
   className?: string;
   style?: React.CSSProperties;
 }
@@ -57,12 +59,16 @@ export function DataTablePrimitive<T>({
   emptyArchetype = "zero-data",
   defaultDensity = "normal",
   showDensityToggle = true,
+  pageSize,
+  pageSizeOptions = [10, 25, 50],
   className = "",
   style,
 }: DataTablePrimitiveProps<T>) {
   const [density, setDensity] = useState<TableDensity>(defaultDensity);
   const [sortKey, setSortKey] = useState<string | null>(null);
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [activePageSize, setActivePageSize] = useState(pageSize ?? 0);
 
   const rowHeightMap: Record<TableDensity, string> = {
     compact: "var(--table-row-h-compact, 32px)",
@@ -105,6 +111,15 @@ export function DataTablePrimitive<T>({
       return sortDir === "asc" ? strA.localeCompare(strB) : strB.localeCompare(strA);
     });
   }, [data, sortKey, sortDir]);
+
+  const effectivePageSize = pageSize ? (activePageSize > 0 ? activePageSize : pageSize) : 0;
+  const totalPages = effectivePageSize > 0 ? Math.max(1, Math.ceil(sortedData.length / effectivePageSize)) : 1;
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedData = useMemo(() => {
+    if (effectivePageSize <= 0) return sortedData;
+    const start = (safePage - 1) * effectivePageSize;
+    return sortedData.slice(start, start + effectivePageSize);
+  }, [sortedData, effectivePageSize, safePage]);
 
   return (
     <div
@@ -218,7 +233,16 @@ export function DataTablePrimitive<T>({
                   return (
                     <th
                       key={col.key}
+                      scope="col"
+                      tabIndex={col.sortable ? 0 : undefined}
+                      role={col.sortable ? "button" : undefined}
                       onClick={() => handleHeaderSort(col.key, col.sortable)}
+                      onKeyDown={(e) => {
+                        if (col.sortable && (e.key === "Enter" || e.key === " ")) {
+                          e.preventDefault();
+                          handleHeaderSort(col.key, col.sortable);
+                        }
+                      }}
                       aria-sort={
                         isSorted
                           ? sortDir === "asc"
@@ -226,6 +250,7 @@ export function DataTablePrimitive<T>({
                             : "descending"
                           : undefined
                       }
+                      className={col.sortable ? "focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:outline-none" : undefined}
                       style={{
                         padding: density === "compact" ? "8px 12px" : "12px 16px",
                         fontWeight: 600,
@@ -273,7 +298,7 @@ export function DataTablePrimitive<T>({
               </tr>
             </thead>
             <tbody>
-              {sortedData.map((row, rIdx) => (
+              {paginatedData.map((row, rIdx) => (
                 <tr
                   key={keyExtractor(row, rIdx)}
                   style={{
@@ -317,6 +342,90 @@ export function DataTablePrimitive<T>({
           </table>
         )}
       </div>
+
+      {!isLoading && effectivePageSize > 0 && sortedData.length > 0 && (
+        <div
+          aria-label="Table pagination"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: "12px",
+            padding: "8px 4px",
+            fontSize: "0.75rem",
+            color: "var(--color-slate-600, #475569)",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <span className="tabular-nums">
+              Showing {((safePage - 1) * effectivePageSize) + 1}–{Math.min(safePage * effectivePageSize, sortedData.length)} of {sortedData.length}
+            </span>
+            <label style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+              <span>Rows:</span>
+              <select
+                aria-label="Rows per page"
+                value={effectivePageSize}
+                onChange={(e) => {
+                  setActivePageSize(Number(e.target.value));
+                  setCurrentPage(1);
+                }}
+                style={{
+                  border: "1px solid var(--border-default, #e2e8f0)",
+                  borderRadius: "6px",
+                  padding: "3px 8px",
+                  fontSize: "0.75rem",
+                  background: "#ffffff",
+                  color: "var(--text-primary, #0f172a)",
+                }}
+              >
+                {pageSizeOptions.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+            <button
+              type="button"
+              disabled={safePage <= 1}
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              style={{
+                padding: "4px 10px",
+                borderRadius: "6px",
+                border: "1px solid var(--border-default, #e2e8f0)",
+                background: safePage <= 1 ? "#f8fafc" : "#ffffff",
+                color: safePage <= 1 ? "#94a3b8" : "var(--text-primary, #0f172a)",
+                cursor: safePage <= 1 ? "not-allowed" : "pointer",
+                fontWeight: 600,
+              }}
+            >
+              Previous
+            </button>
+            <span className="tabular-nums" style={{ padding: "0 6px", fontWeight: 600 }}>
+              Page {safePage} of {totalPages}
+            </span>
+            <button
+              type="button"
+              disabled={safePage >= totalPages}
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              style={{
+                padding: "4px 10px",
+                borderRadius: "6px",
+                border: "1px solid var(--border-default, #e2e8f0)",
+                background: safePage >= totalPages ? "#f8fafc" : "#ffffff",
+                color: safePage >= totalPages ? "#94a3b8" : "var(--text-primary, #0f172a)",
+                cursor: safePage >= totalPages ? "not-allowed" : "pointer",
+                fontWeight: 600,
+              }}
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
