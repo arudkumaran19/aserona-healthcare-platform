@@ -54,3 +54,14 @@ public sealed class EdiTransaction
     public Guid? TenantId { get; set; }
 }
 
+public sealed record As2TransmissionResult(
+    bool Success,
+    string MessageId,
+    string As2From,
+    string As2To,
+    string MicHash,
+    string MdnDisposition,
+    string? MdnRaw,
+    string? ErrorMessage
+);
+
