@@ -12,9 +12,9 @@
   align-items: center;
   padding: 0 24px;
   height: 56px;
-  background-color: #0d4a38;
+  background-color: #0f172a;
   color: #ffffff;
-  border-bottom: 1px solid #17634d;
+  border-bottom: 1px solid #1e293b;
   flex-shrink: 0;
   z-index: 100;
 }
@@ -151,12 +151,12 @@
 }
 
 .navLink:hover {
-  color: #0d4a38;
+  color: #0f766e;
 }
 
 .navLinkActive {
-  color: #0d4a38;
-  border-bottom-color: #0d4a38;
+  color: #0f766e;
+  border-bottom-color: #0f766e;
   font-weight: 700;
 }
 
