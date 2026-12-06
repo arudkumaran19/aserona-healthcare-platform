@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, XCircle, Barcode, Copy, Check, Hash, Sparkles } from 'lucide-react';
+import { CheckCircle2, XCircle, Barcode, Copy, Check, Hash } from 'lucide-react';
 
 export function calculateGs1CheckDigit(digitsWithoutCheck: string): number {
   const digits = digitsWithoutCheck.replace(/\D/g, '').split('').map(Number);
