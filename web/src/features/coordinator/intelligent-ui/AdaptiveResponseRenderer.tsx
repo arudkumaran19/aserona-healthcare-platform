@@ -10,7 +10,7 @@ import {
   DemandRunwayChart,
 } from "./AnalyticalCharts";
 import { DecisionProposalCard } from "./DecisionProposalCard";
-import { MultiFacilityCatalogueView } from "./MultiFacilityCatalogueView";
+import { MultiFacilityCatalogueView, type FacilityStockMatrixItem } from "./MultiFacilityCatalogueView";
 import { ExpiryBatchTable, type ExpiryAuditData } from "./ExpiryBatchTable";
 import { TransferLiveMap, type TransferLiveMapData } from "./TransferLiveMap";
 import { DualSignatureModalCard as DualSignatureModal, type DualSignatureCardData } from "./DualSignatureModal";
@@ -25,15 +25,17 @@ import { NextBestActionPanel, type NextBestActionItem } from "./NextBestActionPa
 import { SupplyShockScenarioBuilder, type SupplyShockScenarioData } from "./SupplyShockScenarioBuilder";
 import { NationalSupplyExchangeDashboard, type NationalSupplyExchangeData } from "./NationalSupplyExchangeDashboard";
 import { DynamicOperationalCanvas } from "../dynamic-canvas/DynamicOperationalCanvas";
-import { ArrheniusStabilityGauge } from "../../../components/telemetry/ArrheniusStabilityGauge";
-import { RecallContainmentRadar } from "../../../components/interop/RecallContainmentRadar";
-import { EpidemicSurgeEnvelope } from "../../../components/telemetry/EpidemicSurgeEnvelope";
-import { ATCSubstitutionMatrix } from "../../../components/inventory/ATCSubstitutionMatrix";
-import { EcoLogisticsPill } from "../../../components/telemetry/EcoLogisticsPill";
+import { ArrheniusStabilityGauge, type ArrheniusStabilityGaugeProps } from "../../../components/telemetry/ArrheniusStabilityGauge";
+import { RecallContainmentRadar, type RecallContainmentRadarProps } from "../../../components/telemetry/RecallContainmentRadar";
+import { EpidemicSurgeEnvelope, type EpidemicSurgeEnvelopeProps } from "../../../components/telemetry/EpidemicSurgeEnvelope";
+import { EcoLogisticsPill, type EcoLogisticsPillProps } from "../../../components/telemetry/EcoLogisticsPill";
+import { FormularyLogisticsMatrix, type FormularyLogisticsMatrixProps } from "../../../components/telemetry/FormularyLogisticsMatrix";
+import { EcoLogisticsPanel, type EcoLogisticsPanelProps } from "../../../components/telemetry/EcoLogisticsPanel";
+import { SupplierRiskPanel, type SupplierRiskPanelProps } from "../../../components/telemetry/SupplierRiskPanel";
 import type { DynamicCanvasDSL } from "../dynamic-canvas/dynamicCanvasTypes";
 import { Renderer as OpenUIRenderer } from "@openuidev/react-lang";
 import { aseronaOpenUILibrary } from "./openuiLibrary";
-import { AlertCircle, AlertTriangle, Sparkles } from "lucide-react";
+import { AlertTriangle, Sparkles } from "lucide-react";
 import "../coordinator.css";
 
 // ─── Phase 03 Strongly-Typed Structured UI Contract ──────────────────────────
@@ -52,7 +54,7 @@ export interface StructuredUIResponse {
   response_type?: "openui" | "plain_text" | "hybrid";
   ui_component?: string | null;
   openui_lang?: string | null;
-  component_props?: Record<string, any> | null;
+  component_props?: Record<string, unknown> | null;
   follow_up_chips?: string[];
   response_metadata?: ResponseMetadata;
 }
@@ -82,6 +84,9 @@ const ALLOWED_COMPONENTS = new Set([
   "EpidemicSurgeEnvelope",
   "ATCSubstitutionMatrix",
   "EcoLogisticsPill",
+  "FormularyLogisticsMatrix",
+  "EcoLogisticsPanel",
+  "SupplierRiskPanel",
 ]);
 
 interface AdaptiveResponseRendererProps {
@@ -198,7 +203,7 @@ export function AdaptiveResponseRenderer({
   // Extract inventory data for legacy fallback
   const legacyInventoryData: MedicineStockData | null = useMemo(() => {
     if (structuredUI?.ui_component === "MedicineStockCard" && structuredUI.component_props) {
-      return structuredUI.component_props as MedicineStockData;
+      return structuredUI.component_props as unknown as MedicineStockData;
     }
     if (catalogueList && catalogueList.length > 0) return null;
 
@@ -249,7 +254,7 @@ export function AdaptiveResponseRenderer({
   // Extract expiry data for legacy fallback
   const legacyExpiryData: ExpiryAuditData | null = useMemo(() => {
     if (structuredUI?.ui_component === "ExpiryBatchTable" && structuredUI.component_props) {
-      return structuredUI.component_props as ExpiryAuditData;
+      return structuredUI.component_props as unknown as ExpiryAuditData;
     }
     const rawInv = parsedData?.inventory_data || parsedData?.inventoryData;
     if (rawInv?.expiry_audit === true && rawInv.expiring_batches) {
@@ -397,7 +402,7 @@ export function AdaptiveResponseRenderer({
           <OpenUIRenderer
             response={structuredUI.openui_lang}
             library={aseronaOpenUILibrary}
-            onError={(err: any) => {
+            onError={(err: unknown) => {
               console.warn("[OpenUI] Parser error, failing over to verified React archetype:", err);
               setOpenUIParseError(String(err));
             }}
@@ -410,19 +415,19 @@ export function AdaptiveResponseRenderer({
         <div className="my-1.5">
           {resolvedComponent === "MedicineStockCard" && (
             <MedicineStockCard
-              data={structuredUI.component_props as MedicineStockData}
+              data={structuredUI.component_props as unknown as MedicineStockData}
               onQuickAction={onSelectPrompt}
             />
           )}
 
           {resolvedComponent === "MultiFacilityCatalogueView" && (
             <MultiFacilityCatalogueView
-              items={structuredUI.component_props.items || []}
-              matrixData={structuredUI.component_props.matrix_data}
-              totalMedicines={structuredUI.component_props.total_medicines}
-              activeFacilities={structuredUI.component_props.active_facilities}
-              aboveThresholdCount={structuredUI.component_props.above_threshold_count}
-              belowThresholdCount={structuredUI.component_props.below_threshold_count}
+              items={(structuredUI.component_props.items as unknown as CatalogueItem[]) || []}
+              matrixData={structuredUI.component_props.matrix_data as unknown as FacilityStockMatrixItem[] | undefined}
+              totalMedicines={structuredUI.component_props.total_medicines as unknown as number | undefined}
+              activeFacilities={structuredUI.component_props.active_facilities as unknown as number | undefined}
+              aboveThresholdCount={structuredUI.component_props.above_threshold_count as unknown as number | undefined}
+              belowThresholdCount={structuredUI.component_props.below_threshold_count as unknown as number | undefined}
               onSelectMedicine={(medName) =>
                 onSelectPrompt?.(`What is the current stock of ${medName}?`)
               }
@@ -431,21 +436,21 @@ export function AdaptiveResponseRenderer({
 
           {resolvedComponent === "TransferLiveMap" && (
             <TransferLiveMap
-              data={structuredUI.component_props as TransferLiveMapData}
+              data={structuredUI.component_props as unknown as TransferLiveMapData}
               onQuickAction={onSelectPrompt}
             />
           )}
 
           {resolvedComponent === "DualSignatureModal" && (
             <DualSignatureModal
-              data={structuredUI.component_props as DualSignatureCardData}
+              data={structuredUI.component_props as unknown as DualSignatureCardData}
               onQuickAction={onSelectPrompt}
             />
           )}
 
           {resolvedComponent === "ExpiryBatchTable" && (
             <ExpiryBatchTable
-              data={structuredUI.component_props as ExpiryAuditData}
+              data={structuredUI.component_props as unknown as ExpiryAuditData}
               onSelectMedicine={(medName) =>
                 onSelectPrompt?.(`What is the current stock of ${medName}?`)
               }
@@ -454,83 +459,95 @@ export function AdaptiveResponseRenderer({
 
           {resolvedComponent === "ExpiryRescueRecommendationCard" && (
             <ExpiryRescueRecommendationCard
-              data={structuredUI.component_props as ExpiryRescueCardData}
+              data={structuredUI.component_props as unknown as ExpiryRescueCardData}
             />
           )}
 
           {resolvedComponent === "SafetyStockAnalysisPanel" && (
             <SafetyStockAnalysisPanel
-              data={structuredUI.component_props as SafetyStockData}
+              data={structuredUI.component_props as unknown as SafetyStockData}
             />
           )}
 
           {resolvedComponent === "ColdChainAlertCard" && (
             <ColdChainAlertCard
-              data={structuredUI.component_props as ColdChainAlertData}
+              data={structuredUI.component_props as unknown as ColdChainAlertData}
             />
           )}
 
           {resolvedComponent === "MultiStopRoutePlanner" && (
             <MultiStopRoutePlanner
-              data={structuredUI.component_props as MultiStopRouteData}
+              data={structuredUI.component_props as unknown as MultiStopRouteData}
             />
           )}
 
           {resolvedComponent === "ReceivingVerificationPanel" && (
             <ReceivingVerificationPanel
-              data={structuredUI.component_props as ReceivingVerificationData}
+              data={structuredUI.component_props as unknown as ReceivingVerificationData}
             />
           )}
 
           {resolvedComponent === "ProactiveRiskCard" && (
             <ProactiveRiskCard
-              data={structuredUI.component_props as ProactiveRiskData}
+              data={structuredUI.component_props as unknown as ProactiveRiskData}
             />
           )}
 
           {resolvedComponent === "OperationalAlertTimeline" && (
             <OperationalAlertTimeline
-              alerts={structuredUI.component_props?.alerts || []}
+              alerts={(structuredUI.component_props?.alerts as unknown as AlertTimelineEntry[]) || []}
             />
           )}
 
           {resolvedComponent === "NextBestActionPanel" && (
             <NextBestActionPanel
-              actions={structuredUI.component_props?.actions || []}
+              actions={(structuredUI.component_props?.actions as unknown as NextBestActionItem[]) || []}
               onActionClick={(act) => onSelectPrompt?.(`Execute action: ${act.title}`)}
             />
           )}
 
           {resolvedComponent === "SupplyShockScenarioBuilder" && (
             <SupplyShockScenarioBuilder
-              data={structuredUI.component_props as SupplyShockScenarioData}
+              data={structuredUI.component_props as unknown as SupplyShockScenarioData}
             />
           )}
 
           {resolvedComponent === "NationalSupplyExchangeDashboard" && (
             <NationalSupplyExchangeDashboard
-              data={structuredUI.component_props as NationalSupplyExchangeData}
+              data={structuredUI.component_props as unknown as NationalSupplyExchangeData}
             />
           )}
 
           {resolvedComponent === "ArrheniusStabilityGauge" && (
-            <ArrheniusStabilityGauge {...(structuredUI.component_props as any)} />
+            <ArrheniusStabilityGauge {...(structuredUI.component_props as unknown as ArrheniusStabilityGaugeProps)} />
           )}
 
           {resolvedComponent === "RecallContainmentRadar" && (
-            <RecallContainmentRadar {...(structuredUI.component_props as any)} />
+            <RecallContainmentRadar {...(structuredUI.component_props as unknown as RecallContainmentRadarProps)} />
           )}
 
           {resolvedComponent === "EpidemicSurgeEnvelope" && (
-            <EpidemicSurgeEnvelope {...(structuredUI.component_props as any)} />
+            <EpidemicSurgeEnvelope {...(structuredUI.component_props as unknown as EpidemicSurgeEnvelopeProps)} />
           )}
 
           {resolvedComponent === "ATCSubstitutionMatrix" && (
-            <ATCSubstitutionMatrix {...(structuredUI.component_props as any)} />
+            <FormularyLogisticsMatrix {...(structuredUI.component_props as unknown as FormularyLogisticsMatrixProps)} />
           )}
 
           {resolvedComponent === "EcoLogisticsPill" && (
-            <EcoLogisticsPill {...(structuredUI.component_props as any)} />
+            <EcoLogisticsPill {...(structuredUI.component_props as unknown as EcoLogisticsPillProps)} />
+          )}
+
+          {resolvedComponent === "FormularyLogisticsMatrix" && (
+            <FormularyLogisticsMatrix {...(structuredUI.component_props as unknown as FormularyLogisticsMatrixProps)} />
+          )}
+
+          {resolvedComponent === "EcoLogisticsPanel" && (
+            <EcoLogisticsPanel {...(structuredUI.component_props as unknown as EcoLogisticsPanelProps)} />
+          )}
+
+          {resolvedComponent === "SupplierRiskPanel" && (
+            <SupplierRiskPanel {...(structuredUI.component_props as unknown as SupplierRiskPanelProps)} />
           )}
         </div>
       )}
