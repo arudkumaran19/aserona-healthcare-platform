@@ -21,7 +21,7 @@ export function FloatingAIAssistant() {
 
   React.useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "j" || e.key.toLowerCase() === "k") {
+      if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === "j" || e.key.toLowerCase() === "k")) {
         e.preventDefault();
         setIsOpen((prev) => !prev);
       }
@@ -92,8 +92,12 @@ export function FloatingAIAssistant() {
                         ? "rgba(245,158,11,0.25)"
                         : "rgba(34,197,94,0.2)",
                       color: isAwaitingApproval ? "#fbbf24" : "#4ade80",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 4,
                     }}
                   >
+                    {!isAwaitingApproval && <span className="beacon-pulse" style={{ width: 6, height: 6 }} />}
                     {isAwaitingApproval ? "Action Needed" : "Online"}
                   </span>
                 </div>
@@ -199,6 +203,9 @@ export function FloatingAIAssistant() {
       >
         <Sparkles size={16} strokeWidth={2} />
         <span>Aserona AI</span>
+        {!isAwaitingApproval && !isOpen && (
+          <span className="beacon-pulse" style={{ width: 6, height: 6 }} />
+        )}
         {isAwaitingApproval && (
           <span
             style={{
