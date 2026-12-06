@@ -1,5 +1,5 @@
 import React, { useState, type FormEvent } from "react";
-import { ShieldCheck, Lock, CheckCircle2, AlertCircle, X, KeyRound } from "lucide-react";
+import { ShieldCheck, Lock, AlertCircle, X, KeyRound } from "lucide-react";
 
 export interface DualSignatureModalProps {
   isOpen: boolean;
@@ -28,8 +28,8 @@ export function DualSignatureModal({
   orderReference,
   totalCost,
 }: DualSignatureModalProps) {
-  const [primarySigner, setPrimarySigner] = useState("Dr. Elena Vance, Chief Pharmacist (ID: PHARM-8492)");
-  const [managerName, setManagerName] = useState("Marcus Sterling, VP Healthcare Operations (ID: MGR-1049)");
+  const [primarySigner] = useState("Dr. Elena Vance, Chief Pharmacist (ID: PHARM-8492)");
+  const [managerName] = useState("Marcus Sterling, VP Healthcare Operations (ID: MGR-1049)");
   const [signatureMeaning, setSignatureMeaning] = useState(SIGNATURE_MEANINGS[0]);
   const [managerPassword, setManagerPassword] = useState("");
   const [reason, setReason] = useState("");
