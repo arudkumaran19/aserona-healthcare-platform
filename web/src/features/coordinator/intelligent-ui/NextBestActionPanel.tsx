@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, ArrowRight, CheckCircle2, Clock, ShieldCheck, Zap } from 'lucide-react';
+import { ArrowRight, Zap } from 'lucide-react';
 
 export interface NextBestActionItem {
   actionId: string;
