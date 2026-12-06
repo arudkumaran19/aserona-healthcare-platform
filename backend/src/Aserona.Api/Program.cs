@@ -181,6 +181,11 @@ builder.Services.AddSingleton(jwtConfiguration);
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<RefreshTokenService>();
+builder.Services.AddScoped<Aserona.Api.Features.Auth.Services.ISecretsManagerService, Aserona.Api.Features.Auth.Services.SecretsManagerService>();
+builder.Services.AddScoped<Aserona.Api.Features.Auth.Services.IMfaService, Aserona.Api.Features.Auth.Services.MfaService>();
+builder.Services.AddScoped<Aserona.Api.Features.Auth.Services.ISessionManagementService, Aserona.Api.Features.Auth.Services.SessionManagementService>();
+builder.Services.AddScoped<Aserona.Api.Features.Auth.Services.ISsoService, Aserona.Api.Features.Auth.Services.SsoService>();
+builder.Services.AddScoped<Aserona.Api.Features.Auth.Services.IScimService, Aserona.Api.Features.Auth.Services.ScimService>();
 builder.Services.AddScoped<SupplierService>();
 builder.Services.AddScoped<ProcurementService>();
 builder.Services.AddScoped<Aserona.Api.Features.Procurement.Services.IAsnVerificationService, Aserona.Api.Features.Procurement.Services.AsnVerificationService>();
@@ -326,8 +331,13 @@ builder.Services.AddScoped<Aserona.Api.Features.Traceability.Epcis.Services.IEpc
 builder.Services.AddScoped<Aserona.Api.Features.Compliance.Audit.IAuditIntegrityService, Aserona.Api.Features.Compliance.Audit.AuditIntegrityService>();
 builder.Services.AddScoped<Aserona.Api.Features.Compliance.DualApproval.IDualApprovalService, Aserona.Api.Features.Compliance.DualApproval.DualApprovalService>();
 builder.Services.AddScoped<Aserona.Api.Features.Interoperability.Edi.Services.IEdiGatewayService, Aserona.Api.Features.Interoperability.Edi.Services.EdiGatewayService>();
+builder.Services.AddScoped<Aserona.Api.Features.Interoperability.Edi.Services.IAs2TransportService, Aserona.Api.Features.Interoperability.Edi.Services.As2TransportService>();
 builder.Services.AddScoped<Aserona.Api.Features.Interoperability.Fhir.Services.IFhirMappingService, Aserona.Api.Features.Interoperability.Fhir.Services.FhirMappingService>();
 builder.Services.AddScoped<Aserona.Api.Features.Compliance.Governance.Services.ICompliancePolicyService, Aserona.Api.Features.Compliance.Governance.Services.CompliancePolicyService>();
+
+// Package 09: Enterprise Supply Intelligence Business Workflows & KPI Engine
+builder.Services.AddScoped<Aserona.Api.Features.SupplyIntelligence.Services.ISupplyIntelligenceWorkflowService, Aserona.Api.Features.SupplyIntelligence.Services.SupplyIntelligenceWorkflowService>();
+builder.Services.AddScoped<Aserona.Api.Features.SupplyIntelligence.Services.ISupplyKpiService, Aserona.Api.Features.SupplyIntelligence.Services.SupplyKpiService>();
 
 // Demand & Shortage Vertical Slice
 builder.Services.AddScoped<ConsumptionService>();
@@ -349,6 +359,7 @@ builder.Services.AddScoped<Aserona.Api.Features.Procurement.Services.SupplierSer
 builder.Services.AddScoped<Aserona.Api.Features.Procurement.Services.ProcurementService>();
 builder.Services.AddScoped<Aserona.Api.Features.Procurement.Services.DeliveryService>();
 builder.Services.AddScoped<Aserona.Api.Features.Procurement.Services.IDeliveryService, Aserona.Api.Features.Procurement.Services.DeliveryService>();
+builder.Services.AddScoped<Aserona.Api.Features.Subscriptions.Services.IEntitlementGateService, Aserona.Api.Features.Subscriptions.Services.EntitlementGateService>();
 
 
 // AI & External HttpClients
@@ -390,6 +401,7 @@ builder.Services.AddScoped<Aserona.Api.Features.Procurement.Services.IProcuremen
 builder.Services.AddScoped<Aserona.Api.Features.Proactive.Services.IProactiveSweepService, Aserona.Api.Features.Proactive.Services.ProactiveSweepService>();
 builder.Services.AddScoped<Aserona.Api.Features.Proactive.Services.INextBestActionService, Aserona.Api.Features.Proactive.Services.NextBestActionService>();
 builder.Services.AddHostedService<Aserona.Api.Features.Proactive.Services.ProactiveSweepBackgroundService>();
+builder.Services.AddHostedService<Aserona.Api.Features.Compliance.Audit.AuditIntegrityBackgroundService>();
 builder.Services.AddScoped<Aserona.Api.Features.Simulation.Services.ISupplyShockSimulatorService, Aserona.Api.Features.Simulation.Services.SupplyShockSimulatorService>();
 builder.Services.AddScoped<Aserona.Api.Features.Exchange.Services.INationalSupplyExchangeService, Aserona.Api.Features.Exchange.Services.NationalSupplyExchangeService>();
 
