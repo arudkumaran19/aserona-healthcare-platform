@@ -113,5 +113,21 @@ public sealed class ColdChainController : ControllerBase
         var result = await _service.ResolveQuarantineAsync(quarantineId, request, userId, primaryRole, cancellationToken);
         return Ok(new ApiResponse<QuarantineRecordDto>(result));
     }
+
+    [HttpGet("predictive-alerts")]
+    [Authorize(Policy = "FacilityInventoryAccess")]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<PredictiveThermalDriftAlertDto>>>> GetPredictiveAlerts(
+        [FromQuery] Guid? facilityId,
+        CancellationToken cancellationToken = default)
+    {
+        var effectiveFacilityId = facilityId;
+        if (!_currentUser.IsGlobalScope && _currentUser.FacilityId.HasValue)
+        {
+            effectiveFacilityId = _currentUser.FacilityId.Value;
+        }
+
+        var results = await _service.GetPredictiveDriftAlertsAsync(effectiveFacilityId, cancellationToken);
+        return Ok(new ApiResponse<IReadOnlyList<PredictiveThermalDriftAlertDto>>(results));
+    }
 }
 
