@@ -31,7 +31,7 @@ export interface ChatMessage {
   /** Phase 3: available resolution strategies offered to the user */
   availableStrategies?: string[];
   /** Phase 10: Subagent, tool, and skill execution steps trace */
-  executionTrace?: any[];
+  executionTrace?: Record<string, unknown>[];
 }
 
 export interface ChatSession {
