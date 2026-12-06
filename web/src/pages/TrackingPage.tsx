@@ -321,6 +321,7 @@ export function TrackingPage() {
                       <div className={styles.itemTop}>
                         <span className={styles.itemRef}>{item.transferNumber}</span>
                         <span className={`${styles.itemStatus} ${getStatusClass(item.status)}`}>
+                          {item.status === 'InTransit' && <span className="beacon-pulse" style={{ marginRight: 6 }} />}
                           {item.status}
                         </span>
                       </div>
@@ -351,6 +352,7 @@ export function TrackingPage() {
                   </div>
                   <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                     <span className={`${styles.itemStatus} ${getStatusClass(selectedTransfer.status)}`}>
+                      {selectedTransfer.status === 'InTransit' && <span className="beacon-pulse" style={{ marginRight: 6 }} />}
                       {selectedTransfer.status}
                     </span>
                     {isAuthenticated && (
