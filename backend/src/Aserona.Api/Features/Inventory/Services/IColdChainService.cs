@@ -33,5 +33,9 @@ public interface IColdChainService
     Task<IReadOnlyList<QuarantineRecordDto>> GetActiveQuarantinesAsync(
         Guid? facilityId = null,
         CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<PredictiveThermalDriftAlertDto>> GetPredictiveDriftAlertsAsync(
+        Guid? facilityId = null,
+        CancellationToken cancellationToken = default);
 }
 
