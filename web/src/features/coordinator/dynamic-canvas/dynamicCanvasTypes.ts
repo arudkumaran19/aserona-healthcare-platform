@@ -20,7 +20,7 @@ export interface StateBinding {
 export interface CanvasNode {
   id: string;
   type: ComponentType | string;
-  props: Record<string, any>;
+  props: Record<string, unknown>;
   stateBinding?: StateBinding;
   children?: CanvasNode[];
 }
@@ -44,8 +44,8 @@ export interface DynamicCanvasDSL {
   title: string;
   subtitle?: string;
   version?: string;
-  localState?: Record<string, any>;
+  localState?: Record<string, unknown>;
   root: CanvasNode;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
