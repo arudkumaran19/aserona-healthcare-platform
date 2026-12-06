@@ -10,7 +10,7 @@ interface ColumnDef {
 interface TableProps {
   title?: string;
   columns: ColumnDef[];
-  rows: Record<string, any>[];
+  rows: Record<string, unknown>[];
 }
 
 export const TablePrimitive: React.FC<TableProps> = ({ title, columns, rows }) => {
