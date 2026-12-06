@@ -16,7 +16,7 @@ The table below catalogs every active controller in `Aserona.Api`, its base rout
 | **WorkflowController** | `/api/workflow/runs` | Human-in-the-loop workflow execution, multi-agent redistribution planning runs, approval/rejection decisions, and audit logging | `Features/Workflow` | **Active (Primary)** |
 | **InventoryController** | `/api/inventory` | Inventory balances, stock on hand, safety stock levels, and facility batch tracking | `Controllers/` | Active (Legacy Domain) |
 | **AuthController** | `/api/auth` | User login, JWT token issuance, role-based claims generation | `Controllers/` | Active |
-| **DevAuthController** | `/api/dev` | Development login bypass and instant test token generator | `Controllers/` | Active (Dev Only) |
+| **DevAuthController** | `/api/dev` | Development login bypass (Purged in M4 Codebase Hygiene) | `Controllers/` | **Purged (M4)** |
 | **DemandController** | `/api` | Demand forecasting, consumption logs, and shortage evaluation endpoints | `Controllers/` | Active |
 | **ShortageController** | `/api/shortages` | Shortage risk alerts, facility shortage tracking, and stockout signals | `Controllers/` | Active |
 | **FacilitiesController** | `/api/facilities` | Healthcare facility locations, facility types, GPS geocoding coordinates | `Controllers/` | Active |
