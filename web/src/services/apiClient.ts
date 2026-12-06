@@ -3,10 +3,13 @@ const apiBaseUrl = BASE_URL;
 
 export class ApiError extends Error {
   public code?: string;
-  constructor(public status: number, public statusText: string, public data: any) {
+  constructor(public status: number, public statusText: string, public data: unknown) {
     super(`API Error ${status} (${statusText}): ${typeof data === 'string' ? data : JSON.stringify(data)}`);
     this.name = 'ApiError';
-    this.code = data?.error?.code ?? data?.Error?.Code ?? data?.code ?? `HTTP_${status}`;
+    const err = (typeof data === 'object' && data !== null)
+      ? (data as { error?: { code?: string }; Error?: { Code?: string }; code?: string })
+      : null;
+    this.code = err?.error?.code ?? err?.Error?.Code ?? err?.code ?? `HTTP_${status}`;
   }
 }
 
@@ -175,7 +178,7 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
   }
 
   if (!response.ok) {
-    let errorData: any;
+    let errorData: unknown;
     try {
       errorData = await response.json();
     } catch {
@@ -190,13 +193,13 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
 
 export const apiClient = {
   get: <T>(url: string, options?: RequestInit) => request<T>(url, { ...options, method: 'GET' }),
-  post: <T>(url: string, body?: any, options?: RequestInit) =>
+  post: <T>(url: string, body?: unknown, options?: RequestInit) =>
     request<T>(url, {
       ...options,
       method: 'POST',
       body: body ? (typeof body === 'string' ? body : JSON.stringify(body)) : undefined,
     }),
-  put: <T>(url: string, body?: any, options?: RequestInit) =>
+  put: <T>(url: string, body?: unknown, options?: RequestInit) =>
     request<T>(url, {
       ...options,
       method: 'PUT',
