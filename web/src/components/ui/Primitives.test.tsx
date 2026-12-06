@@ -3,7 +3,6 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import React from "react";
 import { render, screen, fireEvent, act } from "@testing-library/react";
 import {
-  SkeletonBlock,
   TableSkeleton,
   BentoMetricSkeleton,
   ChartSkeleton,
@@ -11,10 +10,8 @@ import {
 import { EmptyStatePrimitive } from "./EmptyStatePrimitive";
 import { ErrorBoundaryPrimitive } from "./ErrorBoundaryPrimitive";
 import {
-  GuidedTooltip,
   InfoBadgeTooltip,
   DaysOfSupplyTooltip,
-  ContingencyBufferTooltip,
 } from "./GuidedTooltip";
 import { ToastProvider, useToast } from "../Toast";
 
@@ -167,7 +164,7 @@ describe("Sprint 1 UI/UX In-Between State & Accessibility Primitives", () => {
 
   describe("Toast Notification System (Actionable Sonner-Grade)", () => {
     function TestConsumer() {
-      const { success, error, toast } = useToast();
+      const { success, error } = useToast();
       return (
         <div>
           <button
