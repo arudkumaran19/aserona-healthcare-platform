@@ -7,6 +7,8 @@ import { TransferDetail } from '../features/redistribution/TransferDetail';
 import { redistributionApi } from '../services/redistributionApi';
 import { workflowApi } from '../services/workflowApi';
 import { TransferDto } from '../types/redistribution';
+import type { RouteDetailsDto } from '../types/redistribution';
+import type { WorkflowRunDto, WorkflowStep } from '../types/workflow';
 
 const mockDraftTransfer: TransferDto = {
   id: 'tr-draft-001',
@@ -54,8 +56,8 @@ const mockRequestedTransfer: TransferDto = {
 describe('TransferDetail Component - Client Responsibility Split (ADR-008)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.spyOn(redistributionApi, 'getRoute').mockResolvedValue(null as any);
-    vi.spyOn(workflowApi, 'getWorkflowRun').mockResolvedValue(null as any);
+    vi.spyOn(redistributionApi, 'getRoute').mockResolvedValue(null as unknown as RouteDetailsDto);
+    vi.spyOn(workflowApi, 'getWorkflowRun').mockResolvedValue(null as unknown as WorkflowRunDto);
   });
 
   it('renders Draft transfer with read-only waiting note and without Submit Request or Approve/Reject buttons', async () => {
@@ -216,8 +218,8 @@ describe('TransferDetail Component - Client Responsibility Split (ADR-008)', () 
     vi.spyOn(workflowApi, 'getWorkflowRun').mockResolvedValue({
       id: 'wf-run-001',
       status: 'Failed',
-      steps: [{ status: 'Failed' }] as any,
-    } as any);
+      steps: [{ status: 'Failed' } as unknown as WorkflowStep],
+    } as unknown as WorkflowRunDto);
 
     render(
       <MemoryRouter initialEntries={['/transfers/tr-requested-003']}>
