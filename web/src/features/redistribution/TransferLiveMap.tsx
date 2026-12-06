@@ -6,14 +6,14 @@ import {
   Clock,
   Crosshair,
   Maximize2,
-  ShieldCheck,
   Play,
   Pause,
-  RotateCcw,
   Layers,
   Gauge,
   ThermometerSnowflake,
   UserCheck,
+  ShieldCheck,
+  RotateCcw,
 } from 'lucide-react';
 
 interface TransferLiveMapProps {
@@ -859,7 +859,7 @@ export const TransferLiveMap: React.FC<TransferLiveMapProps> = ({
               style={{
                 width: `${progressPercent}%`,
                 height: '100%',
-                background: 'linear-gradient(90deg, #10b981, #06b6d4, #0284c7)',
+                background: '#0d9488',
                 transition: 'width 0.8s ease-in-out',
                 borderRadius: '4px',
               }}
