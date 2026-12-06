@@ -64,6 +64,13 @@ class AuthInterceptor extends Interceptor {
       options.headers['Authorization'] = 'Bearer $token';
     }
 
+    if (options.extra.containsKey('stepUpToken')) {
+      final stepUpToken = options.extra['stepUpToken']?.toString();
+      if (stepUpToken != null && stepUpToken.isNotEmpty) {
+        options.headers['X-Step-Up-Token'] = stepUpToken;
+      }
+    }
+
     handler.next(options);
   }
 
