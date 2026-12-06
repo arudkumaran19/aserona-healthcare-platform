@@ -8,6 +8,15 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (credentials: LoginRequest) => Promise<void>;
+  loginWithSso: (payload: {
+    providerId: string;
+    code: string;
+    state: string;
+    codeVerifier: string;
+    nonce: string;
+    redirectUri: string;
+    email?: string;
+  }) => Promise<void>;
   register: (data: RegisterRequest) => Promise<void>;
   logout: () => Promise<void>;
   hasRole: (role: string) => boolean;
@@ -53,6 +62,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     initAuth();
   }, []);
+
+  async function loginWithSso(payload: {
+    providerId: string;
+    code: string;
+    state: string;
+    codeVerifier: string;
+    nonce: string;
+    redirectUri: string;
+    email?: string;
+  }) {
+    setIsLoading(true);
+    try {
+      const response = await authApi.handleOidcCallback(payload);
+      setToken(response.accessToken);
+      try {
+        const currentUser = await authApi.getCurrentUser();
+        setUser(currentUser);
+        localStorage.setItem("aserona_user", JSON.stringify(currentUser));
+      } catch {
+        const authUser: AuthUser = {
+          userId: response.userId,
+          email: response.email,
+          roles: Array.from(response.roles),
+          facilities: [],
+        };
+        setUser(authUser);
+        localStorage.setItem("aserona_user", JSON.stringify(authUser));
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  }
 
   async function login(credentials: LoginRequest) {
     setIsLoading(true);
@@ -169,6 +210,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAuthenticated: !!token && !!user,
         isLoading,
         login,
+        loginWithSso,
         register,
         logout,
         hasRole,
@@ -193,6 +235,7 @@ const defaultAuthContext: AuthContextType = {
   isAuthenticated: true,
   isLoading: false,
   login: async () => {},
+  loginWithSso: async () => {},
   register: async () => {},
   logout: async () => {},
   hasRole: () => true,
