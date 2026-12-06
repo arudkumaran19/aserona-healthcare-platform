@@ -82,8 +82,8 @@ export const ReceivingVerificationPanel: React.FC<ReceivingVerificationPanelProp
         }
       }
       setStatus('Confirmed');
-    } catch (err: any) {
-      setErrorMessage(err.message || 'An error occurred while confirming receiving.');
+    } catch (err: unknown) {
+      setErrorMessage((err as Error).message || 'An error occurred while confirming receiving.');
     } finally {
       setIsSubmitting(false);
     }
