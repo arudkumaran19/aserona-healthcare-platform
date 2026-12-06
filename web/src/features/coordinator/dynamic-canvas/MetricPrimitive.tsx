@@ -1,8 +1,6 @@
 import React from 'react';
 import {
   AlertTriangle,
-  CheckCircle2,
-  Info,
   ShieldAlert,
   ShieldCheck,
   TrendingUp,
