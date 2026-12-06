@@ -4,7 +4,7 @@ import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { DataTablePrimitive, ColumnDef } from "./DataTablePrimitive";
 import { BentoCardPrimitive } from "./BentoCardPrimitive";
-import { Pill, Activity } from "lucide-react";
+import { Activity } from "lucide-react";
 
 interface TestItem {
   id: string;
