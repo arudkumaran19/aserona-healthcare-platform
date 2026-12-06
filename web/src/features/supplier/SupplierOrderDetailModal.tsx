@@ -5,11 +5,8 @@ import {
 } from "../../services/supplierPortalApi";
 import styles from "../procurement/ProcurementPages.module.css";
 import {
-  Building2,
   Package,
-  Calendar,
   Truck,
-  CheckCircle2,
   Clock,
   X,
   AlertCircle,
