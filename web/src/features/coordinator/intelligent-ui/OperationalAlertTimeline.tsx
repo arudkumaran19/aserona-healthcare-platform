@@ -1,5 +1,5 @@
 import React from 'react';
-import { Clock, ShieldAlert, CheckCircle2, AlertTriangle, Calendar } from 'lucide-react';
+import { Clock } from 'lucide-react';
 
 export interface AlertTimelineEntry {
   id: string;
