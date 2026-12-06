@@ -1,13 +1,10 @@
 import React, { useState } from "react";
 import {
   ShieldAlert,
-  ShieldCheck,
   Users,
   CheckCircle2,
   XCircle,
   FileCheck,
-  AlertTriangle,
-  ArrowRight,
   Clock,
 } from "lucide-react";
 import { DualSignatureModal as BaseDualSignatureModal, type DualSignatureData } from "../DualSignatureModal";
@@ -42,12 +39,12 @@ interface DualSignatureCardProps {
 export function DualSignatureModalCard({
   data,
   onSubmitted,
-  onQuickAction,
+  onQuickAction: _onQuickAction,
   className = "",
 }: DualSignatureCardProps) {
   const [modalOpen, setModalOpen] = useState(false);
   const [localStatus, setLocalStatus] = useState<DualSignatureCardData["status"]>(data.status || "PENDING");
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [_isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const isApproved = localStatus === "APPROVED";
@@ -66,8 +63,8 @@ export function DualSignatureModalCard({
       setLocalStatus("APPROVED");
       setModalOpen(false);
       onSubmitted?.();
-    } catch (err: any) {
-      setErrorMsg(err?.message || "Failed to submit dual signature approval.");
+    } catch (err: unknown) {
+      setErrorMsg((err as Error)?.message || "Failed to submit dual signature approval.");
     } finally {
       setIsSubmitting(false);
     }
