@@ -1,3 +1,4 @@
+using Aserona.Api.Features.Auth.Models;
 using Aserona.Api.Domain.Entities;
 using Aserona.Api.Domain.Enums;
 using Aserona.Api.Infrastructure.Persistence;
@@ -177,6 +178,55 @@ public static class SeedUsers
                     });
                 }
             }
+        }
+
+        // Seed default enterprise identity providers for OIDC and SAML 2.0 authentication
+        if (!await dbContext.IdentityProviderConfigs.AnyAsync())
+        {
+            dbContext.IdentityProviderConfigs.AddRange(
+                new IdentityProviderConfig
+                {
+                    Id = Guid.Parse("11111111-1111-1111-1111-111111111111"),
+                    TenantId = Guid.Empty,
+                    DisplayName = "Google Workspace (Google Accounts)",
+                    ProviderType = IdentityProviderType.OIDC,
+                    Issuer = "https://accounts.google.com",
+                    ClientId = "aserona-google-workspace.apps.googleusercontent.com",
+                    MetadataUrl = "https://accounts.google.com/o/oauth2/v2/auth",
+                    AllowLocalLoginFallback = true,
+                    AutoProvisionUsers = true,
+                    DefaultRole = UserRole.FacilityManager,
+                    IsEnabled = true
+                },
+                new IdentityProviderConfig
+                {
+                    Id = Guid.Parse("22222222-2222-2222-2222-222222222222"),
+                    TenantId = Guid.Empty,
+                    DisplayName = "Microsoft Entra ID (Office 365 / Outlook)",
+                    ProviderType = IdentityProviderType.OIDC,
+                    Issuer = "https://login.microsoftonline.com/common/v2.0",
+                    ClientId = "aserona-microsoft-entra-id",
+                    MetadataUrl = "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
+                    AllowLocalLoginFallback = true,
+                    AutoProvisionUsers = true,
+                    DefaultRole = UserRole.FacilityManager,
+                    IsEnabled = true
+                },
+                new IdentityProviderConfig
+                {
+                    Id = Guid.Parse("33333333-3333-3333-3333-333333333333"),
+                    TenantId = Guid.Empty,
+                    DisplayName = "Mayo Clinic Health Network (SAML 2.0)",
+                    ProviderType = IdentityProviderType.SAML2,
+                    Issuer = "https://federation.mayoclinic.org/adfs/services/trust",
+                    ClientId = "urn:aserona:sp",
+                    EntityId = "urn:aserona:sp",
+                    AllowLocalLoginFallback = true,
+                    AutoProvisionUsers = true,
+                    DefaultRole = UserRole.OperationalStaff,
+                    IsEnabled = true
+                }
+            );
         }
 
         await dbContext.SaveChangesAsync();
