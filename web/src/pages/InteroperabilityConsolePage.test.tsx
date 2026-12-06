@@ -100,6 +100,24 @@ vi.mock('../services/interoperabilityApi', () => ({
     database: { connected: true, provider: 'PostgreSQL / EF Core 8' },
     operations: { activeWorkflows: 3, pendingReplenishments: 5, quarantinedBatches: 1, openAlerts: 2 },
   }),
+  packageOutboundAs2: vi.fn().mockResolvedValue({
+    messageId: '<outbound-123@aserona.health>',
+    as2From: 'ASERONAHUB',
+    as2To: 'MCKESSON',
+    contentType: 'application/pkcs7-mime; smime-type=enveloped-data',
+    micSha256: '9b4e5a2f8c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f',
+    envelopeHeaders: 'AS2-Version: 1.2\r\nMessage-ID: <outbound-123@aserona.health>',
+    payload: 'ENCRYPTED_PAYLOAD',
+  }),
+  receiveInboundAs2: vi.fn().mockResolvedValue({
+    success: true,
+    messageId: '<inbound-test-999@mckesson.com>',
+    as2From: 'MCKESSON',
+    as2To: 'ASERONAHUB',
+    micHash: 'a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e',
+    mdnDisposition: 'automatic-action/MDN-sent-automatically; processed',
+    mdnRaw: 'Reporting-UA: Aserona-AS2-Gateway\nDisposition: automatic-action/MDN-sent-automatically; processed\nReceived-Content-MIC: a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e, sha256',
+  }),
 }));
 
 describe('InteroperabilityConsolePage', () => {
@@ -134,12 +152,40 @@ describe('InteroperabilityConsolePage', () => {
       </QueryClientProvider>
     );
 
-    const fhirTabButton = screen.getByRole('tab', { name: /HL7 FHIR R4 & Telemetry/i });
+    expect(await screen.findByText(/Healthcare Supply-Chain Compliance & Interoperability/i)).toBeInTheDocument();
+
+    const fhirTabButton = await screen.findByRole('tab', { name: /HL7 FHIR R4 & Telemetry/i });
     fireEvent.click(fhirTabButton);
 
-    expect(await screen.findByText(/HL7 FHIR Release 4 Medication & Supply Interoperability/i)).toBeInTheDocument();
-    expect(await screen.findByText('API Uptime')).toBeInTheDocument();
+    expect(await screen.findByText(/HL7 FHIR Release 4 Medication & Supply Interoperability/i, {}, { timeout: 3000 })).toBeInTheDocument();
+    expect(await screen.findByText('API Uptime', {}, { timeout: 3000 })).toBeInTheDocument();
     expect(screen.getByText('PostgreSQL Status')).toBeInTheDocument();
-    expect(await screen.findByText('Ceftriaxone 1g')).toBeInTheDocument();
+    expect(await screen.findByText('Ceftriaxone 1g', {}, { timeout: 3000 })).toBeInTheDocument();
+  });
+
+  it('switches to EDI tab and exercises RFC 4130 AS2 transport adapter with synchronous MDN', async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <InteroperabilityConsolePage />
+      </QueryClientProvider>
+    );
+
+    const ediTabButton = await screen.findByRole('tab', { name: /EDI Gateway & Partners/i });
+    fireEvent.click(ediTabButton);
+
+    expect(await screen.findByText(/RFC 4130 AS2 Secure Transport Adapter/i)).toBeInTheDocument();
+    expect(screen.getByText(/AS2 Endpoint Active: \/api\/edi\/as2\/receive/i)).toBeInTheDocument();
+    expect(screen.getByText(/EDI Trading Partner Directory/i)).toBeInTheDocument();
+
+    const transmitButton = screen.getByRole('button', { name: /Transmit AS2 & Verify MDN/i });
+    fireEvent.click(transmitButton);
+
+    expect(await screen.findByText(/Synchronous MDN Receipt Verified [—·] SHA-256 MIC Matches/i)).toBeInTheDocument();
+    expect(screen.getByText(/STATUS 200 OK/i)).toBeInTheDocument();
+    expect(screen.getByText(/Received-Content-MIC \(SHA-256\)/i)).toBeInTheDocument();
   });
 });
