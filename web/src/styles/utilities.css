@@ -679,3 +679,84 @@ select {
   .lg\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .lg\:grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
+
+/* ─── Screen Reader Only (WCAG 2.2 AA) ───────────────────── */
+.sr-only,
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* ─── Focus-Visible Ring Architecture ───────────────────── */
+.focus-visible\:outline-none:focus-visible {
+  outline: 2px solid transparent !important;
+  outline-offset: 2px !important;
+}
+.focus-visible\:ring-1:focus-visible {
+  box-shadow: 0 0 0 1px var(--ring-color, #0d9488) !important;
+}
+.focus-visible\:ring-2:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring-color, #0d9488) !important;
+}
+.focus-visible\:ring-4:focus-visible {
+  box-shadow: 0 0 0 4px var(--ring-color, #0d9488) !important;
+}
+.focus-visible\:ring-offset-2:focus-visible {
+  outline-offset: 2px !important;
+}
+.focus-visible\:ring-teal-500:focus-visible {
+  --ring-color: #14b8a6;
+}
+.focus-visible\:ring-emerald-500:focus-visible {
+  --ring-color: #10b981;
+}
+.focus-visible\:ring-rose-500:focus-visible {
+  --ring-color: #f43f5e;
+}
+.focus-visible\:ring-indigo-500:focus-visible {
+  --ring-color: #6366f1;
+}
+.focus-visible\:ring-blue-500:focus-visible {
+  --ring-color: #3b82f6;
+}
+.focus-visible\:ring-amber-500:focus-visible {
+  --ring-color: #f59e0b;
+}
+
+/* ─── Reduced-Motion Support ────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .motion-reduce\:animate-none {
+    animation: none !important;
+  }
+  .motion-reduce\:transition-none {
+    transition: none !important;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motion-safe\:animate-pulse {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite !important;
+  }
+}
+
+/* ─── Modal & Dialog Overlay Utilities ────────────────────── */
+.inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+.z-50 { z-index: 50; }
+.z-100 { z-index: 100; }
+.backdrop-blur-sm { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.backdrop-blur-md { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.bg-black\/50 { background-color: rgba(0, 0, 0, 0.5); }
+.bg-black\/60 { background-color: rgba(0, 0, 0, 0.6); }
+.bg-black\/75 { background-color: rgba(0, 0, 0, 0.75); }
+.max-w-xs { max-width: 20rem; }
+.max-w-sm { max-width: 24rem; }
+.max-w-md { max-width: 28rem; }
+.max-w-lg { max-width: 32rem; }
+.max-w-xl { max-width: 36rem; }
+.max-w-2xl { max-width: 42rem; }
