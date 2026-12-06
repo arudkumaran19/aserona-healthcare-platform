@@ -2,10 +2,12 @@ import React, { Suspense, lazy } from "react";
 import { createBrowserRouter } from "react-router-dom";
 import { LoginPage } from "../pages/LoginPage";
 import { RegisterPage } from "../pages/RegisterPage";
-import { DashboardPage } from "../pages/DashboardPage";
+import { SsoCallbackPage } from "../pages/SsoCallbackPage";
 import { HomePage } from "../pages/HomePage";
 import { ProtectedRoute } from "../components/ProtectedRoute";
 import { DashboardLayout } from "../layouts/DashboardLayout";
+
+const DashboardPage = lazy(() => import("../pages/DashboardPage").then(m => ({ default: m.DashboardPage })));
 
 // Route-Level Code Splitting for Secondary Clinical and Analytical Consoles
 const InventoryPage = lazy(() => import("../features/inventory/InventoryPage").then(m => ({ default: m.InventoryPage })));
@@ -41,6 +43,13 @@ const AuditConsolePage = lazy(() => import("../pages/AuditConsolePage").then(m =
 const InteroperabilityConsolePage = lazy(() => import("../pages/InteroperabilityConsolePage").then(m => ({ default: m.InteroperabilityConsolePage })));
 const TrackingPage = lazy(() => import("../pages/TrackingPage").then(m => ({ default: m.TrackingPage })));
 
+const FacilityManagerWorkspace = lazy(() => import("../features/workspaces/FacilityManagerWorkspace").then(m => ({ default: m.FacilityManagerWorkspace })));
+const PharmacistWorkspace = lazy(() => import("../features/workspaces/PharmacistWorkspace").then(m => ({ default: m.PharmacistWorkspace })));
+const ProcurementExecutiveWorkspace = lazy(() => import("../features/workspaces/ProcurementExecutiveWorkspace").then(m => ({ default: m.ProcurementExecutiveWorkspace })));
+const LogisticsCoordinatorWorkspace = lazy(() => import("../features/workspaces/LogisticsCoordinatorWorkspace").then(m => ({ default: m.LogisticsCoordinatorWorkspace })));
+const NetworkAdminWorkspace = lazy(() => import("../features/workspaces/NetworkAdminWorkspace").then(m => ({ default: m.NetworkAdminWorkspace })));
+const OverviewDashboard = lazy(() => import("../features/overview/OverviewDashboard").then(m => ({ default: m.OverviewDashboard })));
+
 function Suspended({ children }: { children: React.ReactNode }) {
   return (
     <Suspense
@@ -65,11 +74,58 @@ export const router = createBrowserRouter([
   { path: "/deliveries", element: <Suspended><TrackingPage /></Suspended> },
   { path: "/login", element: <LoginPage /> },
   { path: "/register", element: <RegisterPage /> },
+  { path: "/sso/callback", element: <SsoCallbackPage /> },
 
-  // Role-based dashboard
+  // Role-based dashboard and operational overview
   {
     path: "/dashboard",
-    element: <ProtectedRoute><DashboardLayout><DashboardPage /></DashboardLayout></ProtectedRoute>,
+    element: <ProtectedRoute><DashboardLayout><Suspended><DashboardPage /></Suspended></DashboardLayout></ProtectedRoute>,
+  },
+  {
+    path: "/overview",
+    element: <ProtectedRoute><DashboardLayout><Suspended><OverviewDashboard /></Suspended></DashboardLayout></ProtectedRoute>,
+  },
+
+  // Role-Based Operational Workspaces (Requirement R2)
+  {
+    path: "/workspaces/facility-manager",
+    element: (
+      <ProtectedRoute policyCheck={(auth) => auth.hasAnyRole(["Administrator", "ADMIN", "FacilityManager", "FACILITY_MANAGER"])}>
+        <DashboardLayout><Suspended><FacilityManagerWorkspace /></Suspended></DashboardLayout>
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/workspaces/pharmacist",
+    element: (
+      <ProtectedRoute policyCheck={(auth) => auth.hasAnyRole(["Administrator", "ADMIN", "Pharmacist", "StoreOfficer", "OperationalStaff", "STORE_OFFICER", "StoreOperator"])}>
+        <DashboardLayout><Suspended><PharmacistWorkspace /></Suspended></DashboardLayout>
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/workspaces/procurement",
+    element: (
+      <ProtectedRoute policyCheck={(auth) => auth.hasAnyRole(["Administrator", "ADMIN", "SupplierOfficer", "SUPPLIER_OFFICER", "ProcurementExecutive", "ProcurementManager", "FacilityManager"])}>
+        <DashboardLayout><Suspended><ProcurementExecutiveWorkspace /></Suspended></DashboardLayout>
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/workspaces/logistics",
+    element: (
+      <ProtectedRoute policyCheck={(auth) => auth.hasAnyRole(["Administrator", "ADMIN", "LogisticsCoordinator", "TransfersOfficer", "OperationalStaff", "FacilityManager", "FACILITY_MANAGER"])}>
+        <DashboardLayout><Suspended><LogisticsCoordinatorWorkspace /></Suspended></DashboardLayout>
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/workspaces/network-admin",
+    element: (
+      <ProtectedRoute policyCheck={(auth) => auth.hasAnyRole(["Administrator", "ADMIN", "NetworkAdministrator"])}>
+        <DashboardLayout><Suspended><NetworkAdminWorkspace /></Suspended></DashboardLayout>
+      </ProtectedRoute>
+    ),
   },
 
   // Inventory routes
