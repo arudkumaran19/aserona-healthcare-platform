@@ -12,7 +12,6 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
-  FileText,
   CheckCircle2,
   AlertTriangle,
   XCircle,
