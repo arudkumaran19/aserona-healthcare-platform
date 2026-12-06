@@ -1,5 +1,5 @@
 import React from "react";
-import { BarChart3, AlertCircle, CheckCircle2, TrendingDown, Clock, ShieldAlert } from "lucide-react";
+import { BarChart3, AlertCircle, Clock, ShieldAlert } from "lucide-react";
 
 export interface SafetyStockData {
   facility_name: string;
