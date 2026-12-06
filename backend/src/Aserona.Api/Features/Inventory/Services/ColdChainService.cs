@@ -402,4 +402,76 @@ public sealed class ColdChainService : IColdChainService
             ResolvedByUserId: q.ResolvedByUserId,
             DispositionAction: q.DispositionAction)).ToList();
     }
+
+    public async Task<IReadOnlyList<PredictiveThermalDriftAlertDto>> GetPredictiveDriftAlertsAsync(
+        Guid? facilityId = null,
+        CancellationToken cancellationToken = default)
+    {
+        var query = _db.ColdChainObservations
+            .AsNoTracking()
+            .Include(o => o.Facility)
+            .AsQueryable();
+
+        if (facilityId.HasValue)
+        {
+            query = query.Where(o => o.FacilityId == facilityId.Value);
+        }
+
+        var recentObservations = await query
+            .OrderByDescending(o => o.ObservationTimeUtc)
+            .Take(200)
+            .ToListAsync(cancellationToken);
+
+        var alerts = new List<PredictiveThermalDriftAlertDto>();
+        var grouped = recentObservations.GroupBy(o => o.StorageZone);
+
+        foreach (var group in grouped)
+        {
+            var readings = group.OrderByDescending(r => r.ObservationTimeUtc).ToList();
+            if (readings.Count < 2) continue;
+
+            var latest = readings[0];
+            var prior = readings.Skip(1).FirstOrDefault(r => (latest.ObservationTimeUtc - r.ObservationTimeUtc).TotalMinutes >= 2);
+            if (prior == null) continue;
+
+            var deltaMinutes = (decimal)(latest.ObservationTimeUtc - prior.ObservationTimeUtc).TotalMinutes;
+            if (deltaMinutes <= 0) continue;
+
+            var deltaTemp = latest.RecordedTemperature - prior.RecordedTemperature;
+            var driftRatePerMinute = deltaTemp / deltaMinutes;
+            var driftRatePerHour = driftRatePerMinute * 60m;
+
+            var tempMargin = latest.MaxThreshold - latest.RecordedTemperature;
+            var isFreezer = latest.MaxThreshold <= 0.0m;
+
+            if (driftRatePerHour >= 0.8m && (tempMargin <= 2.0m || isFreezer))
+            {
+                var estMinutes = driftRatePerMinute > 0
+                    ? Math.Max(1, (int)Math.Round(tempMargin / driftRatePerMinute))
+                    : 120;
+
+                var severity = estMinutes <= 15 || isFreezer ? "CriticalEarlyWarning" : "Warning";
+                var action = isFreezer
+                    ? "Sub-zero biologic storage failing. Initiate emergency dry-ice relocation."
+                    : $"Compressor thermal drift ({driftRatePerHour:+0.0;-0.0}°C/hr). Inspect door seal and refrigeration unit.";
+
+                alerts.Add(new PredictiveThermalDriftAlertDto(
+                    StorageZone: latest.StorageZone,
+                    FacilityId: latest.FacilityId,
+                    FacilityName: latest.Facility?.Name ?? "Facility",
+                    SensorId: latest.SensorId,
+                    CurrentTemperature: latest.RecordedTemperature,
+                    MinThreshold: latest.MinThreshold,
+                    MaxThreshold: latest.MaxThreshold,
+                    DriftRateDegreesPerHour: Math.Round(driftRatePerHour, 2),
+                    EstimatedMinutesUntilBreach: estMinutes,
+                    Severity: severity,
+                    RecommendedAction: action,
+                    DetectedAtUtc: DateTime.UtcNow
+                ));
+            }
+        }
+
+        return alerts;
+    }
 }
