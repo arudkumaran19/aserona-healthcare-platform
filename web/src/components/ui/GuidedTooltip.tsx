@@ -1,5 +1,5 @@
 import React, { useState, useRef, useId } from "react";
-import { HelpCircle, Info } from "lucide-react";
+import { HelpCircle } from "lucide-react";
 
 export type TooltipPlacement = "top" | "bottom" | "left" | "right";
 
