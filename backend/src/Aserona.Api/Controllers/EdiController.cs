@@ -18,7 +18,9 @@ public record InboundEdiRequest(string RawPayload);
 [ApiController]
 [Route("api/edi")]
 [Authorize]
-public sealed class EdiController(IEdiGatewayService ediGatewayService) : ControllerBase
+public sealed class EdiController(
+    IEdiGatewayService ediGatewayService,
+    IAs2TransportService as2TransportService) : ControllerBase
 {
     private Guid? CurrentTenantId
     {
@@ -126,6 +128,40 @@ public sealed class EdiController(IEdiGatewayService ediGatewayService) : Contro
         }
 
         return Ok(new ApiResponse<EdiTransaction>(tx));
+    }
+
+    /// <summary>
+    /// RFC 4130 AS2 Inbound Receiver Endpoint.
+    /// Ingests secure B2B EDI payloads from external hospital distributor gateways (e.g. McKesson, Cardinal Health),
+    /// validates AS2 protocol headers, calculates SHA-256 MIC, processes the inner X12 payload, and returns a synchronous MDN.
+    /// </summary>
+    [HttpPost("as2/receive")]
+    [AllowAnonymous]
+    public async Task<ActionResult<ApiResponse<As2TransmissionResult>>> ReceiveInboundAs2(
+        [FromBody] InboundAs2Message message,
+        CancellationToken ct)
+    {
+        var result = await as2TransportService.ReceiveInboundAs2Async(message, CurrentTenantId, ct);
+        if (!result.Success && string.IsNullOrEmpty(result.MicHash))
+        {
+            return BadRequest(new ApiResponse<As2TransmissionResult>(result));
+        }
+
+        return Ok(new ApiResponse<As2TransmissionResult>(result));
+    }
+
+    /// <summary>
+    /// Packages an outbound ANSI X12 document (850 Purchase Order or 856 ASN) into an RFC 4130 AS2 envelope
+    /// with canonical headers, calculated MIC hash, and synchronous MDN request settings.
+    /// </summary>
+    [HttpPost("as2/package")]
+    [Authorize(Policy = "FacilityInventoryAccess")]
+    public async Task<ActionResult<ApiResponse<OutboundAs2Package>>> PackageOutboundAs2(
+        [FromBody] OutboundAs2Request request,
+        CancellationToken ct)
+    {
+        var package = await as2TransportService.PackageOutboundAs2Async(request, CurrentTenantId, ct);
+        return Ok(new ApiResponse<OutboundAs2Package>(package));
     }
 }
 
