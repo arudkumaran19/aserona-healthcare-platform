@@ -5,7 +5,6 @@ import {
   Cpu,
   Wrench,
   Sparkles,
-  CheckCircle2,
   Clock,
   Layers,
   ShieldCheck,
