@@ -117,8 +117,8 @@ export const deliveryApi = {
     });
   },
 
-  async getRoute(id: string): Promise<any> {
-    return apiRequest<any>(`/api/deliveries/${id}/route`);
+  async getRoute(id: string): Promise<Record<string, unknown>> {
+    return apiRequest<Record<string, unknown>>(`/api/deliveries/${id}/route`);
   },
 
   async dispatch(id: string, payload?: DispatchDeliveryPayload): Promise<Delivery> {
