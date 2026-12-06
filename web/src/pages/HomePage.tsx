@@ -1,39 +1,35 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { VideoEmbed } from '../components/VideoEmbed';
 import styles from './HomePage.module.css';
-import { SupplyShockSimulator } from '../components/home/SupplyShockSimulator';
-import { RegulatoryAccreditationPavilion } from '../components/home/RegulatoryAccreditationPavilion';
-import { OperationalTelemetryRibbon } from '../components/home/OperationalTelemetryRibbon';
 import {
   ArrowRight,
   Package,
-  TrendingDown,
-  ArrowLeftRight,
-  ClipboardList,
   ShieldCheck,
-  UserCheck,
-  FileText,
-  Eye,
-  Truck,
-  Menu,
-  X,
   CheckCircle2,
   Lock,
+  Truck,
   Thermometer,
   Layers,
-  MessageSquare,
   BarChart3,
   GitBranch,
+  Boxes,
+  Menu,
+  X,
+  ChevronRight,
+  FileCheck,
+  Clock,
+  ShieldAlert,
   Sparkles,
-  Quote,
-  Star,
+  Activity,
+  Database,
+  ArrowLeftRight,
+  FileText,
+  Eye,
 } from 'lucide-react';
 import { useAuth } from '../features/auth/AuthContext';
 import { BRAND } from '../constants/branding';
 
-/* ─── Brand mark SVG ────────────────────────────────────────── */
+/* ── Brand mark SVG ────────────────────────────────────────── */
 function BrandMark({ size = 32 }: { size?: number }) {
   return (
     <svg
@@ -44,340 +40,14 @@ function BrandMark({ size = 32 }: { size?: number }) {
       aria-hidden="true"
       xmlns="http://www.w3.org/2000/svg"
     >
-      <rect width="32" height="32" rx="8" fill="#0D9488" />
+      <rect width="32" height="32" rx="8" fill="#0F766E" />
       <rect x="14" y="7" width="4" height="18" rx="2" fill="white" opacity="0.95" />
       <rect x="7" y="14" width="18" height="4" rx="2" fill="white" opacity="0.95" />
-      <circle cx="23" cy="9" r="2.5" fill="white" opacity="0.75" />
+      <circle cx="23" cy="9" r="2.5" fill="white" opacity="0.85" />
     </svg>
   );
 }
 
-/* ─── Social Proof Avatar Stack (6 Distinct Healthcare Portraits) ─── */
-interface HealthcareOfficer {
-  id: string;
-  name: string;
-  role: string;
-  image: string;
-}
-
-const HEALTHCARE_OFFICERS: HealthcareOfficer[] = [
-  {
-    id: 'off-1',
-    name: 'Dr. Evelyn Lin, PharmD',
-    role: 'Clinical Pharmacist',
-    image: '/images/avatars/avatar-1.jpg',
-  },
-  {
-    id: 'off-2',
-    name: 'Dr. Marcus Thorne, MD',
-    role: 'Medical Director',
-    image: '/images/avatars/avatar-2.jpg',
-  },
-  {
-    id: 'off-3',
-    name: 'Sarah Lindqvist, NP',
-    role: 'Clinical Nurse Specialist',
-    image: '/images/avatars/avatar-3.jpg',
-  },
-  {
-    id: 'off-4',
-    name: 'Roberto Morales, RPh',
-    role: 'Hospital Pharmacy Manager',
-    image: '/images/avatars/avatar-4.jpg',
-  },
-  {
-    id: 'off-5',
-    name: 'Dr. Priya Sharma, MD',
-    role: 'Chief Medical Officer',
-    image: '/images/avatars/avatar-5.jpg',
-  },
-  {
-    id: 'off-6',
-    name: 'Dr. James Chen, PharmD',
-    role: 'Supply Chain Operations Officer',
-    image: '/images/avatars/avatar-6.jpg',
-  },
-];
-
-function SocialProofAvatars() {
-  return (
-    <div className={styles.socialProof} aria-label="Designed for diverse healthcare teams">
-      <div className={styles.avatarStack} role="group" aria-label="Connected healthcare professional team">
-        {HEALTHCARE_OFFICERS.map((officer, i) => (
-          <div
-            key={officer.id}
-            className={styles.avatarSlot}
-            style={{ zIndex: HEALTHCARE_OFFICERS.length - i }}
-            title={`${officer.name}: ${officer.role}`}
-          >
-            <img
-              src={officer.image}
-              alt={officer.name}
-              className={styles.avatarImg}
-              loading="eager"
-            />
-          </div>
-        ))}
-      </div>
-      <div className={styles.socialProofText}>
-        <span className={styles.socialProofHeadline}>Designed for connected healthcare teams</span>
-        <span className={styles.socialProofSub}>
-          Built for hospital pharmacists, medical directors, and supply chain operators
-        </span>
-      </div>
-    </div>
-  );
-}
-
-/* ─── Illustrative Healthcare Organization Marks ────────────── */
-const PARTNER_LOGOS = [
-  {
-    id: 'northgate',
-    name: 'Northgate Health',
-    sub: 'University Hospital Network',
-    renderMark: () => (
-      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
-        <rect width="34" height="34" rx="8" fill="#0D9488" />
-        <rect x="15" y="8" width="4" height="18" rx="2" fill="white" />
-        <rect x="8" y="15" width="18" height="4" rx="2" fill="white" />
-        <circle cx="25" cy="9" r="2.5" fill="#5EEAD4" />
-      </svg>
-    ),
-  },
-  {
-    id: 'silverline',
-    name: 'Silverline Health',
-    sub: 'Regional Authority',
-    renderMark: () => (
-      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
-        <rect width="34" height="34" rx="8" fill="#0284C7" />
-        <path d="M7 17H12L15 10L19 24L22 17H27" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-  },
-  {
-    id: 'cardiopath',
-    name: 'CardioPath Specialist',
-    sub: 'Critical Care Institute',
-    renderMark: () => (
-      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
-        <rect width="34" height="34" rx="8" fill="#7C3AED" />
-        <path d="M17 25S10 19.5 10 14.5A4.5 4.5 0 0117 12a4.5 4.5 0 017 2.5C24 19.5 17 25 17 25Z" fill="none" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M12.5 16H15L17 13.5L19 18.5L20.5 16H22" stroke="#DDD6FE" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-  },
-  {
-    id: 'biomed',
-    name: 'BioMed Central',
-    sub: 'Central Pharmacy Stores',
-    renderMark: () => (
-      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
-        <rect width="34" height="34" rx="8" fill="#059669" />
-        <polygon points="17,7 26,12 26,22 17,27 8,22 8,12" fill="none" stroke="white" strokeWidth="2.2" strokeLinejoin="round" />
-        <circle cx="17" cy="17" r="3" fill="#A7F3D0" />
-      </svg>
-    ),
-  },
-  {
-    id: 'meridian',
-    name: 'Meridian District',
-    sub: 'Health System Network',
-    renderMark: () => (
-      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
-        <rect width="34" height="34" rx="8" fill="#D97706" />
-        <circle cx="17" cy="17" r="9.5" stroke="white" strokeWidth="2" />
-        <path d="M17 7.5V26.5M7.5 17H26.5" stroke="white" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="17" cy="17" r="3.5" fill="#FDE68A" />
-      </svg>
-    ),
-  },
-  {
-    id: 'pharmcore',
-    name: 'PharmCore Logistics',
-    sub: 'Distribution Hub',
-    renderMark: () => (
-      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
-        <rect width="34" height="34" rx="8" fill="#DC2626" />
-        <path d="M17 8L26 13V21L17 26L8 21V13L17 8Z" stroke="white" strokeWidth="2.2" strokeLinejoin="round" />
-        <path d="M17 14V20M14 17H20" stroke="#FECACA" strokeWidth="2.2" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-  {
-    id: 'stjude',
-    name: 'St. Jude Regional',
-    sub: 'Tertiary Referral Hospital',
-    renderMark: () => (
-      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
-        <rect width="34" height="34" rx="8" fill="#4F46E5" />
-        <circle cx="17" cy="17" r="10" stroke="#C7D2FE" strokeWidth="1.8" strokeDasharray="3 2" />
-        <path d="M17 11V23M11 17H23" stroke="white" strokeWidth="2.8" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-  {
-    id: 'apexcare',
-    name: 'Apex Care Alliance',
-    sub: 'Integrated Healthcare Group',
-    renderMark: () => (
-      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
-        <rect width="34" height="34" rx="8" fill="#0F766E" />
-        <path d="M17 8L26 24H8L17 8Z" stroke="white" strokeWidth="2.2" strokeLinejoin="round" />
-        <circle cx="17" cy="18" r="2.5" fill="#5EEAD4" />
-      </svg>
-    ),
-  },
-];
-
-function PartnerLogoMarquee() {
-  // Duplicate for seamless 50% translateX loop: duplicates are aria-hidden
-  return (
-    <div
-      className={styles.partnerMarqueeViewport}
-      aria-label="Illustrative healthcare network: conceptual facility marks"
-    >
-      <div className={styles.partnerMarqueeTrack}>
-        {/* Primary items: accessible */}
-        {PARTNER_LOGOS.map((logo) => (
-          <div key={logo.id} className={styles.partnerMarqueeCard}>
-            <div className={styles.partnerLogoEmblem}>{logo.renderMark()}</div>
-            <div className={styles.partnerLogoDetails}>
-              <span className={styles.partnerLogoName}>{logo.name}</span>
-              <span className={styles.partnerLogoSub}>{logo.sub}</span>
-            </div>
-          </div>
-        ))}
-        {/* Duplicate set: hidden from accessibility tree */}
-        {PARTNER_LOGOS.map((logo) => (
-          <div key={`dup-${logo.id}`} className={styles.partnerMarqueeCard} aria-hidden="true">
-            <div className={styles.partnerLogoEmblem}>{logo.renderMark()}</div>
-            <div className={styles.partnerLogoDetails}>
-              <span className={styles.partnerLogoName}>{logo.name}</span>
-              <span className={styles.partnerLogoSub}>{logo.sub}</span>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/* ─── Illustrative Testimonials (Claymorphism) ───────────────── */
-const TESTIMONIALS = [
-  {
-    quote:
-      "Having all our inter-hospital transfer requests in one place, with clear approval chains, changed how our regional pharmacy team coordinates. We catch potential shortages days in advance now.",
-    role: 'Regional Pharmacy Director',
-    institution: 'Multi-site Teaching Hospital Network',
-    initials: 'P.O.',
-    color: '#0D9488',
-  },
-  {
-    quote:
-      `"The audit trail alone justified the system. Before ${BRAND.name}, reconciling a disputed transfer could take two days of phone calls. Now the full chain of custody is accessible in seconds."`,
-    role: 'Clinical Pharmacist & RBAC Administrator',
-    institution: 'Tertiary Referral Hospital',
-    initials: 'S.K.',
-    color: '#0891B2',
-  },
-  {
-    quote:
-      "Our store operators used to manually track buffer stock in spreadsheets. The automated threshold alerts mean we're always ahead of shortages rather than reacting to them.",
-    role: 'Medical Stores Manager',
-    institution: 'Provincial Health Department',
-    initials: 'A.M.',
-    color: '#7C3AED',
-  },
-];
-
-function TestimonialsSection() {
-  return (
-    <section className={styles.testimonialsSection} aria-labelledby="testimonials-heading">
-      <div className={styles.container}>
-        <div className={styles.secHeaderCenter}>
-          <span className={styles.secLabel}>Illustrative Feedback Concepts</span>
-          <h2 id="testimonials-heading" className={styles.secH2}>
-            What healthcare teams tell us
-          </h2>
-          <p className={`${styles.secLeadCenter} ${styles.testimonialsDisclaimer}`}>
-            The following are illustrative scenarios based on real operational challenges in healthcare inventory management.
-            They represent typical feedback themes, not verified testimonials from specific named institutions.
-          </p>
-        </div>
-
-        <div className={styles.testimonialsGrid}>
-          {TESTIMONIALS.map((t, i) => (
-            <motion.div
-              key={i}
-              className={styles.testimonialCard}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-60px' }}
-              transition={{ duration: 0.45, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
-              style={{ '--clay-accent': t.color } as React.CSSProperties}
-            >
-              <div className={styles.clayTop}>
-                <div className={styles.clayQuoteIcon} aria-hidden="true">
-                  <Quote size={16} />
-                </div>
-                <div className={styles.clayStars} aria-hidden="true">
-                  {[...Array(5)].map((_, si) => (
-                    <Star key={si} size={12} fill={t.color} color={t.color} />
-                  ))}
-                </div>
-              </div>
-              <p className={styles.testimonialQuote}>{t.quote}</p>
-              <div className={styles.testimonialAuthor}>
-                <div
-                  className={styles.testimonialInitials}
-                  style={{ background: t.color }}
-                  aria-hidden="true"
-                >
-                  {t.initials}
-                </div>
-                <div>
-                  <div className={styles.testimonialRole}>{t.role}</div>
-                  <div className={styles.testimonialInstitution}>{t.institution}</div>
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ─── Healthcare Partner Ecosystem ──────────────────────────── */
-function EcosystemMarquee() {
-  return (
-    <section
-      id="ecosystem"
-      className={styles.ecosystemSection}
-      aria-labelledby="ecosystem-heading"
-    >
-      <div className={styles.container}>
-        <div className={styles.ecosystemHeader}>
-          <span className={styles.secLabel}>Connected Healthcare Ecosystem</span>
-          <h2 id="ecosystem-heading" className={styles.secH2}>
-            A Connected Healthcare Supply Chain
-          </h2>
-          <p className={styles.secLeadCenter}>
-            Bringing healthcare facilities, pharmacy operations, pharmaceutical suppliers,
-            and intelligent inventory coordination into one connected ecosystem.{' '}
-            <em className={styles.ecosystemNote}></em>
-          </p>
-        </div>
-      </div>
-
-      {/* Full-bleed partner logo marquee */}
-      <PartnerLogoMarquee />
-    </section>
-  );
-}
-
-/* ─── Main Component ─────────────────────────────────────────── */
 export function HomePage() {
   const { isAuthenticated } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -394,35 +64,30 @@ export function HomePage() {
   return (
     <div className={styles.page}>
       {/* ══════════════════════════════════════════
-          FIXED NAVBAR
+          SECTION A: NAVIGATION
       ══════════════════════════════════════════ */}
-      <motion.header
-        initial={{ y: -80 }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-        className={`${styles.nav} ${scrolled ? styles.navScrolled : ''}`}
-      >
+      <header className={`${styles.nav} ${scrolled ? styles.navScrolled : ''}`} role="banner">
         <div className={styles.container}>
           <div className={styles.navRow}>
             <Link to="/" className={styles.brand} aria-label={`${BRAND.name}: ${BRAND.category}`}>
-              <BrandMark size={34} />
+              <BrandMark size={32} />
               <span className={styles.brandName}>{BRAND.name}</span>
+              <span className={styles.brandBadge}>Enterprise</span>
             </Link>
 
             {/* Desktop Navigation */}
             <nav className={styles.desktopNav} aria-label="Main navigation">
+              <a href="#platform" className={styles.navLink}>Platform</a>
               <a href="#capabilities" className={styles.navLink}>Capabilities</a>
-              <a href="#solutions" className={styles.navLink}>Solutions</a>
-              <a href="#ecosystem" className={styles.navLink}>Network</a>
-              <a href="#tracking-overview" className={styles.navLink}>Logistics &amp; Tracking</a>
-              <a href="#trust" className={styles.navLink}>Clinical Trust</a>
-              <a href="#ai-coordinator" className={styles.navLink}>AI Coordinator</a>
+              <a href="#how-it-works" className={styles.navLink}>Operational Flow</a>
+              <a href="#value" className={styles.navLink}>Enterprise Value</a>
+              <a href="#governance" className={styles.navLink}>Security &amp; Governance</a>
             </nav>
 
             <div className={styles.navEnd}>
               <Link to="/login" className={styles.navSignIn}>Sign In</Link>
               <Link to={dashHref} className={styles.navCta}>
-                Access Platform <ArrowRight size={15} aria-hidden="true" />
+                Explore Platform <ArrowRight size={14} aria-hidden="true" />
               </Link>
               <button
                 type="button"
@@ -431,566 +96,715 @@ export function HomePage() {
                 aria-expanded={mobileMenuOpen}
                 onClick={() => setMobileMenuOpen((o) => !o)}
               >
-                {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+                {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
               </button>
             </div>
           </div>
         </div>
 
         {/* Mobile Navigation Drawer */}
-        <AnimatePresence>
-          {mobileMenuOpen && (
-            <motion.nav
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.2 }}
-              className={styles.mobileMenu}
-              aria-label="Mobile navigation"
-            >
-              <a href="#capabilities" className={styles.mobileLink} onClick={() => setMobileMenuOpen(false)}>Capabilities</a>
-              <a href="#solutions" className={styles.mobileLink} onClick={() => setMobileMenuOpen(false)}>Solutions</a>
-              <a href="#ecosystem" className={styles.mobileLink} onClick={() => setMobileMenuOpen(false)}>Network</a>
-              <a href="#tracking-overview" className={styles.mobileLink} onClick={() => setMobileMenuOpen(false)}>Logistics &amp; Tracking</a>
-              <a href="#trust" className={styles.mobileLink} onClick={() => setMobileMenuOpen(false)}>Clinical Trust</a>
-              <a href="#ai-coordinator" className={styles.mobileLink} onClick={() => setMobileMenuOpen(false)}>AI Coordinator</a>
-              <Link to="/login" className={styles.mobileLink} onClick={() => setMobileMenuOpen(false)}>Sign In to Facility</Link>
-              <Link to={dashHref} className={styles.mobileCta} onClick={() => setMobileMenuOpen(false)}>
-                Access {BRAND.name} Platform
-              </Link>
-            </motion.nav>
-          )}
-        </AnimatePresence>
-      </motion.header>
+        {mobileMenuOpen && (
+          <nav className={styles.mobileMenu} aria-label="Mobile navigation">
+            <a href="#platform" className={styles.mobileLink} onClick={() => setMobileMenuOpen(false)}>Platform</a>
+            <a href="#capabilities" className={styles.mobileLink} onClick={() => setMobileMenuOpen(false)}>Capabilities</a>
+            <a href="#how-it-works" className={styles.mobileLink} onClick={() => setMobileMenuOpen(false)}>Operational Flow</a>
+            <a href="#value" className={styles.mobileLink} onClick={() => setMobileMenuOpen(false)}>Enterprise Value</a>
+            <a href="#governance" className={styles.mobileLink} onClick={() => setMobileMenuOpen(false)}>Security &amp; Governance</a>
+            <Link to="/login" className={styles.mobileLink} onClick={() => setMobileMenuOpen(false)}>Institutional Sign In</Link>
+            <Link to={dashHref} className={styles.mobileCta} onClick={() => setMobileMenuOpen(false)}>
+              Explore Platform
+            </Link>
+          </nav>
+        )}
+      </header>
 
       {/* ══════════════════════════════════════════
-          SECTION 1: HERO
+          SECTION B: HERO
       ══════════════════════════════════════════ */}
       <section className={styles.hero} aria-label="Platform introduction">
         <div className={styles.container}>
-          <div className={styles.heroGrid}>
-            {/* Left Value Proposition */}
-            <motion.div
-              initial={{ opacity: 0, x: -24 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-              className={styles.heroCopy}
-            >
-              <div className={styles.heroEyebrow}>
-                <span className={styles.eyebrowPip} aria-hidden="true" />
-                Clinical Intelligence &amp; Supply Chain Platform
+          <div className={styles.heroContent}>
+            <div className={styles.heroEyebrowBadge}>
+              <span className={styles.heroEyebrowDot} aria-hidden="true" />
+              <span>Healthcare Supply Chain Intelligence</span>
+            </div>
+
+            <h1 className={styles.heroHeadline}>
+              Connecting Healthcare Supply Chains. Strengthening Continuity of Care.
+            </h1>
+
+            <p className={styles.heroSupportingText}>
+              Aserona connects healthcare inventory, procurement, redistribution, traceability, and
+              operational intelligence through one coordinated platform designed to improve visibility
+              and strengthen healthcare supply operations.
+            </p>
+
+            <div className={styles.heroActions}>
+              <Link to={dashHref} className={styles.btnPrimary} id="hero-primary-cta">
+                Explore the Platform <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+              <Link to="/login" className={styles.btnSecondary} id="hero-secondary-cta">
+                <Lock size={16} aria-hidden="true" /> Institutional Access
+              </Link>
+            </div>
+
+            {/* Architecture Indicators */}
+            <div className={styles.heroTrustIndicators} aria-label="Platform operational standards">
+              <div className={styles.heroTrustItem}>
+                <ShieldCheck size={16} className={styles.heroTrustIcon} aria-hidden="true" />
+                <span>GxP Inventory Governance</span>
+              </div>
+              <div className={styles.heroTrustItem}>
+                <Layers size={16} className={styles.heroTrustIcon} aria-hidden="true" />
+                <span>GS1 Lot Serialization</span>
+              </div>
+              <div className={styles.heroTrustItem}>
+                <Thermometer size={16} className={styles.heroTrustIcon} aria-hidden="true" />
+                <span>Cold-Chain Corridor Safeguards</span>
+              </div>
+              <div className={styles.heroTrustItem}>
+                <FileCheck size={16} className={styles.heroTrustIcon} aria-hidden="true" />
+                <span>Role-Based Access Boundaries</span>
+              </div>
+            </div>
+          </div>
+
+          {/* ══════════════════════════════════════════
+              SECTION C: PRODUCT SHOWCASE
+          ══════════════════════════════════════════ */}
+          <div id="platform" className={styles.productShowcaseWrap} aria-label="Platform interface illustration">
+            {/* Window Command Bar */}
+            <div className={styles.showcaseTopBar}>
+              <div className={styles.showcaseWindowControls} aria-hidden="true">
+                <span className={styles.windowDot} />
+                <span className={styles.windowDot} />
+                <span className={styles.windowDot} />
+              </div>
+              <div className={styles.showcaseHeaderIdentity}>
+                <BrandMark size={18} />
+                <span>Aserona Multi-Facility Coordination Console</span>
+              </div>
+              <span className={styles.showcaseBadge}>
+                Platform Interface Preview · Illustrative System Console
+              </span>
+            </div>
+
+            {/* Sub-bar / Navigation Preview */}
+            <div className={styles.showcaseSubBar}>
+              <div className={styles.showcaseTabs} aria-hidden="true">
+                <span className={styles.showcaseTabActive}>Formulary Inventory</span>
+                <span className={styles.showcaseTab}>Redistribution Matrix</span>
+                <span className={styles.showcaseTab}>Cold-Chain Corridors</span>
+                <span className={styles.showcaseTab}>Batch Traceability</span>
+              </div>
+              <div>Context: Regional Medical Center · Central Store</div>
+            </div>
+
+            {/* Console Body Preview */}
+            <div className={styles.showcaseConsoleBody}>
+              {/* Left Column: Inventory Visibility & Threshold Ledger */}
+              <div className={styles.consolePanel}>
+                <div className={styles.consolePanelHeader}>
+                  <div className={styles.panelTitle}>
+                    <Boxes size={16} color="var(--teal)" aria-hidden="true" />
+                    <span>Multi-Facility Stock &amp; Buffer Ledger</span>
+                  </div>
+                  <span className={styles.panelBadge}>Available = On Hand − Allocated − Quarantined</span>
+                </div>
+
+                <table className={styles.showcaseTable} aria-label="Sample inventory records preview">
+                  <thead>
+                    <tr>
+                      <th scope="col">Medicine Formulation</th>
+                      <th scope="col" style={{ textAlign: 'right' }}>On Hand</th>
+                      <th scope="col" style={{ textAlign: 'right' }}>Buffer</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">FEFO Schedule</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <div className={styles.medName}>Ceftriaxone Sodium 1g Vial</div>
+                        <div className={styles.medCode}>MED-CEF-1000 · Injection</div>
+                      </td>
+                      <td className={styles.tableNumber}>1,250</td>
+                      <td className={styles.tableNumber}>800</td>
+                      <td>
+                        <span className={styles.statusPillOptimal}>Optimal</span>
+                      </td>
+                      <td style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>18 Months Remaining</td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div className={styles.medName}>Regular Human Insulin 100 IU/mL</div>
+                        <div className={styles.medCode}>MED-INS-0100 · 10mL Vial</div>
+                      </td>
+                      <td className={styles.tableNumber}>280</td>
+                      <td className={styles.tableNumber}>400</td>
+                      <td>
+                        <span className={styles.statusPillWarning}>Below Buffer</span>
+                      </td>
+                      <td style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Earliest Exp: 94 Days</td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div className={styles.medName}>Normal Saline 0.9% IV 500mL</div>
+                        <div className={styles.medCode}>MED-SAL-0500 · Infusion</div>
+                      </td>
+                      <td className={styles.tableNumber}>3,100</td>
+                      <td className={styles.tableNumber}>1,500</td>
+                      <td>
+                        <span className={styles.statusPillSurplus}>Surplus Available</span>
+                      </td>
+                      <td style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Balanced Reserve</td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
 
-              <h1 className={styles.heroH1}>
-                Critical medicines delivered when seconds matter most.
-              </h1>
+              {/* Right Column: Active Transfer Coordination & Cold-Chain Safeguards */}
+              <div className={styles.consolePanel}>
+                <div className={styles.consolePanelHeader}>
+                  <div className={styles.panelTitle}>
+                    <Activity size={16} color="var(--teal)" aria-hidden="true" />
+                    <span>Operational Exceptions &amp; Logistics</span>
+                  </div>
+                  <span className={styles.panelBadge}>Verified Custody</span>
+                </div>
 
-              <p className={styles.heroLead}>
-                {BRAND.name} connects hospital pharmacies, monitors medicine stock levels, anticipates
-                critical shortages, and coordinates inter-facility transfers in one seamless, secure workspace.
-              </p>
+                {/* Sub-Card 1: Inter-Facility Transfer Coordination */}
+                <div className={styles.subCard}>
+                  <div className={styles.subCardHeader}>
+                    <div className={styles.subCardTitle}>
+                      <Truck size={14} color="var(--teal)" aria-hidden="true" />
+                      <span>Transfer Protocol #TX-2024-0891</span>
+                    </div>
+                    <span className={styles.subCardMeta}>IN TRANSIT</span>
+                  </div>
+                  <div className={styles.subCardDetail}>
+                    <div><strong>Payload:</strong> Normal Saline 0.9% (600 Units)</div>
+                    <div><strong>Route:</strong> Metropolitan General &rarr; District Acute Hospital</div>
+                    <div style={{ color: 'var(--teal-dark)', fontWeight: 600, marginTop: '2px' }}>
+                      Dual-Signatory Verified · Transit Progress: 65% (ETA 35m)
+                    </div>
+                  </div>
+                </div>
 
-              <div className={styles.heroActions}>
-                <Link to={dashHref} className={styles.btnPrimary} id="hero-cta-primary">
-                  Access Platform <ArrowRight size={17} aria-hidden="true" />
-                </Link>
-                <Link to="/login" className={styles.btnGhost} id="hero-cta-signin">
-                  <Lock size={16} aria-hidden="true" /> Sign In to Facility
-                </Link>
+                {/* Sub-Card 2: Batch Traceability & Cold-Chain Guard */}
+                <div className={styles.subCard}>
+                  <div className={styles.subCardHeader}>
+                    <div className={styles.subCardTitle}>
+                      <Thermometer size={14} color="var(--teal)" aria-hidden="true" />
+                      <span>Lot LOT-2024-C92 · Cold-Chain Monitor</span>
+                    </div>
+                    <span className={styles.subCardMeta}>CORRIDOR 2°C – 8°C</span>
+                  </div>
+                  <div className={styles.subCardDetail}>
+                    <div>GS1 DataMatrix: 00300000000000 / Lot C92</div>
+                    <div className={styles.telemetryGraphWrap}>
+                      <div>
+                        <div className={styles.tempReading}>+4.1°C</div>
+                        <div className={styles.tempStatus}>Within Compliant Band</div>
+                      </div>
+                      <svg width="100" height="24" viewBox="0 0 100 24" fill="none" aria-hidden="true">
+                        <rect x="0" y="4" width="100" height="16" fill="rgba(15, 118, 110, 0.08)" rx="3" />
+                        <path d="M4 12 Q 25 7, 50 12 T 96 11" stroke="#0f766e" strokeWidth="2" strokeLinecap="round" />
+                        <circle cx="96" cy="11" r="2.5" fill="#0f766e" />
+                      </svg>
+                    </div>
+                    <div style={{ fontSize: '0.6875rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+                      Invariant: Quarantined lots are segregated and excluded from allocation.
+                    </div>
+                  </div>
+                </div>
               </div>
-
-              {/* ── Social Proof below CTAs ── */}
-              <SocialProofAvatars />
-            </motion.div>
-
-            {/* Right Hero Visual */}
-            <motion.div
-              initial={{ opacity: 0, x: 24 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.55, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-              className={styles.heroVisualCol}
-            >
-              <div className={styles.heroImageCard}>
-                <img
-                  src="/images/hero-inventory-officer.jpg"
-                  alt="Clinical inventory officer reviewing verified medicine records in hospital store"
-                  className={styles.heroOfficerImg}
-                  decoding="async"
-                  fetchPriority="high"
-                />
-              </div>
-            </motion.div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ── Operational Telemetry Ribbon ── */}
-      <OperationalTelemetryRibbon />
-
       {/* ══════════════════════════════════════════
-          SECTION 2: HIGHLIGHTS TRANSITION BAR
+          SECTION D: PLATFORM CAPABILITIES
       ══════════════════════════════════════════ */}
-      <section className={styles.highlightsSection} aria-label="Key operational indicators">
+      <section id="capabilities" className={styles.secNeutral} aria-labelledby="capabilities-heading">
         <div className={styles.container}>
-          <div className={styles.highlightsGrid}>
-            <div className={styles.highlightItem}>
-              <span className={styles.highlightTitle}>Network Visibility</span>
-              <span className={styles.highlightText}>Unified telemetry across regional and teaching hospital pharmacies.</span>
-            </div>
-            <div className={styles.highlightItem}>
-              <span className={styles.highlightTitle}>Shortage Prevention</span>
-              <span className={styles.highlightText}>Anticipate emerging stock deficits before clinical treatments are impacted.</span>
-            </div>
-            <div className={styles.highlightItem}>
-              <span className={styles.highlightTitle}>Verified Custody</span>
-              <span className={styles.highlightText}>Digital transfer approvals with milestone cold-chain integrity tracking.</span>
-            </div>
-            <div className={styles.highlightItem}>
-              <span className={styles.highlightTitle}>Institutional Governance</span>
-              <span className={styles.highlightText}>Role-based security boundaries with complete traceable audit logs.</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-
-
-      {/* ── Live Supply Shock Simulator Section ── */}
-      <section id="simulator" style={{ padding: "48px 0", background: "var(--color-slate-900, #0f172a)" }} aria-label="Interactive Supply Shock Simulator">
-        <div className={styles.container}>
-          <SupplyShockSimulator />
-        </div>
-      </section>
-
-      {/* ══════════════════════════════════════════
-          SECTION 3: CORE CAPABILITIES
-      ══════════════════════════════════════════ */}
-      <section id="capabilities" className={styles.secNeutral} aria-labelledby="cap-heading">
-        <div className={styles.container}>
-          <div className={styles.secHeaderCenter}>
-            <span className={styles.secLabel}>Core Capabilities</span>
-            <h2 id="cap-heading" className={styles.secH2}>
-              Purpose-built for clinical inventory and logistics
+          <div className={styles.sectionHeaderCenter}>
+            <span className={styles.sectionEyebrow}>Platform Capabilities</span>
+            <h2 id="capabilities-heading" className={styles.sectionTitle}>
+              Coordinated Capabilities for Healthcare Supply Chains
             </h2>
-            <p className={styles.secLeadCenter}>
-              Replace fragmented phone calls, paper slips, and delayed reports with one unified, authoritative system.
+            <p className={styles.sectionDescription}>
+              Aserona unites inventory control, multi-facility redistribution, batch traceability,
+              and procurement into an integrated operational ecosystem.
             </p>
           </div>
 
           <div className={styles.capabilitiesGrid}>
+            {/* Capability 1 */}
             <div className={styles.capabilityCard}>
-              <div className={styles.capabilityIconWrap}>
-                <Package size={22} aria-hidden="true" />
-              </div>
-              <h3 className={styles.capabilityTitle}>Inventory Telemetry</h3>
-              <p className={styles.capabilityDesc}>
-                Real-time visibility across on-hand stock, allocated reserves, and batch expiries in every hospital unit.
-              </p>
-            </div>
-
-            <div className={styles.capabilityCard}>
-              <div className={styles.capabilityIconWrap}>
-                <TrendingDown size={22} aria-hidden="true" />
-              </div>
-              <h3 className={styles.capabilityTitle}>Shortage Prevention</h3>
-              <p className={styles.capabilityDesc}>
-                Detect stock depletion risks early based on historical consumption trends and critical safety thresholds.
-              </p>
-            </div>
-
-            <div className={styles.capabilityCard}>
-              <div className={styles.capabilityIconWrap}>
-                <ArrowLeftRight size={22} aria-hidden="true" />
-              </div>
-              <h3 className={styles.capabilityTitle}>Hospital Redistribution</h3>
-              <p className={styles.capabilityDesc}>
-                Transfer surplus inventory between hospitals to balance supplies rapidly without commercial procurement lag.
-              </p>
-            </div>
-
-            <div className={styles.capabilityCard}>
-              <div className={styles.capabilityIconWrap}>
-                <ClipboardList size={22} aria-hidden="true" />
-              </div>
-              <h3 className={styles.capabilityTitle}>Supplier Procurement</h3>
-              <p className={styles.capabilityDesc}>
-                Streamlined purchase order lifecycle with structured multi-level human review and budget checks.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ══════════════════════════════════════════
-          SECTION 4: SOLUTIONS OVERVIEW
-      ══════════════════════════════════════════ */}
-      <section id="solutions" className={styles.secWhite} aria-labelledby="sol-heading">
-        <div className={styles.container}>
-          <div className={styles.solutionsLayout}>
-            {/* Feature Card */}
-            <div className={styles.solutionFeatureCol}>
-              <div className={styles.solutionFeatureCard}>
-                <span className={styles.featurePill}>Centralized Intelligence</span>
-                <h3 className={styles.featureHeading}>
-                  Authoritative Hospital Medicine Control
-                </h3>
-                <p className={styles.featureText}>
-                  {BRAND.name} harmonizes inventory data across tertiary hospitals, regional clinics, and central medical stores.
-                  Stock balances, batch quarantines, and restock alerts remain strictly protected by role-based permissions.
+              <div className={styles.capabilityTop}>
+                <div className={styles.capabilityIconWrap}>
+                  <Package size={22} aria-hidden="true" />
+                </div>
+                <div className={styles.capabilityNumber}>Capability 01</div>
+                <h3 className={styles.capabilityTitle}>Intelligent Inventory Management</h3>
+                <p className={styles.capabilityDescription}>
+                  Maintain real-time visibility over on-hand quantities, allocated reserves, and actual available
+                  stock across hospital pharmacies, clinic stores, and central warehouses.
                 </p>
-                <div className={styles.featureTags}>
-                  <div className={styles.featureTagItem}>
-                    <CheckCircle2 size={16} className={styles.tagCheckIcon} aria-hidden="true" />
-                    <span>Real-time safety stock and buffer threshold alerts</span>
-                  </div>
-                  <div className={styles.featureTagItem}>
-                    <CheckCircle2 size={16} className={styles.tagCheckIcon} aria-hidden="true" />
-                    <span>Batch quarantine protocols for expiring or recalled lots</span>
-                  </div>
-                  <div className={styles.featureTagItem}>
-                    <CheckCircle2 size={16} className={styles.tagCheckIcon} aria-hidden="true" />
-                    <span>Multi-facility stock reserve allocation compliance</span>
-                  </div>
-                </div>
+                <ul className={styles.capabilityFeatures}>
+                  <li className={styles.capabilityFeatureItem}>
+                    <CheckCircle2 size={15} className={styles.capabilityFeatureDot} aria-hidden="true" />
+                    <span>Dynamic safety-stock calculation and automated low-buffer alerts.</span>
+                  </li>
+                  <li className={styles.capabilityFeatureItem}>
+                    <CheckCircle2 size={15} className={styles.capabilityFeatureDot} aria-hidden="true" />
+                    <span>Mathematical invariant: Available = On Hand − Allocated − Quarantined.</span>
+                  </li>
+                </ul>
               </div>
+              <Link to="/inventory" className={styles.capabilityLink}>
+                View Inventory Operations <ChevronRight size={14} aria-hidden="true" />
+              </Link>
             </div>
 
-            {/* Narrative Column */}
-            <div className={styles.solutionNarrativeCol}>
-              <span className={styles.secLabel}>Operational Clarity</span>
-              <h2 id="sol-heading" className={styles.secH2}>
-                A clear, reliable view of hospital medicine supply
-              </h2>
-              <p className={styles.secLead}>
-                Give pharmacy managers and healthcare directors complete confidence in their supply data.
-                Identify critical stockouts early, coordinate inter-facility transfers, and eliminate administrative bottlenecks.
-              </p>
-
-              <div className={styles.benefitList}>
-                <div className={styles.benefitItem}>
-                  <CheckCircle2 size={18} className={styles.benefitCheck} aria-hidden="true" />
-                  <span>Real-time visibility across all hospital storage locations</span>
+            {/* Capability 2 */}
+            <div className={styles.capabilityCard}>
+              <div className={styles.capabilityTop}>
+                <div className={styles.capabilityIconWrap}>
+                  <FileText size={22} aria-hidden="true" />
                 </div>
-                <div className={styles.benefitItem}>
-                  <CheckCircle2 size={18} className={styles.benefitCheck} aria-hidden="true" />
-                  <span>Automated alerts when stock drops below safety thresholds</span>
-                </div>
-                <div className={styles.benefitItem}>
-                  <CheckCircle2 size={18} className={styles.benefitCheck} aria-hidden="true" />
-                  <span>Direct links to inter-hospital transfers and procurement orders</span>
-                </div>
+                <div className={styles.capabilityNumber}>Capability 02</div>
+                <h3 className={styles.capabilityTitle}>Healthcare Procurement Coordination</h3>
+                <p className={styles.capabilityDescription}>
+                  Coordinate purchase orders from clinical requisition through multi-stage approval, supplier
+                  acknowledgment, and receiving verification without administrative bottlenecks.
+                </p>
+                <ul className={styles.capabilityFeatures}>
+                  <li className={styles.capabilityFeatureItem}>
+                    <CheckCircle2 size={15} className={styles.capabilityFeatureDot} aria-hidden="true" />
+                    <span>Multi-tiered human approval workflows aligned with institutional budgets.</span>
+                  </li>
+                  <li className={styles.capabilityFeatureItem}>
+                    <CheckCircle2 size={15} className={styles.capabilityFeatureDot} aria-hidden="true" />
+                    <span>Line-item receiving reconciliation to prevent over-invoicing and discrepancies.</span>
+                  </li>
+                </ul>
               </div>
+              <Link to="/procurement/orders" className={styles.capabilityLink}>
+                View Procurement Lifecycles <ChevronRight size={14} aria-hidden="true" />
+              </Link>
+            </div>
 
-              <div style={{ marginTop: '2rem' }}>
-                <Link to={dashHref} className={styles.btnPrimary}>
-                  Sign In to Access Inventory <ArrowRight size={16} aria-hidden="true" />
-                </Link>
+            {/* Capability 3 */}
+            <div className={styles.capabilityCard}>
+              <div className={styles.capabilityTop}>
+                <div className={styles.capabilityIconWrap}>
+                  <ArrowLeftRight size={22} aria-hidden="true" />
+                </div>
+                <div className={styles.capabilityNumber}>Capability 03</div>
+                <h3 className={styles.capabilityTitle}>Inter-Facility Redistribution</h3>
+                <p className={styles.capabilityDescription}>
+                  Identify regional supply imbalances and coordinate peer-to-peer transfers of surplus stock
+                  between healthcare facilities to avert shortages without commercial procurement delay.
+                </p>
+                <ul className={styles.capabilityFeatures}>
+                  <li className={styles.capabilityFeatureItem}>
+                    <CheckCircle2 size={15} className={styles.capabilityFeatureDot} aria-hidden="true" />
+                    <span>Proactive candidate matching evaluating proximity, burn rate, and minimum reserves.</span>
+                  </li>
+                  <li className={styles.capabilityFeatureItem}>
+                    <CheckCircle2 size={15} className={styles.capabilityFeatureDot} aria-hidden="true" />
+                    <span>Dual-signatory verification preventing accidental local stock exhaustion.</span>
+                  </li>
+                </ul>
               </div>
+              <Link to="/transfers" className={styles.capabilityLink}>
+                View Redistribution System <ChevronRight size={14} aria-hidden="true" />
+              </Link>
+            </div>
+
+            {/* Capability 4 */}
+            <div className={styles.capabilityCard}>
+              <div className={styles.capabilityTop}>
+                <div className={styles.capabilityIconWrap}>
+                  <Layers size={22} aria-hidden="true" />
+                </div>
+                <div className={styles.capabilityNumber}>Capability 04</div>
+                <h3 className={styles.capabilityTitle}>Pharmaceutical Batch Traceability</h3>
+                <p className={styles.capabilityDescription}>
+                  Track medicines at the lot and batch level with GS1 DataMatrix serialization, ensuring
+                  First-Expired, First-Out (FEFO) allocation and comprehensive expiry management.
+                </p>
+                <ul className={styles.capabilityFeatures}>
+                  <li className={styles.capabilityFeatureItem}>
+                    <CheckCircle2 size={15} className={styles.capabilityFeatureDot} aria-hidden="true" />
+                    <span>Automated FEFO dispatch priority to minimize costly inventory write-offs.</span>
+                  </li>
+                  <li className={styles.capabilityFeatureItem}>
+                    <CheckCircle2 size={15} className={styles.capabilityFeatureDot} aria-hidden="true" />
+                    <span>Complete batch genealogies from manufacturer receipt to clinical dispense.</span>
+                  </li>
+                </ul>
+              </div>
+              <Link to="/inventory/expiry" className={styles.capabilityLink}>
+                View Expiry &amp; Lot Tracking <ChevronRight size={14} aria-hidden="true" />
+              </Link>
+            </div>
+
+            {/* Capability 5 */}
+            <div className={styles.capabilityCard}>
+              <div className={styles.capabilityTop}>
+                <div className={styles.capabilityIconWrap}>
+                  <Thermometer size={22} aria-hidden="true" />
+                </div>
+                <div className={styles.capabilityNumber}>Capability 05</div>
+                <h3 className={styles.capabilityTitle}>Cold-Chain Monitoring</h3>
+                <p className={styles.capabilityDescription}>
+                  Safeguard temperature-sensitive pharmaceuticals—such as biologics, insulins, and vaccines—with
+                  continuous corridor monitoring within standard 2°C to 8°C boundaries.
+                </p>
+                <ul className={styles.capabilityFeatures}>
+                  <li className={styles.capabilityFeatureItem}>
+                    <CheckCircle2 size={15} className={styles.capabilityFeatureDot} aria-hidden="true" />
+                    <span>Early thermal drift warnings to trigger corrective measures before spoilage occurs.</span>
+                  </li>
+                  <li className={styles.capabilityFeatureItem}>
+                    <CheckCircle2 size={15} className={styles.capabilityFeatureDot} aria-hidden="true" />
+                    <span>Milestone temperature logging at dispatch, in-transit checkpoints, and dock receiving.</span>
+                  </li>
+                </ul>
+              </div>
+              <Link to="/tracking" className={styles.capabilityLink}>
+                View Logistics &amp; Cold-Chain <ChevronRight size={14} aria-hidden="true" />
+              </Link>
+            </div>
+
+            {/* Capability 6 */}
+            <div className={styles.capabilityCard}>
+              <div className={styles.capabilityTop}>
+                <div className={styles.capabilityIconWrap}>
+                  <ShieldAlert size={22} aria-hidden="true" />
+                </div>
+                <div className={styles.capabilityNumber}>Capability 06</div>
+                <h3 className={styles.capabilityTitle}>Recall &amp; Risk Coordination</h3>
+                <p className={styles.capabilityDescription}>
+                  Execute immediate lot-level quarantines across every connected facility upon manufacturer
+                  advisory, isolating compromised medicines from clinical dispensation in seconds.
+                </p>
+                <ul className={styles.capabilityFeatures}>
+                  <li className={styles.capabilityFeatureItem}>
+                    <CheckCircle2 size={15} className={styles.capabilityFeatureDot} aria-hidden="true" />
+                    <span>Digital lockouts automatically blocking quarantined inventory from allocation.</span>
+                  </li>
+                  <li className={styles.capabilityFeatureItem}>
+                    <CheckCircle2 size={15} className={styles.capabilityFeatureDot} aria-hidden="true" />
+                    <span>Auditable recall status reporting for healthcare regulatory oversight.</span>
+                  </li>
+                </ul>
+              </div>
+              <Link to="/inventory" className={styles.capabilityLink}>
+                View Safety &amp; Recall Safeguards <ChevronRight size={14} aria-hidden="true" />
+              </Link>
+            </div>
+
+            {/* Capability 7 */}
+            <div className={styles.capabilityCard}>
+              <div className={styles.capabilityTop}>
+                <div className={styles.capabilityIconWrap}>
+                  <Sparkles size={22} aria-hidden="true" />
+                </div>
+                <div className={styles.capabilityNumber}>Capability 07</div>
+                <h3 className={styles.capabilityTitle}>AI-Assisted Supply Intelligence</h3>
+                <p className={styles.capabilityDescription}>
+                  Query inventory balances, consumption anomalies, and transfer feasibility using natural
+                  language within strictly enforced clinical role permissions.
+                </p>
+                <ul className={styles.capabilityFeatures}>
+                  <li className={styles.capabilityFeatureItem}>
+                    <CheckCircle2 size={15} className={styles.capabilityFeatureDot} aria-hidden="true" />
+                    <span>Context-aware assistance for inventory analysis, transfer drafting, and demand queries.</span>
+                  </li>
+                  <li className={styles.capabilityFeatureItem}>
+                    <CheckCircle2 size={15} className={styles.capabilityFeatureDot} aria-hidden="true" />
+                    <span>Human-in-the-loop governance: the system advises; clinicians and administrators verify.</span>
+                  </li>
+                </ul>
+              </div>
+              <Link to="/coordinator" className={styles.capabilityLink}>
+                View Supply Coordinator <ChevronRight size={14} aria-hidden="true" />
+              </Link>
+            </div>
+
+            {/* Capability 8 */}
+            <div className={styles.capabilityCard}>
+              <div className={styles.capabilityTop}>
+                <div className={styles.capabilityIconWrap}>
+                  <BarChart3 size={22} aria-hidden="true" />
+                </div>
+                <div className={styles.capabilityNumber}>Capability 08</div>
+                <h3 className={styles.capabilityTitle}>Operational Reporting &amp; Visibility</h3>
+                <p className={styles.capabilityDescription}>
+                  Gain actionable insights with unified multi-facility dashboards, shortage vulnerability
+                  indicators, supplier fulfillment metrics, and immutable audit logs.
+                </p>
+                <ul className={styles.capabilityFeatures}>
+                  <li className={styles.capabilityFeatureItem}>
+                    <CheckCircle2 size={15} className={styles.capabilityFeatureDot} aria-hidden="true" />
+                    <span>Multi-facility telemetry synthesizing inventory health, procurement, and transit.</span>
+                  </li>
+                  <li className={styles.capabilityFeatureItem}>
+                    <CheckCircle2 size={15} className={styles.capabilityFeatureDot} aria-hidden="true" />
+                    <span>Tamper-evident system activity ledgers recording every operational mutation.</span>
+                  </li>
+                </ul>
+              </div>
+              <Link to="/dashboard" className={styles.capabilityLink}>
+                View Operational Dashboard <ChevronRight size={14} aria-hidden="true" />
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
       {/* ══════════════════════════════════════════
-          SECTION 5: HOW IT WORKS
+          SECTION E: HOW ASERONA WORKS
       ══════════════════════════════════════════ */}
-      <section id="how-it-works" className={styles.secNeutral} aria-labelledby="hiw-heading">
+      <section id="how-it-works" className={styles.secWhite} aria-labelledby="hiw-heading">
         <div className={styles.container}>
-          <div className={styles.secHeaderCenter}>
-            <span className={styles.secLabel}>Operational Workflow</span>
-            <h2 id="hiw-heading" className={styles.secH2}>
-              Three steps to coordinated medicine supply
+          <div className={styles.sectionHeaderCenter}>
+            <span className={styles.sectionEyebrow}>Operational Architecture</span>
+            <h2 id="hiw-heading" className={styles.sectionTitle}>
+              An Integrated Healthcare Supply Continuum
             </h2>
-            <p className={styles.secLeadCenter}>
-              A transparent, accountable workflow that preserves clinical judgment at every decision gate.
+            <p className={styles.sectionDescription}>
+              Aserona connects healthcare supply processes into a continuous, coordinated workflow
+              rather than treating inventory, procurement, and logistics as isolated silos.
             </p>
           </div>
 
-          <div className={styles.stepsGrid}>
-            <div className={styles.stepItem}>
-              <div className={styles.stepBadge}>01</div>
-              <h3 className={styles.stepHeading}>Monitor Availability</h3>
-              <p className={styles.stepDescription}>
-                Review medicine stock, recent consumption rates, and expiry schedules across your regional hospital network.
-              </p>
+          <div className={styles.workflowContainer}>
+            <div className={styles.workflowGrid}>
+              {/* Step 1 */}
+              <div className={styles.workflowStep}>
+                <div className={styles.workflowStepNum}>01</div>
+                <h3 className={styles.workflowStepTitle}>Inventory Visibility</h3>
+                <p className={styles.workflowStepDesc}>
+                  Continuous synchronization of on-hand balances, safety stock thresholds, and batch expiry schedules across facilities.
+                </p>
+                <ChevronRight size={20} className={styles.workflowArrow} aria-hidden="true" />
+              </div>
+
+              {/* Step 2 */}
+              <div className={styles.workflowStep}>
+                <div className={styles.workflowStepNum}>02</div>
+                <h3 className={styles.workflowStepTitle}>Demand Identification</h3>
+                <p className={styles.workflowStepDesc}>
+                  Algorithmic evaluation of consumption velocity, identifying emerging deficit vulnerabilities before stockouts impact clinical care.
+                </p>
+                <ChevronRight size={20} className={styles.workflowArrow} aria-hidden="true" />
+              </div>
+
+              {/* Step 3 */}
+              <div className={styles.workflowStep}>
+                <div className={styles.workflowStepNum}>03</div>
+                <h3 className={styles.workflowStepTitle}>Procurement or Redistribution</h3>
+                <p className={styles.workflowStepDesc}>
+                  Evaluating whether surplus peer facilities can reallocate medicine immediately or if structured commercial procurement is required.
+                </p>
+                <ChevronRight size={20} className={styles.workflowArrow} aria-hidden="true" />
+              </div>
+
+              {/* Step 4 */}
+              <div className={styles.workflowStep}>
+                <div className={styles.workflowStepNum}>04</div>
+                <h3 className={styles.workflowStepTitle}>Logistics Coordination</h3>
+                <p className={styles.workflowStepDesc}>
+                  Generating authorized dispatch manifests, verifying transit corridors, and monitoring cold-chain temperature compliance in transit.
+                </p>
+                <ChevronRight size={20} className={styles.workflowArrow} aria-hidden="true" />
+              </div>
+
+              {/* Step 5 */}
+              <div className={styles.workflowStep}>
+                <div className={styles.workflowStepNum}>05</div>
+                <h3 className={styles.workflowStepTitle}>Receipt Verification</h3>
+                <p className={styles.workflowStepDesc}>
+                  Dock check-in, physical package condition inspection, digital signature confirmation, and immediate inventory reconciliation.
+                </p>
+                <ChevronRight size={20} className={styles.workflowArrow} aria-hidden="true" />
+              </div>
+
+              {/* Step 6 */}
+              <div className={styles.workflowStep}>
+                <div className={styles.workflowStepNum}>06</div>
+                <h3 className={styles.workflowStepTitle}>Traceability &amp; Monitoring</h3>
+                <p className={styles.workflowStepDesc}>
+                  Immutable audit logging of the entire custody chain, batch genealogy archiving, and FEFO dispensation prioritization.
+                </p>
+              </div>
             </div>
 
-            <div className={styles.stepItem}>
-              <div className={styles.stepBadge}>02</div>
-              <h3 className={styles.stepHeading}>Evaluate Options</h3>
-              <p className={styles.stepDescription}>
-                Assess recommended inter-facility transfers from hospitals with surplus stock, or generate verified purchase orders.
-              </p>
-            </div>
-
-            <div className={styles.stepItem}>
-              <div className={styles.stepBadge}>03</div>
-              <h3 className={styles.stepHeading}>Approve &amp; Track</h3>
-              <p className={styles.stepDescription}>
-                Authorise medicine transfers with human sign-off, follow transit milestones, and confirm dock receipt digitally.
-              </p>
+            <div className={styles.workflowNote}>
+              <strong>Clinical Governance Principle:</strong> Every transfer proposal and purchase requisition
+              requires authorized human sign-off. The platform provides analytical decision support while
+              preserving institutional accountability at every decision gate.
             </div>
           </div>
         </div>
       </section>
 
       {/* ══════════════════════════════════════════
-          SECTION 6: DELIVERY TRACKING & LOGISTICS
+          SECTION F: ENTERPRISE VALUE
       ══════════════════════════════════════════ */}
-      <section id="tracking-overview" className={styles.secNavy} aria-labelledby="trk-heading">
+      <section id="value" className={styles.secNeutral} aria-labelledby="value-heading">
         <div className={styles.container}>
-          <div className={styles.trkGrid}>
-            <div className={styles.trkCopy}>
-              <span className={styles.secLabelLight}>Inter-Hospital Logistics</span>
-              <h2 id="trk-heading" className={`${styles.secH2} ${styles.secH2Light}`}>
-                Know where your medicines are moving
-              </h2>
-              <p className={styles.secLeadLight}>
-                Follow authorised transfers between facilities with verified transit corridors, milestone tracking,
-                and digital delivery confirmations. Ensure temperature compliance and authoritative custody.
-              </p>
-              <div style={{ marginTop: '2rem' }}>
-                <Link to="/tracking" className={styles.btnPrimary}>
-                  Access Delivery Tracking <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-
-            <div className={styles.logisticsFeaturesGrid}>
-              <div className={styles.logisticsFeatureBox}>
-                <div className={styles.logisticsIcon}>
-                  <Truck size={20} aria-hidden="true" />
-                </div>
-                <h4 className={styles.logisticsFeatureTitle}>Optimized Corridors</h4>
-                <p className={styles.logisticsFeatureDesc}>
-                  Calculated road corridors connecting teaching, provincial, and district health centers.
-                </p>
-              </div>
-
-              <div className={styles.logisticsFeatureBox}>
-                <div className={styles.logisticsIcon}>
-                  <Thermometer size={20} aria-hidden="true" />
-                </div>
-                <h4 className={styles.logisticsFeatureTitle}>Cold-Chain Monitoring</h4>
-                <p className={styles.logisticsFeatureDesc}>
-                  Strict temperature integrity monitoring (2°C - 8°C) for vaccines, insulins, and critical serums.
-                </p>
-              </div>
-
-              <div className={styles.logisticsFeatureBox}>
-                <div className={styles.logisticsIcon}>
-                  <ShieldCheck size={20} aria-hidden="true" />
-                </div>
-                <h4 className={styles.logisticsFeatureTitle}>Chain of Custody</h4>
-                <p className={styles.logisticsFeatureDesc}>
-                  Digital dispatch manifests, departure check-ins, and verified dock receipt signatures.
-                </p>
-              </div>
-
-              <div className={styles.logisticsFeatureBox}>
-                <div className={styles.logisticsIcon}>
-                  <Layers size={20} aria-hidden="true" />
-                </div>
-                <h4 className={styles.logisticsFeatureTitle}>Authoritative Lifecycle</h4>
-                <p className={styles.logisticsFeatureDesc}>
-                  Real-time status updates reflecting physical milestone transitions with full audit history.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ══════════════════════════════════════════
-          HEALTHCARE ECOSYSTEM MARQUEE
-      ══════════════════════════════════════════ */}
-      <EcosystemMarquee />
-
-      {/* ══════════════════════════════════════════
-          ILLUSTRATIVE TESTIMONIALS
-      ══════════════════════════════════════════ */}
-      <TestimonialsSection />
-
-      {/* ══════════════════════════════════════════
-          SECTION 7: TRUST & GOVERNANCE
-      ══════════════════════════════════════════ */}
-      <section id="trust" className={styles.secWhite} aria-labelledby="trust-heading">
-        <div className={styles.container}>
-          <div className={styles.trustLayout}>
-            <div className={styles.trustPhotoWrap}>
-              <img
-                src="/images/clinical-governance.jpg"
-                alt="Hospital clinical pharmacist and administrator reviewing digital medicine allocation records"
-                className={styles.trustImage}
-                decoding="async"
-                loading="lazy"
-              />
-            </div>
-
-            <div className={styles.trustContent}>
-              <span className={styles.secLabel}>Governance &amp; Oversight</span>
-              <h2 id="trust-heading" className={styles.secH2}>
-                Built-in accountability at every clinical step
-              </h2>
-              <p className={styles.secLead}>
-                Healthcare operations require traceable decisions and structured oversight. {BRAND.name} is
-                designed around institutional safety principles.
-              </p>
-
-              <div className={styles.governanceGrid}>
-                <div className={styles.govItem}>
-                  <UserCheck size={20} className={styles.govIcon} aria-hidden="true" />
-                  <div>
-                    <strong>Role-Based Access Control</strong>
-                    <p>Users only access features their role permits: pharmacy staff, store operators, and medical directors work within clear clinical boundaries.</p>
-                  </div>
-                </div>
-
-                <div className={styles.govItem}>
-                  <Eye size={20} className={styles.govIcon} aria-hidden="true" />
-                  <div>
-                    <strong>Human Approval Gates</strong>
-                    <p>No transfer or purchase order is finalized without authorized human verification. The platform advises; clinicians decide.</p>
-                  </div>
-                </div>
-
-                <div className={styles.govItem}>
-                  <ShieldCheck size={20} className={styles.govIcon} aria-hidden="true" />
-                  <div>
-                    <strong>Policy Validation</strong>
-                    <p>Redistribution plans are automatically evaluated against facility reserve thresholds to prevent accidental local shortages.</p>
-                  </div>
-                </div>
-
-                <div className={styles.govItem}>
-                  <FileText size={20} className={styles.govIcon} aria-hidden="true" />
-                  <div>
-                    <strong>Traceable Audit Logs</strong>
-                    <p>Every inventory adjustment, status transition, and approval timestamp is immutably logged for institutional compliance.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── International Regulatory Accreditation Pavilion ── */}
-      <section id="accreditation" className={styles.secNeutral} aria-label="International Regulatory Compliance">
-        <div className={styles.container}>
-          <RegulatoryAccreditationPavilion />
-        </div>
-      </section>
-
-      {/* ══════════════════════════════════════════
-          SECTION 8: AI COORDINATOR & VIDEO DEMO
-      ══════════════════════════════════════════ */}
-      <section id="ai-coordinator" className={styles.aiSection} aria-labelledby="ai-heading">
-        <div className={styles.container}>
-          <div className={styles.aiHeader}>
-            <div className={styles.aiEyebrow}>
-              <Sparkles size={14} color="var(--teal)" aria-hidden="true" />
-              Intelligent Healthcare Operations
-            </div>
-            <h2 id="ai-heading" className={styles.secH2}>
-              Meet your intelligent supply chain coordinator
+          <div className={styles.sectionHeaderCenter}>
+            <span className={styles.sectionEyebrow}>Enterprise Value</span>
+            <h2 id="value-heading" className={styles.sectionTitle}>
+              Measurable Operational Value for Healthcare Networks
             </h2>
-            <p className={styles.secLeadCenter}>
-              Ask questions in plain language. Inspect real-time stock balances across facilities,
-              detect emerging shortages, evaluate redistribution pathways, and track orders seamlessly.
+            <p className={styles.sectionDescription}>
+              Designed for hospital directors, chief pharmacists, and supply chain executives seeking
+              greater operational certainty and reliable continuity of care.
             </p>
           </div>
 
-          {/* Configurable Video Demonstration Container */}
-          <div className={styles.videoWrapper}>
-            <VideoEmbed
-              title={`${BRAND.name} AI Coordinator Demonstration`}
-              description="Watch natural language queries convert into verified medicine inventory telemetry and coordinated multi-hospital transfers."
-            />
-          </div>
-
-          {/* AI Capability Grid */}
-          <div className={styles.aiFeaturesGrid}>
-            <div className={styles.aiFeatureCard}>
-              <div className={styles.aiFeatureIcon}>
-                <MessageSquare size={20} aria-hidden="true" />
-              </div>
-              <h3 className={styles.capabilityTitle}>Clinical Natural Language</h3>
-              <p className={styles.capabilityDesc}>
-                Query stock levels, expiring batches, and transfer history using everyday healthcare terminology.
+          <div className={styles.valueGrid}>
+            <div className={styles.valueCard}>
+              <Eye size={24} className={styles.valueIcon} aria-hidden="true" />
+              <h3 className={styles.valueTitle}>Unified Cross-Facility Visibility</h3>
+              <p className={styles.valueDesc}>
+                Eliminate disconnected spreadsheets and siloed hospital databases. Gain authoritative clarity
+                over inventory levels and buffer reserves across your entire regional network.
               </p>
             </div>
 
-            <div className={styles.aiFeatureCard}>
-              <div className={styles.aiFeatureIcon}>
-                <BarChart3 size={20} aria-hidden="true" />
-              </div>
-              <h3 className={styles.capabilityTitle}>Real-time Analytics</h3>
-              <p className={styles.capabilityDesc}>
-                Receive interactive visualizations, stock level comparisons, and threshold alerts directly in chat.
+            <div className={styles.valueCard}>
+              <Clock size={24} className={styles.valueIcon} aria-hidden="true" />
+              <h3 className={styles.valueTitle}>Earlier Deficit Identification</h3>
+              <p className={styles.valueDesc}>
+                Anticipate stock vulnerabilities based on actual consumption velocity, giving clinical teams
+                sufficient runway to resolve shortages before patient treatments are delayed.
               </p>
             </div>
 
-            <div className={styles.aiFeatureCard}>
-              <div className={styles.aiFeatureIcon}>
-                <GitBranch size={20} aria-hidden="true" />
-              </div>
-              <h3 className={styles.capabilityTitle}>Multi-Agent Delegation</h3>
-              <p className={styles.capabilityDesc}>
-                Specialized sub-agents handle inventory, demand forecasting, redistribution, and procurement in parallel.
+            <div className={styles.valueCard}>
+              <ArrowLeftRight size={24} className={styles.valueIcon} aria-hidden="true" />
+              <h3 className={styles.valueTitle}>Balanced Resource Utilization</h3>
+              <p className={styles.valueDesc}>
+                Redistribute surplus inventory from facilities with low utilization to acute care hospitals
+                experiencing heightened clinical demand, optimizing existing network capital.
               </p>
             </div>
 
-            <div className={styles.aiFeatureCard}>
-              <div className={styles.aiFeatureIcon}>
-                <ShieldCheck size={20} aria-hidden="true" />
-              </div>
-              <h3 className={styles.capabilityTitle}>Strict RBAC Enforcement</h3>
-              <p className={styles.capabilityDesc}>
-                The AI Coordinator enforces role-based restrictions before retrieving data or proposing actions.
+            <div className={styles.valueCard}>
+              <Layers size={24} className={styles.valueIcon} aria-hidden="true" />
+              <h3 className={styles.valueTitle}>FEFO Expiry Waste Reduction</h3>
+              <p className={styles.valueDesc}>
+                Systematically allocate earliest-expiring medicine batches first across all dispensing points,
+                preventing premature expiration and reducing avoidable pharmaceutical disposal costs.
               </p>
             </div>
-          </div>
 
-          <div style={{ textAlign: 'center' }}>
-            <Link to="/coordinator" className={styles.btnPrimary}>
-              Access AI Coordinator <ArrowRight size={17} aria-hidden="true" />
-            </Link>
+            <div className={styles.valueCard}>
+              <ShieldCheck size={24} className={styles.valueIcon} aria-hidden="true" />
+              <h3 className={styles.valueTitle}>Traceable Clinical Governance</h3>
+              <p className={styles.valueDesc}>
+                Enforce dual-signatory approvals and automated facility retention thresholds. Ensure that
+                every redistribution decision is policy-compliant and fully documented in audit logs.
+              </p>
+            </div>
+
+            <div className={styles.valueCard}>
+              <FileCheck size={24} className={styles.valueIcon} aria-hidden="true" />
+              <h3 className={styles.valueTitle}>Transparent Procurement Accountability</h3>
+              <p className={styles.valueDesc}>
+                Streamline purchase order lifecycles with structured approval milestones, line-item receipt
+                verification, and clear visibility into supplier fulfillment timelines.
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
       {/* ══════════════════════════════════════════
-          SECTION 9: FINAL CALL TO ACTION
+          SECTION G: SECURITY AND GOVERNANCE
       ══════════════════════════════════════════ */}
-      <section className={styles.ctaSection} aria-label={`Access ${BRAND.name}`}>
-        <div className={styles.ctaInner}>
-          <div className={styles.ctaBg}>
-            <img
-              src="/images/medicine-logistics.jpg"
-              alt=""
-              className={styles.ctaBgImg}
-              aria-hidden="true"
-            />
-            <div className={styles.ctaBgOverlay} />
-          </div>
-
-          <div className={styles.container} style={{ position: 'relative', zIndex: 1 }}>
-            <div className={styles.ctaBox}>
-              <h2 className={styles.ctaH2}>
-                Better visibility. More coordinated medicine supply.
+      <section id="governance" className={styles.secNavy} aria-labelledby="gov-heading">
+        <div className={styles.container}>
+          <div className={styles.governanceLayout}>
+            <div className={styles.governanceIntro}>
+              <span className={styles.sectionEyebrowLight}>Institutional Security</span>
+              <h2 id="gov-heading" className={styles.sectionTitleLight}>
+                Engineered for Institutional Governance and Data Integrity
               </h2>
-              <p className={styles.ctaLead}>
-                Bring inventory, redistribution, procurement, and delivery oversight into one connected,
-                compliant workspace for your healthcare network.
+              <p className={styles.sectionDescriptionLight}>
+                Healthcare operations require rigorous access boundaries, verifiable auditability,
+                and strict data isolation. Aserona is built from the ground up around institutional
+                safety and compliance principles.
               </p>
-              <div className={styles.ctaActions}>
-                <Link to={dashHref} className={styles.btnPrimary} id="cta-section-primary">
-                  Access {BRAND.name} Platform <ArrowRight size={17} aria-hidden="true" />
+              <div style={{ marginTop: '2rem' }}>
+                <Link to="/login" className={styles.btnPrimary} style={{ background: 'var(--teal-accent)', color: '#0f172a' }}>
+                  Review Security Architecture <ArrowRight size={15} aria-hidden="true" />
                 </Link>
-                <Link to="/login" className={styles.btnGhost} id="cta-section-signin">
-                  <Lock size={16} aria-hidden="true" /> Sign In to Facility
-                </Link>
+              </div>
+            </div>
+
+            <div className={styles.governanceGrid}>
+              <div className={styles.govItem}>
+                <ShieldCheck size={20} className={styles.govIcon} aria-hidden="true" />
+                <h3 className={styles.govTitle}>Role-Based Access Control (RBAC)</h3>
+                <p className={styles.govDesc}>
+                  Fine-grained operational permissions strictly isolate capabilities across Pharmacists,
+                  Facility Managers, Logistics Coordinators, Procurement Officers, and Administrators.
+                </p>
+              </div>
+
+              <div className={styles.govItem}>
+                <Database size={20} className={styles.govIcon} aria-hidden="true" />
+                <h3 className={styles.govTitle}>Tenant &amp; Facility Scoping</h3>
+                <p className={styles.govDesc}>
+                  Every stock balance, transaction, and transfer record is bound to verified facility
+                  identifiers, preventing cross-tenant leakage and preserving facility operational autonomy.
+                </p>
+              </div>
+
+              <div className={styles.govItem}>
+                <FileText size={20} className={styles.govIcon} aria-hidden="true" />
+                <h3 className={styles.govTitle}>Tamper-Evident System Audit Trails</h3>
+                <p className={styles.govDesc}>
+                  Every stock adjustment, quantity reservation, batch retirement, and transfer authorization
+                  is recorded with actor identity, timestamp, and clinical rationale.
+                </p>
+              </div>
+
+              <div className={styles.govItem}>
+                <Lock size={20} className={styles.govIcon} aria-hidden="true" />
+                <h3 className={styles.govTitle}>Dual-Signatory Approval Gates</h3>
+                <p className={styles.govDesc}>
+                  Sensitive inter-facility stock movements and high-value purchase requisitions require dual
+                  independent authorized approvals before database records mutate.
+                </p>
+              </div>
+
+              <div className={styles.govItem}>
+                <ShieldAlert size={20} className={styles.govIcon} aria-hidden="true" />
+                <h3 className={styles.govTitle}>Strict Quarantine Segregation</h3>
+                <p className={styles.govDesc}>
+                  Quarantined batches are mathematically subtracted from available balances and digitally
+                  locked, making it impossible to allocate recalled or compromised lots.
+                </p>
+              </div>
+
+              <div className={styles.govItem}>
+                <GitBranch size={20} className={styles.govIcon} aria-hidden="true" />
+                <h3 className={styles.govTitle}>Healthcare Interoperability</h3>
+                <p className={styles.govDesc}>
+                  Data models incorporate standard GS1 GTIN/DataMatrix identifiers, National Drug Codes (NDC),
+                  and structured REST APIs designed for healthcare ecosystem integration.
+                </p>
               </div>
             </div>
           </div>
@@ -998,9 +812,38 @@ export function HomePage() {
       </section>
 
       {/* ══════════════════════════════════════════
-          SECTION 10: ENTERPRISE FOOTER
+          SECTION H: INSTITUTIONAL ACCESS CTA
       ══════════════════════════════════════════ */}
-      <footer className={styles.footer} aria-label="Site footer">
+      <section id="access" className={styles.secWhite} aria-label="Institutional onboarding">
+        <div className={styles.container}>
+          <div className={styles.ctaBox}>
+            <span className={styles.sectionEyebrow}>Institutional Onboarding</span>
+            <h2 className={styles.ctaHeadline}>
+              Strengthen Your Healthcare Supply Operations
+            </h2>
+            <p className={styles.ctaSupporting}>
+              Coordinate inventory, prevent supply deficits, and maintain verifiable batch traceability
+              across your hospital network with Aserona.
+            </p>
+            <div className={styles.ctaButtons}>
+              <Link to={dashHref} className={styles.btnPrimary} id="cta-explore">
+                Explore the Platform <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+              <Link to="/login" className={styles.btnSecondary} id="cta-signin">
+                <Lock size={16} aria-hidden="true" /> Facility Sign-In
+              </Link>
+              <Link to="/register" className={styles.btnSecondary} id="cta-register">
+                Request Facility Account
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════
+          SECTION I: FOOTER
+      ══════════════════════════════════════════ */}
+      <footer className={styles.footer} role="contentinfo" aria-label="Site footer">
         <div className={styles.container}>
           <div className={styles.footerGrid}>
             <div className={styles.footerBrandCol}>
@@ -1009,48 +852,55 @@ export function HomePage() {
                 <span className={styles.footerBrandName}>{BRAND.name}</span>
               </Link>
               <p className={styles.footerTagline}>
-                Clinical intelligence and supply chain management for hospital networks, pharmacy directors, and logistics operators.
+                Enterprise healthcare supply coordination platform for hospital networks, pharmacy directors,
+                and healthcare logistics operators.
               </p>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-inverse-muted)' }}>
+                Strengthening continuity of care through operational visibility.
+              </div>
             </div>
 
             <div>
               <p className={styles.footerColTitle}>Redistribution</p>
               <ul className={styles.footerLinks}>
-                <li><Link to={dashHref} className={styles.footerLink}>Dashboard</Link></li>
-                <li><Link to="/inventory" className={styles.footerLink}>Inventory Telemetry</Link></li>
+                <li><Link to="/inventory" className={styles.footerLink}>Inventory Control</Link></li>
                 <li><Link to="/transfers" className={styles.footerLink}>Transfers</Link></li>
-                <li><Link to="/procurement/orders" className={styles.footerLink}>Procurement Orders</Link></li>
+                <li><Link to="/procurement/orders" className={styles.footerLink}>Procurement Lifecycles</Link></li>
+                <li><Link to="/inventory/expiry" className={styles.footerLink}>Lot &amp; Expiry Management</Link></li>
+                <li><Link to="/tracking" className={styles.footerLink}>Logistics &amp; Cold-Chain</Link></li>
               </ul>
             </div>
 
             <div>
-              <p className={styles.footerColTitle}>Operations</p>
+              <p className={styles.footerColTitle}>Clinical Consoles</p>
               <ul className={styles.footerLinks}>
-                <li><Link to="/tracking" className={styles.footerLink}>Delivery Tracking</Link></li>
-                <li><Link to="/demand/shortages" className={styles.footerLink}>Shortage Alerts</Link></li>
+                <li><Link to="/dashboard" className={styles.footerLink}>Operational Overview</Link></li>
+                <li><Link to="/demand/shortages" className={styles.footerLink}>Shortage Vulnerability</Link></li>
                 <li><Link to="/demand/forecasts" className={styles.footerLink}>Demand Forecasting</Link></li>
-                <li><Link to="/coordinator" className={styles.footerLink}>AI Operations Coordinator</Link></li>
+                <li><Link to="/coordinator" className={styles.footerLink}>AI Supply Coordinator</Link></li>
+                <li><Link to="/tracking" className={styles.footerLink}>Transfer Tracking</Link></li>
               </ul>
             </div>
 
             <div>
-              <p className={styles.footerColTitle}>Account &amp; Access</p>
+              <p className={styles.footerColTitle}>Access &amp; Governance</p>
               <ul className={styles.footerLinks}>
-                <li><Link to="/login" className={styles.footerLink}>Sign In</Link></li>
-                <li><Link to="/register" className={styles.footerLink}>Create Account</Link></li>
+                <li><Link to="/login" className={styles.footerLink}>Facility Sign In</Link></li>
+                <li><Link to="/register" className={styles.footerLink}>Request Facility Access</Link></li>
                 <li><Link to="/admin/users" className={styles.footerLink}>User Administration</Link></li>
+                <li><Link to="/admin/audit" className={styles.footerLink}>System Audit Ledger</Link></li>
               </ul>
             </div>
           </div>
 
           <div className={styles.footerBottom}>
-            <p className={styles.footerCopy}>
-              &copy; {new Date().getFullYear()} {BRAND.name}. {BRAND.category}.
+            <p style={{ margin: 0 }}>
+              &copy; {new Date().getFullYear()} {BRAND.name}. All rights reserved. Enterprise Healthcare Supply Coordination.
             </p>
-            <div style={{ display: 'flex', gap: '1.5rem', fontSize: '0.8rem', color: '#64748B' }}>
-              <span>WCAG 2.2 AA Compliant</span>
-              <span>NHS Design Standards</span>
-              <span>Zero-Slop Healthcare UX</span>
+            <div className={styles.footerStandards}>
+              <span>WCAG 2.1 AA Accessible</span>
+              <span>Encrypted TLS Transport</span>
+              <span>Role-Based Data Scoping</span>
             </div>
           </div>
         </div>
