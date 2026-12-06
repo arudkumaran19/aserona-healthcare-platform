@@ -1,5 +1,5 @@
 import React from 'react';
-import { Network, Building2, Package, ArrowUpRight, ShieldCheck, Share2 } from 'lucide-react';
+import { Network, ShieldCheck } from 'lucide-react';
 
 export interface ExchangeSurplusOfferItem {
   id: string;
