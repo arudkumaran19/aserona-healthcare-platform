@@ -192,5 +192,51 @@ public sealed class ColdChainServiceTests
         Assert.Equal(0, balance.QuantityQuarantined);
         Assert.Equal(400, balance.AvailableQuantity); // Back to 400 available!
     }
+
+    [Fact]
+    public async Task GetPredictiveDriftAlerts_RapidTemperatureRise_TriggersEarlyWarningBeforeBreach()
+    {
+        // Arrange: 2 readings in Cold Room A: 10 mins ago at 4.5°C, now at 6.8°C (rising at +13.8°C/hr towards 8.0°C limit)
+        var now = DateTime.UtcNow;
+        _db.ColdChainObservations.AddRange(
+            new ColdChainObservation
+            {
+                FacilityId = _facilityId,
+                MedicineId = _medicineId,
+                StorageZone = "Cold Room A - Biologics",
+                RecordedTemperature = 4.5m,
+                MinThreshold = 2.0m,
+                MaxThreshold = 8.0m,
+                ObservationTimeUtc = now.AddMinutes(-10),
+                SensorId = "SNS-ROOM-A-01",
+                IsExcursion = false
+            },
+            new ColdChainObservation
+            {
+                FacilityId = _facilityId,
+                MedicineId = _medicineId,
+                StorageZone = "Cold Room A - Biologics",
+                RecordedTemperature = 6.8m,
+                MinThreshold = 2.0m,
+                MaxThreshold = 8.0m,
+                ObservationTimeUtc = now,
+                SensorId = "SNS-ROOM-A-01",
+                IsExcursion = false
+            }
+        );
+        await _db.SaveChangesAsync();
+
+        // Act
+        var alerts = await _service.GetPredictiveDriftAlertsAsync(_facilityId);
+
+        // Assert
+        Assert.NotEmpty(alerts);
+        var alert = Assert.Single(alerts);
+        Assert.Equal("Cold Room A - Biologics", alert.StorageZone);
+        Assert.Equal(6.8m, alert.CurrentTemperature);
+        Assert.True(alert.DriftRateDegreesPerHour > 5.0m);
+        Assert.True(alert.EstimatedMinutesUntilBreach > 0 && alert.EstimatedMinutesUntilBreach <= 15);
+        Assert.Equal("CriticalEarlyWarning", alert.Severity);
+    }
 }
 
