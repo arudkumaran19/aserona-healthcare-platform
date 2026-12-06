@@ -24,6 +24,7 @@ import { PriorityBadge, StatusBadge } from '../../components/StatusBadge';
 import { LoadingState } from '../../components/LoadingState';
 import { ErrorState } from '../../components/ErrorState';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { Breadcrumbs } from '../../components/common/Breadcrumbs';
 import { useTransferSignalR } from './useTransferSignalR';
 import { TransferLiveMap } from './TransferLiveMap';
 import { useAuth } from '../auth/AuthContext';
@@ -171,8 +172,8 @@ export const TransferDetail: React.FC = () => {
         try {
           await redistributionApi.dispatchTransfer(transfer.id, 'Shipment dispatched by facility dispatch officer.');
           await fetchTransfer();
-        } catch (err: any) {
-          setError(err.message || 'Failed to dispatch transfer.');
+        } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to dispatch transfer.');
         } finally {
           setActionLoading(false);
           setConfirmModal((prev) => ({ ...prev, isOpen: false }));
@@ -237,8 +238,8 @@ export const TransferDetail: React.FC = () => {
             });
           }
           await fetchTransfer();
-        } catch (err: any) {
-          setError(err.message || 'Failed to approve workflow run.');
+        } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to approve workflow run.');
         } finally {
           setActionLoading(false);
           setConfirmModal((prev) => ({ ...prev, isOpen: false }));
@@ -277,8 +278,8 @@ export const TransferDetail: React.FC = () => {
             });
           }
           await fetchTransfer();
-        } catch (err: any) {
-          setError(err.message || 'Failed to reject workflow run.');
+        } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to reject workflow run.');
         } finally {
           setActionLoading(false);
           setConfirmModal((prev) => ({ ...prev, isOpen: false }));
@@ -293,8 +294,8 @@ export const TransferDetail: React.FC = () => {
     try {
       await redistributionApi.requestTransfer(transfer.id);
       await fetchTransfer();
-    } catch (err: any) {
-      setError(err.message || 'Failed to retry transfer planning.');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to retry transfer planning.');
     } finally {
       setActionLoading(false);
     }
@@ -314,7 +315,13 @@ export const TransferDetail: React.FC = () => {
   const isAwaitingApproval = transfer.status === 'Proposed';
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      <Breadcrumbs
+        items={[
+          { label: 'Redistribution', to: '/transfers' },
+          { label: transfer.transferNumber, isCurrent: true, copyableValue: transfer.transferNumber },
+        ]}
+      />
       {/* Top Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
