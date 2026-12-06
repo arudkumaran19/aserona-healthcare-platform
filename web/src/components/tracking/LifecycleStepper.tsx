@@ -1,5 +1,5 @@
 import React from "react";
-import { Check, Clock, Truck, ShieldCheck, CheckCircle2 } from "lucide-react";
+import { Check } from "lucide-react";
 
 export type TransferLifecycleStage =
   | "Draft"
@@ -99,7 +99,6 @@ export function LifecycleStepper({ currentStatus }: LifecycleStepperProps) {
         {STAGES.map((s, idx) => {
           const isCompleted = idx < currentIndex;
           const isCurrent = idx === currentIndex;
-          const isUpcoming = idx > currentIndex;
 
           return (
             <React.Fragment key={s.key}>
