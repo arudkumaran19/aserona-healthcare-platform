@@ -1,7 +1,7 @@
 """Tool allow-list and parameter boundary enforcement.
 
 Implements Section 8.4 tool-boundary security:
-- Strict allow-lists for all 5 specialist capabilities and coordinator.
+- Strict allow-lists for all specialist capabilities and coordinator.
 - Enforcement of least privilege outside the LLM.
 - Parameter schema validation and quantity bounds checking.
 - Prevention of unauthorized access to sensitive records or mutating operations.
@@ -82,7 +82,67 @@ PROCUREMENT_TOOLS: frozenset[str] = frozenset(
     }
 )
 
-# 5. Coordinator Orchestration Tools
+# 5. Cold-Chain Monitoring Specialist Tools
+COLD_CHAIN_TOOLS: frozenset[str] = frozenset(
+    {
+        "calculate_mean_kinetic_temperature",
+        "summarize_thermal_telemetry",
+        "evaluate_thermal_excursion",
+        "validate_temperature_series",
+        "generate_cold_chain_evidence_report",
+    }
+)
+
+# 6. Recall & Serialization Specialist Tools
+RECALL_TOOLS: frozenset[str] = frozenset(
+    {
+        "analyze_recall_blast_radius",
+        "formulate_reverse_logistics_manifest",
+        "validate_gs1_gtin",
+        "validate_gs1_batch_and_serial",
+        "interpret_epcis_event",
+    }
+)
+
+# 7. Epidemic & Surge Specialist Tools
+EPIDEMIC_TOOLS: frozenset[str] = frozenset(
+    {
+        "project_epidemic_surge_demand",
+        "formulate_surge_prepositioning_plan",
+        "analyze_historical_demand",
+    }
+)
+
+# 8. Supplier Risk & Dual-Sourcing Specialist Tools
+SUPPLIER_RISK_TOOLS: frozenset[str] = frozenset(
+    {
+        "calculate_otif",
+        "calculate_supplier_concentration",
+        "analyze_dual_sourcing_split",
+        "calculate_supplier_performance",
+    }
+)
+
+# 9. Formulary Logistics Specialist Tools
+FORMULARY_TOOLS: frozenset[str] = frozenset(
+    {
+        "lookup_generic_equivalents",
+        "calculate_dosage_form_conversion",
+        "get_atc_classification",
+        "compare_formulation_logistics",
+    }
+)
+
+# 10. Green Logistics & Sustainability Specialist Tools
+SUSTAINABILITY_TOOLS: frozenset[str] = frozenset(
+    {
+        "calculate_transport_carbon_emissions",
+        "optimize_route_milk_run",
+        "calculate_freight_emissions_iso14083",
+    }
+)
+
+# 11. Coordinator Orchestration Tools
 COORDINATOR_TOOLS: frozenset[str] = frozenset(
     {
         "planExecution",
@@ -92,6 +152,19 @@ COORDINATOR_TOOLS: frozenset[str] = frozenset(
         "verifyOutcome",
         "get_audit_stats",
         "getAuditStats",
+        # Coordinator may arbitrate across specialist analytical tools
+        "calculate_mean_kinetic_temperature",
+        "evaluate_thermal_excursion",
+        "analyze_recall_blast_radius",
+        "formulate_reverse_logistics_manifest",
+        "project_epidemic_surge_demand",
+        "formulate_surge_prepositioning_plan",
+        "calculate_otif",
+        "calculate_supplier_concentration",
+        "analyze_dual_sourcing_split",
+        "lookup_generic_equivalents",
+        "calculate_transport_carbon_emissions",
+        "optimize_route_milk_run",
     }
 )
 
@@ -100,6 +173,12 @@ AGENT_TOOL_ALLOW_LIST: dict[str, frozenset[str]] = {
     "redistribution_planning": REDISTRIBUTION_TOOLS,
     "inventory_audit": INVENTORY_AUDIT_TOOLS,
     "procurement_validation": PROCUREMENT_TOOLS,
+    "cold_chain": COLD_CHAIN_TOOLS,
+    "recall_containment": RECALL_TOOLS,
+    "epidemic_foresight": EPIDEMIC_TOOLS,
+    "supplier_risk": SUPPLIER_RISK_TOOLS,
+    "formulary_logistics": FORMULARY_TOOLS,
+    "sustainability": SUSTAINABILITY_TOOLS,
     "coordinator": COORDINATOR_TOOLS,
 }
 
@@ -125,6 +204,8 @@ SUPPLIER_PROHIBITED_TOOLS: frozenset[str] = frozenset(
         "calculateDistance",
         "calculateTransferQuantity",
         "evaluateRedistributionFeasibility",
+        "analyze_recall_blast_radius",
+        "formulate_surge_prepositioning_plan",
     }
 )
 
@@ -202,7 +283,7 @@ class ToolGuard:
                             )
 
         # Quantity bounds enforcement (prevents negative, infinite, or absurd buffer overflow values)
-        for qty_key in ["quantity", "proposed_quantity", "transfer_quantity", "procurement_quantity"]:
+        for qty_key in ["quantity", "proposed_quantity", "transfer_quantity", "procurement_quantity", "units"]:
             if qty_key in params and params[qty_key] is not None:
                 val = params[qty_key]
                 try:
@@ -238,4 +319,3 @@ class ToolGuard:
             is_write_operation=is_write,
             correlation_id=correlation_id,
         )
-
