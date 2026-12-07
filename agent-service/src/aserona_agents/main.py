@@ -23,6 +23,7 @@ from aserona_agents.api.demand_routes import demand_router
 from aserona_agents.api.redistribution_routes import redistribution_router
 from aserona_agents.api.coordinator_routes import coordinator_router
 from aserona_agents.api.specialized_agent_routes import specialized_router
+from aserona_agents.api.rag_routes import rag_router
 
 logging.basicConfig(
     level=logging.INFO,
@@ -111,6 +112,7 @@ app.include_router(demand_router)
 app.include_router(redistribution_router)
 app.include_router(coordinator_router)
 app.include_router(specialized_router)
+app.include_router(rag_router)
 
 if __name__ == "__main__":
     import uvicorn
