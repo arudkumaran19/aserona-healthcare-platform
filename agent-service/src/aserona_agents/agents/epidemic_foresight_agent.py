@@ -108,7 +108,7 @@ class EpidemicForesightAgent:
                 target_facility_name=target_facility_name,
                 medicine_code=medicine_code,
                 projected_deficit=projection.buffer_deficit_units,
-                regional_depots=regional_depots,
+                donor_depots_data=regional_depots,
             )
             for p in proposals:
                 proposals_payload.append({
