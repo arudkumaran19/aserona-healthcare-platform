@@ -99,7 +99,7 @@ class CapabilityRegistry:
         return cap
 
     def _register_audited_capabilities(self) -> None:
-        """Initializes the 13 platform capabilities evaluated during Phase 1."""
+        """Initializes the platform capabilities evaluated during Phase 1 through Package 06."""
 
         # 1. Inventory & Stock Queries
         self.register(
@@ -357,6 +357,127 @@ class CapabilityRegistry:
                 dependencies=["InputGuard"],
                 timeout_seconds=5.0,
                 max_retries=0,
+                status=CapabilityStatus.OPERATIONAL,
+                version="1.0.0",
+            )
+        )
+
+        # 14. Cold-Chain Compliance Assessment
+        self.register(
+            CapabilityDefinition(
+                id="specialist.cold_chain_compliance",
+                name="Cold-Chain Compliance & Excursion Assessment",
+                description="Evaluate temperature sensor series, calculate Mean Kinetic Temperature (MKT), and determine priority-burn or quarantine disposition.",
+                owner="ColdChainComplianceAgent",
+                supported_intents=["ColdChainAssessment", "ThermalExcursion"],
+                required_fields=["medicine_id", "temperature_readings"],
+                required_permissions=["StoreOfficer", "FacilityManager", "Admin"],
+                classification=CapabilityClassification.READ_ONLY,
+                risk_tier=CapabilityRiskTier.MODERATE_ANALYTICAL,
+                dependencies=["Aserona.Api/InventoryController", "Aserona.Api/ColdChainService"],
+                timeout_seconds=30.0,
+                max_retries=2,
+                status=CapabilityStatus.OPERATIONAL,
+                version="1.0.0",
+            )
+        )
+
+        # 15. Epidemic Surge Foresight
+        self.register(
+            CapabilityDefinition(
+                id="specialist.epidemic_surge",
+                name="Epidemic Surge Demand Foresight",
+                description="SEIR-informed surge projections, R0 transmission velocity analysis, and 14-day proactive safety buffer pre-positioning.",
+                owner="EpidemicForesightAgent",
+                supported_intents=["EpidemicSurge", "SurgeDemandForecast"],
+                required_fields=["region", "disease_indicator"],
+                required_permissions=["FacilityManager", "Admin"],
+                classification=CapabilityClassification.READ_ONLY,
+                risk_tier=CapabilityRiskTier.MODERATE_ANALYTICAL,
+                dependencies=["Aserona.Api/SurveillanceService"],
+                timeout_seconds=45.0,
+                max_retries=2,
+                status=CapabilityStatus.OPERATIONAL,
+                version="1.0.0",
+            )
+        )
+
+        # 16. Product Recall Containment
+        self.register(
+            CapabilityDefinition(
+                id="specialist.recall_containment",
+                name="Serialized Product Recall & Quarantine Containment",
+                description="21 CFR Part 11 compliant instant lot-freezing, reverse logistics, and GTIN-14 blast radius quarantine.",
+                owner="RecallContainmentAgent",
+                supported_intents=["ProductRecall", "BatchQuarantine"],
+                required_fields=["batch_lot", "recall_class"],
+                required_permissions=["Admin"],
+                classification=CapabilityClassification.STATE_CHANGING,
+                risk_tier=CapabilityRiskTier.CRITICAL_PROCUREMENT_COMMITMENT,
+                requires_approval=True,
+                dependencies=["Aserona.Api/RecallService"],
+                timeout_seconds=60.0,
+                max_retries=1,
+                status=CapabilityStatus.OPERATIONAL,
+                version="1.0.0",
+            )
+        )
+
+        # 17. Supplier Risk Intelligence
+        self.register(
+            CapabilityDefinition(
+                id="specialist.supplier_risk_intelligence",
+                name="Dual-Source Supplier Risk Intelligence",
+                description="Evaluate supplier OTIF performance, financial solvency, and dynamic dual-sourcing allocation recommendations.",
+                owner="SupplierRiskIntelligenceAgent",
+                supported_intents=["SupplierRiskAnalysis", "DualSourcing"],
+                required_fields=["supplier_id", "medicine_id"],
+                required_permissions=["SupplierOfficer", "FacilityManager", "Admin"],
+                classification=CapabilityClassification.READ_ONLY,
+                risk_tier=CapabilityRiskTier.MODERATE_ANALYTICAL,
+                dependencies=["Aserona.Api/SupplierRiskService"],
+                timeout_seconds=30.0,
+                max_retries=2,
+                status=CapabilityStatus.OPERATIONAL,
+                version="1.0.0",
+            )
+        )
+
+        # 18. Formulary Logistics & Therapeutic Substitution
+        self.register(
+            CapabilityDefinition(
+                id="specialist.formulary_logistics",
+                name="Formulary Equivalence & Therapeutic Substitution",
+                description="WHO Model List of Essential Medicines (NEML) therapeutic equivalence analysis, ATC level 4 matching, and dosage form conversion.",
+                owner="FormularyLogisticsAgent",
+                supported_intents=["FormularySubstitution", "TherapeuticEquivalence"],
+                required_fields=["medicine_id", "shortage_quantity"],
+                required_permissions=["FacilityManager", "Admin"],
+                classification=CapabilityClassification.READ_ONLY,
+                risk_tier=CapabilityRiskTier.MODERATE_ANALYTICAL,
+                dependencies=["Aserona.Api/FormularyService"],
+                timeout_seconds=25.0,
+                max_retries=2,
+                status=CapabilityStatus.OPERATIONAL,
+                version="1.0.0",
+            )
+        )
+
+        # 19. Eco-Logistics Sustainable Redistribution
+        self.register(
+            CapabilityDefinition(
+                id="specialist.eco_logistics",
+                name="Eco-Logistics Sustainable Redistribution Planning",
+                description="GLEC v3.0 / ISO 14083 carbon footprint evaluation, consolidated milk-run optimization, and green logistics routing.",
+                owner="EcoLogisticsAgent",
+                supported_intents=["EcoRedistribution", "CarbonOptimization"],
+                required_fields=["origin_facility_id", "destination_facility_id", "medicine_id"],
+                required_permissions=["FacilityManager", "Admin"],
+                classification=CapabilityClassification.READ_ONLY,
+                risk_tier=CapabilityRiskTier.MODERATE_ANALYTICAL,
+                dependencies=["Aserona.Api/RoutingService", "GLECFramework"],
+                timeout_seconds=30.0,
+                max_retries=2,
                 status=CapabilityStatus.OPERATIONAL,
                 version="1.0.0",
             )
