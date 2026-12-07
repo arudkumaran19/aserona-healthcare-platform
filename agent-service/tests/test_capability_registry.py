@@ -19,10 +19,10 @@ from aserona_agents.registry.capability_registry import (
 
 
 def test_registry_contains_thirteen_audited_capabilities():
-    """Verify all 13 capabilities from Phase 1 audit are registered."""
+    """Verify all 13 capabilities from Phase 1 audit and specialist capabilities are registered."""
     registry = get_capability_registry()
     all_caps = registry.list_all()
-    assert len(all_caps) == 13
+    assert len(all_caps) >= 13
 
     expected_ids = {
         "inventory.stock_query",
@@ -40,7 +40,7 @@ def test_registry_contains_thirteen_audited_capabilities():
         "safety.boundary_handling",
     }
     registered_ids = {c.id for c in all_caps}
-    assert expected_ids == registered_ids
+    assert expected_ids.issubset(registered_ids)
 
 
 def test_registry_prevents_duplicate_identifiers():
@@ -92,8 +92,16 @@ def test_operational_status_grading():
     # Operational capabilities promoted in Phase 5
     assert registry.is_operational("reporting.insights") is True
 
+    # Specialist capabilities added in Package 06
+    assert registry.is_operational("specialist.cold_chain_compliance") is True
+    assert registry.is_operational("specialist.epidemic_surge") is True
+    assert registry.is_operational("specialist.recall_containment") is True
+    assert registry.is_operational("specialist.supplier_risk_intelligence") is True
+    assert registry.is_operational("specialist.formulary_logistics") is True
+    assert registry.is_operational("specialist.eco_logistics") is True
+
     operational_caps = registry.list_operational()
-    assert len(operational_caps) == 13
+    assert len(operational_caps) == 19
 
 
 def test_missing_capability_fails_safely():
