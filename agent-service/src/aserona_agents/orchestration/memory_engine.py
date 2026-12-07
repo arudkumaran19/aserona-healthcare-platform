@@ -12,6 +12,11 @@ import time
 from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field
 
+from aserona_agents.models.rag_governance_models import RAGDiagnostics, RetrievalFilter
+from aserona_agents.orchestration.governed_rag_engine import (
+    GovernedRAGEngine,
+    get_governed_rag_engine,
+)
 from aserona_agents.orchestration.rag_engine import (
     DocumentMatch,
     FormularyGDPRAGEngine,
@@ -51,14 +56,23 @@ class WorkingMemoryScratchpad(BaseModel):
 class CognitiveMemoryEngine:
     """Manages working scratchpads, incident fact graphs, and institutional memory across conversation turns."""
 
-    def __init__(self, rag_engine: Optional[FormularyGDPRAGEngine] = None):
+    def __init__(
+        self,
+        rag_engine: Optional[FormularyGDPRAGEngine] = None,
+        governed_rag: Optional[GovernedRAGEngine] = None,
+    ):
         self._scratchpads: Dict[str, WorkingMemoryScratchpad] = {}
         self._fact_store: Dict[str, List[IncidentFact]] = {}
         self._rag_engine = rag_engine or get_rag_engine()
+        self._governed_rag = governed_rag or get_governed_rag_engine()
 
     @property
     def rag_engine(self) -> FormularyGDPRAGEngine:
         return self._rag_engine
+
+    @property
+    def governed_rag_engine(self) -> GovernedRAGEngine:
+        return self._governed_rag
 
     def query_institutional_memory(
         self,
@@ -68,6 +82,15 @@ class CognitiveMemoryEngine:
     ) -> List[DocumentMatch]:
         """Queries Tier 3 institutional knowledge base for regulatory and operational guidelines."""
         return self._rag_engine.search(query=query, category=category, top_k=top_k)
+
+    def governed_search(
+        self,
+        query: str,
+        retrieval_filter: RetrievalFilter,
+        top_k: int = 3,
+    ) -> RAGDiagnostics:
+        """Queries governed Tier 3 knowledge base with tenant isolation, CBAC, and prompt defense."""
+        return self._governed_rag.search(query=query, filter=retrieval_filter, top_k=top_k)
 
     def get_or_create_scratchpad(self, session_id: str) -> WorkingMemoryScratchpad:
         if session_id not in self._scratchpads:
