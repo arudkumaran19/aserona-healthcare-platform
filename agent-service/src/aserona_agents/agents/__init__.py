@@ -2,6 +2,7 @@
 
 from aserona_agents.agents.cold_chain_agent import ColdChainAgent, ColdChainAssessment
 from aserona_agents.agents.demand_shortage_agent import DemandShortageAgent
+from aserona_agents.agents.eco_logistics_agent import EcoLogisticsAgent, EcoLogisticsResult
 from aserona_agents.agents.epidemic_foresight_agent import EpidemicForesightAgent, EpidemicForesightBrief
 from aserona_agents.agents.formulary_agent import FormularyAgent, FormularyRecommendation
 from aserona_agents.agents.inventory_agent import InventoryAgent
@@ -21,6 +22,8 @@ __all__ = [
     "ColdChainComplianceAgent",
     "DemandShortageAgent",
     "DualSourcingSplit",
+    "EcoLogisticsAgent",
+    "EcoLogisticsResult",
     "EpidemicForesightAgent",
     "EpidemicForesightBrief",
     "FormularyAgent",
