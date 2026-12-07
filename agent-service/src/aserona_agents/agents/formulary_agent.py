@@ -93,34 +93,36 @@ class FormularyAgent:
                 reasoning=f"No mapped therapeutic generic equivalents found in formulary registry for {medicine_id}.",
             )
 
+        active_ingredient = search_resp.active_ingredient or "UNKNOWN"
+
         options: List[Dict[str, Any]] = []
         for eq in search_resp.candidates:
             options.append({
                 "medicine_code": eq.medicine_code,
                 "brand_name": eq.brand_name,
-                "active_ingredient": eq.active_ingredient,
+                "active_ingredient": active_ingredient,
                 "strength": eq.strength,
                 "dosage_form": eq.dosage_form,
                 "atc_code": eq.atc_code,
-                "neml_listed": eq.neml_listed,
-                "conversion_factor": eq.conversion_factor,
+                "neml_listed": search_resp.neml_listed,
+                "conversion_factor": eq.package_unit_conversion_factor,
             })
 
         conversion_res = None
         first_candidate = search_resp.candidates[0]
         if needed_quantity:
             converted_units = calculate_dosage_form_conversion(
-                needed_units=needed_quantity,
-                conversion_factor=first_candidate.conversion_factor,
+                requested_units=needed_quantity,
+                conversion_factor=first_candidate.package_unit_conversion_factor,
             )
             conversion_res = {
                 "needed_source_units": needed_quantity,
-                "conversion_factor": first_candidate.conversion_factor,
+                "conversion_factor": first_candidate.package_unit_conversion_factor,
                 "target_quantity_needed": converted_units,
             }
 
         deterministic_reasoning = (
-            f"Found {len(options)} therapeutic generic equivalents for active ingredient {first_candidate.active_ingredient} "
+            f"Found {len(options)} therapeutic generic equivalents for active ingredient {active_ingredient} "
             f"under ATC code {search_resp.atc_classification}. Conversion options prepared for Chief Pharmacist review."
         )
 
@@ -130,7 +132,7 @@ class FormularyAgent:
             try:
                 if await self.llm_provider.is_available():
                     prompt = (
-                        f"Formulary mapping for {medicine_id}: Active ingredient {first_candidate.active_ingredient}, "
+                        f"Formulary mapping for {medicine_id}: Active ingredient {active_ingredient}, "
                         f"ATC code {search_resp.atc_classification}. {len(options)} generic alternatives found. "
                         f"Summarize the logistical substitution proposal for hospital store managers."
                     )
@@ -146,7 +148,7 @@ class FormularyAgent:
 
         return FormularyRecommendation(
             origin_medicine_id=medicine_id,
-            active_ingredient=first_candidate.active_ingredient,
+            active_ingredient=active_ingredient,
             atc_code=search_resp.atc_classification or "UNKNOWN",
             candidates_count=len(options),
             candidate_options=options,
