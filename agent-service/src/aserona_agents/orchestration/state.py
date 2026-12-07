@@ -87,3 +87,10 @@ class CoordinatorState(TypedDict, total=False):
     delegation_depth: int
     retry_count: int
     errors: list[str]
+
+    # Package 06 Extensions
+    eco_logistics_result: dict[str, Any] | None
+    active_sub_tasks: list[dict[str, Any]]
+    pareto_alternatives: list[dict[str, Any]] | None
+    hard_constraint_violations: list[str]
+    activity_stream: list[dict[str, Any]]
