@@ -44,6 +44,7 @@ class SupplierRiskEvaluation(BaseModel):
     supplier_id: str = Field(..., description="Evaluated vendor ID")
     supplier_name: str = Field(..., description="Commercial vendor name")
     risk_tier: str = Field(..., description="Risk tier: LOW, MEDIUM, HIGH, INSUFFICIENT_DATA, SECURITY_REFUSAL")
+    composite_risk_score: float = Field(default=0.0, ge=0.0, le=100.0, description="Composite vulnerability score out of 100")
     is_reliable: bool = Field(default=False, description="Whether vendor is deemed reliable for sole-sourcing")
     on_time_delivery_rate: float = Field(default=0.0, ge=0.0, le=1.0, description="Historical OTIF rate")
     fulfillment_rate: float = Field(default=0.0, ge=0.0, le=1.0, description="Historical complete order rate")
@@ -151,10 +152,15 @@ class SupplierRiskAgent:
             except Exception as ex:
                 logger.warning("SupplierRiskAgent LLM call failed (%s); failing over to deterministic output.", ex)
 
+        composite_risk = 75.0 if metrics.risk_tier == "HIGH" else (40.0 if metrics.risk_tier == "MEDIUM" else 15.0)
+        if metrics.otif_rate > 0.0:
+            composite_risk = round((1.0 - metrics.otif_rate) * 100.0, 1)
+
         return SupplierRiskEvaluation(
             supplier_id=metrics.supplier_id,
             supplier_name=metrics.supplier_name,
             risk_tier=metrics.risk_tier,
+            composite_risk_score=composite_risk,
             is_reliable=metrics.is_reliable(),
             on_time_delivery_rate=metrics.on_time_delivery_rate,
             fulfillment_rate=metrics.fulfillment_rate,
