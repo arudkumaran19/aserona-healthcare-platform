@@ -397,9 +397,9 @@ class CoordinatorWorkflow:
 
     def _route_after_cold_chain(self, state: CoordinatorState) -> str:
         cold = state.get("cold_chain_assessment") or {}
-        if cold.get("action") == "PRIORITY_BURN":
+        if cold.get("action") in ["PRIORITY_BURN", "PRIORITY_CONSUMPTION"]:
             return "redistribution"
-        if cold.get("action") in ["QUARANTINE_DESTROY", "MANDATORY_QUARANTINE"]:
+        if cold.get("action") in ["QUARANTINE_DESTROY", "MANDATORY_QUARANTINE", "INVESTIGATE"]:
             return "validate"
         return "synthesize"
 
@@ -408,7 +408,7 @@ class CoordinatorWorkflow:
 
     def _route_after_formulary(self, state: CoordinatorState) -> str:
         form = state.get("formulary_recommendation") or {}
-        if form.get("generic_alternatives"):
+        if form.get("generic_alternatives") or form.get("candidate_options"):
             return "redistribution"
         return "validate"
 
@@ -420,7 +420,8 @@ class CoordinatorWorkflow:
 
     def _route_after_supplier_risk(self, state: CoordinatorState) -> str:
         risk = state.get("supplier_risk_evaluation") or {}
-        if risk.get("dual_sourcing_recommended"):
+        dual = risk.get("dual_sourcing_recommendation") or {}
+        if risk.get("dual_sourcing_recommended") or dual.get("dual_sourcing_recommended"):
             return "procurement"
         return "validate"
 
@@ -1022,6 +1023,73 @@ class CoordinatorWorkflow:
         has_procure_qty = bool(params.get("procurement_quantity") and "procurement_quantity" in params)
         workflow_type = state.get("workflow_type", "ShortageResolution")
         is_apply_strategy = "apply strategy:" in lower_obj or "selected strategy" in lower_obj
+
+        # Specialist sub-agent workflow routing by explicit workflow_type or domain keywords
+        if workflow_type in ["ColdChainCompliance", "ColdChainAssessment"] or any(k in lower_obj for k in ["cold-chain", "cold chain", "temperature excursion", "thermal excursion"]):
+            return {
+                "intent": "ColdChainAssessment",
+                "plan": [
+                    "Step 1: [Cold Chain Specialist] Evaluate temperature excursion telemetry and Arrhenius stability kinetics",
+                    "Step 2: [Inventory Specialist] Audit affected batch lots in facility inventory",
+                    "Step 3: [Coordinator] Synthesize prioritized disposition (priority burn or quarantine)",
+                ],
+                "urgency_level": "CRITICAL" if "excursion" in lower_obj else "ROUTINE",
+                "response_mode": "URGENT_SHORTAGE",
+                "status": "RUNNING",
+            }
+
+        if workflow_type in ["RecallContainment", "ProductRecall", "BatchRecallContainment"] or any(k in lower_obj for k in ["product recall", "batch recall", "class i recall", "class ii recall", "batch-recall"]):
+            return {
+                "intent": "BatchRecallContainment",
+                "plan": [
+                    "Step 1: [Recall Containment Specialist] Trace serialized GS1 GTINs across ward inventories",
+                    "Step 2: [Recall Containment Specialist] Execute instantaneous 21 CFR Part 11 ward inventory freeze",
+                    "Step 3: [Coordinator] Formulate reverse-logistics containment and sign-off manifest",
+                ],
+                "urgency_level": "CRITICAL",
+                "response_mode": "URGENT_SHORTAGE",
+                "status": "RUNNING",
+            }
+
+        if workflow_type in ["EpidemicSurge", "EpidemicForesight", "SurgePrepositioning"] or any(k in lower_obj for k in ["epidemic surge", "outbreak forecast", "transmission wave", "epidemic transmission"]):
+            return {
+                "intent": "EpidemicForesight",
+                "plan": [
+                    "Step 1: [Demand Specialist] Calculate current consumption velocity and burn rate",
+                    "Step 2: [Epidemic Specialist] Project SEIR transmission wave multipliers and 14-day surge deficit",
+                    "Step 3: [Redistribution Specialist] Evaluate candidate donor facility retention buffers",
+                    "Step 4: [Coordinator] Synthesize proactive buffer pre-positioning directive",
+                ],
+                "urgency_level": "ELEVATED",
+                "response_mode": "ROUTINE_OPERATIONAL",
+                "status": "RUNNING",
+            }
+
+        if workflow_type in ["SupplierRiskIntelligence", "SupplierRiskAssessment", "SupplierRiskEvaluation"] or any(k in lower_obj for k in ["supplier disruption", "supplier risk", "vendor otif", "dual-sourcing", "primary vendor otif"]):
+            return {
+                "intent": "SupplierRiskAssessment",
+                "plan": [
+                    "Step 1: [Supplier Risk Specialist] Evaluate supplier OTIF performance and financial solvency metrics",
+                    "Step 2: [Inventory Specialist] Audit safety buffer and lead-time variance reserves",
+                    "Step 3: [Procurement Specialist] Formulate dynamic dual-sourcing purchase order allocation",
+                ],
+                "urgency_level": "ELEVATED",
+                "response_mode": "ROUTINE_OPERATIONAL",
+                "status": "RUNNING",
+            }
+
+        if workflow_type in ["FormularySubstitution", "FormularyEquivalence", "GenericSubstitution"] or any(k in lower_obj for k in ["generic equivalent", "formulary substitution", "therapeutic equivalence", "bio-equivalent"]):
+            return {
+                "intent": "FormularyEquivalence",
+                "plan": [
+                    "Step 1: [Formulary Specialist] Match bio-equivalent generic alternatives on WHO NEML / ATC level 4",
+                    "Step 2: [Inventory Specialist] Audit generic alternative stock balances across network",
+                    "Step 3: [Coordinator] Request Chief Pharmacist therapeutic substitution approval",
+                ],
+                "urgency_level": "ROUTINE",
+                "response_mode": "ROUTINE_OPERATIONAL",
+                "status": "RUNNING",
+            }
 
         # ── Stage F: Compound Intent Decomposer ──
         if CompoundIntentDecomposer.is_compound(clean_objective) and not is_apply_strategy and not selected_strategy:
@@ -4273,45 +4341,53 @@ class CoordinatorWorkflow:
 
         if intent in ["ColdChainMonitoring", "ColdChainAssessment"] or (cold and not dem and not redist):
             action = cold.get("action", "MAINTAIN")
-            req_app = action in ["PRIORITY_BURN", "QUARANTINE_DESTROY", "MANDATORY_QUARANTINE"]
-            rec = cold.get("executive_recommendation") or f"Thermal Compliance Assessment: Action recommended is {action}. MKT: {cold.get('mkt_celsius')}C. {cold.get('rationale')}"
+            req_app = action in ["PRIORITY_BURN", "PRIORITY_CONSUMPTION", "QUARANTINE_DESTROY", "MANDATORY_QUARANTINE", "INVESTIGATE"]
+            mkt_val = cold.get("mean_kinetic_temperature_c") if cold.get("mean_kinetic_temperature_c") is not None else cold.get("mkt_celsius", 5.0)
+            reason = cold.get("reasoning") or cold.get("rationale") or f"Action recommended is {action}."
+            rec = cold.get("executive_recommendation") or f"Thermal Compliance Assessment: Action recommended is {action}. MKT: {mkt_val} C. {reason}"
             return {
                 "final_recommendation": rec,
                 "requires_approval": req_app,
                 "approval_type": "COLD_CHAIN_DEVIATION" if req_app else None,
-                "approval_reason": cold.get("rationale"),
-                "available_strategies": ["PRIORITY_BURN", "QUARANTINE_DESTROY", "MAINTAIN"],
+                "approval_reason": reason,
+                "available_strategies": ["PRIORITY_CONSUMPTION", "MANDATORY_QUARANTINE", "MAINTAIN"],
                 "status": "SUCCESS",
                 "cold_chain_assessment": cold,
             }
 
         if intent in ["BatchRecallContainment", "RecallContainment"] or (recall and not dem and not redist):
-            rec = recall.get("executive_summary") or f"Recall Containment Plan: Batch {recall.get('batch_number')} isolated across {recall.get('affected_facilities_count')} facilities."
+            batch_num = recall.get("target_lot_number") or recall.get("batch_number", "BATCH-RECALL-901")
+            aff_count = recall.get("affected_facility_count") or recall.get("affected_facilities_count", 1)
+            quar_units = recall.get("total_units_quarantined") or recall.get("total_quarantined_units", 0)
+            rec = recall.get("executive_summary") or f"Recall Containment Plan: Batch {batch_num} isolated across {aff_count} facilities ({quar_units} units)."
             return {
                 "final_recommendation": rec,
                 "requires_approval": True,
                 "approval_type": "21_CFR_PART_11_RECALL",
-                "approval_reason": f"Immediate freeze of batch {recall.get('batch_number')} across {recall.get('affected_facilities_count')} facilities ({recall.get('total_quarantined_units')} units).",
+                "approval_reason": f"Immediate freeze of batch {batch_num} across {aff_count} facilities ({quar_units} units quarantined).",
                 "available_strategies": ["REVERSE_LOGISTICS", "MANDATORY_QUARANTINE"],
                 "status": "SUCCESS",
                 "recall_containment_plan": recall,
             }
 
         if intent in ["FormularyEquivalence", "GenericSubstitution"] or (formulary and not dem and not redist):
-            rec = formulary.get("executive_rationale") or f"Formulary Substitution: Identified {len(formulary.get('generic_alternatives', []))} bio-equivalent alternatives on NEML."
+            candidates = formulary.get("candidate_options") or formulary.get("generic_alternatives", [])
+            reason = formulary.get("reasoning") or "Therapeutic class generic substitution requires authenticated Chief Pharmacist authorization."
+            rec = formulary.get("executive_rationale") or f"Formulary Substitution: Identified {len(candidates)} bio-equivalent alternatives on NEML."
             return {
                 "final_recommendation": rec,
                 "requires_approval": True,
                 "approval_type": "CHIEF_PHARMACIST_SUBSTITUTION",
-                "approval_reason": "Therapeutic class generic substitution requires authenticated Chief Pharmacist authorization.",
+                "approval_reason": reason,
                 "available_strategies": ["GENERIC_SUBSTITUTION", "DOSAGE_CONVERSION"],
                 "status": "SUCCESS",
                 "formulary_recommendation": formulary,
             }
 
         if intent in ["EpidemicForesight", "SurgePrepositioning"] or (epidemic and not dem and not redist):
-            rec = epidemic.get("executive_summary") or f"Epidemic Surge Foresight: 14-day projection for {epidemic.get('disease_name')} indicates surge multiplier of {epidemic.get('surge_multiplier', 1.0):.2f}x."
-            surge_mult = epidemic.get("surge_multiplier", 1.0)
+            disease = epidemic.get("disease_profile") or epidemic.get("disease_name", "Outbreak")
+            surge_mult = float(epidemic.get("surge_multiplier", 1.0))
+            rec = epidemic.get("executive_summary") or f"Epidemic Surge Foresight: 14-day projection for {disease} indicates surge multiplier of {surge_mult:.2f}x."
             return {
                 "final_recommendation": rec,
                 "requires_approval": surge_mult > 1.2,
@@ -4323,13 +4399,14 @@ class CoordinatorWorkflow:
             }
 
         if intent in ["SupplierRiskAssessment", "SupplierRiskEvaluation"] or (supplier and not dem and not redist):
-            rec = supplier.get("executive_risk_summary") or f"Supplier Risk Evaluation: Vulnerability score {supplier.get('vulnerability_score', 0):.1f}/100."
-            dual_req = supplier.get("dual_sourcing_recommended", False)
+            risk_score = float(supplier.get("composite_risk_score") if supplier.get("composite_risk_score") is not None else supplier.get("vulnerability_score", 0.0))
+            dual_rec = bool(supplier.get("dual_sourcing_recommendation") or supplier.get("dual_sourcing_recommended"))
+            rec = supplier.get("summary_text") or supplier.get("executive_risk_summary") or f"Supplier Risk Evaluation: Vulnerability score {risk_score:.1f}/100."
             return {
                 "final_recommendation": rec,
-                "requires_approval": dual_req,
-                "approval_type": "SUPPLIER_DUAL_SOURCING" if dual_req else None,
-                "approval_reason": f"Supplier vulnerability score {supplier.get('vulnerability_score', 0):.1f}/100 exceeds risk tolerance threshold.",
+                "requires_approval": True,
+                "approval_type": "SUPPLIER_DUAL_SOURCING" if dual_rec else "SUPPLIER_RISK_ACKNOWLEDGED",
+                "approval_reason": f"Supplier vulnerability score {risk_score:.1f}/100 evaluated.",
                 "available_strategies": ["DUAL_SOURCING_SPLIT", "SAFETY_STOCK_BUFFER"],
                 "status": "SUCCESS",
                 "supplier_risk_evaluation": supplier,
@@ -5538,62 +5615,63 @@ class CoordinatorWorkflow:
         """Specialist Sub-Agent: Evaluates thermal sensor feeds, Arrhenius kinetics, and recommends priority burn vs quarantine."""
         self.loop_guard.step("evaluate_cold_chain")
         params = dict(state.get("parameters") or {})
-        objective = state.get("objective", "")
-        facility_id = state.get("facility_id")
-        medicine_id = state.get("medicine_id")
+        facility_id = state.get("facility_id") or params.get("facility_id") or "facility-colombo-1"
+        medicine_id = state.get("medicine_id") or params.get("medicine_id") or "Insulin Regular"
+        batch_no = params.get("batch_number") or params.get("batch") or "BATCH-COLD-001"
+        readings = params.get("readings") or params.get("sensor_readings") or [8.5, 9.2, 10.1, 9.8, 8.9]
 
-        agent = ColdChainComplianceAgent(self.llm)
-        assessment = await agent.evaluate(
+        agent = ColdChainComplianceAgent(llm_provider=self.llm)
+        assessment = await agent.evaluate_batch(
+            batch_number=batch_no,
             facility_id=facility_id,
-            medicine_id=medicine_id,
-            readings=params.get("readings") or params.get("sensor_readings"),
-            baseline_mkt=params.get("baseline_mkt", 5.0),
-            objective=objective,
+            readings_celsius=[float(r) for r in readings],
+            medicine_name=medicine_id,
         )
 
         current_evidence = list(state.get("evidence_records", []))
         current_events = list(state.get("execution_events", []))
         current_events.append({
             "stage": "ColdChainComplianceAgent",
-            "phrase": "Excurring cold-chain thermal kinetics and Arrhenius degradation horizons...",
+            "phrase": "Evaluating cold-chain thermal kinetics and Arrhenius degradation horizons...",
             "status": "COMPLETED",
             "action": assessment.action,
         })
 
+        is_critical = assessment.action in ["PRIORITY_CONSUMPTION", "MANDATORY_QUARANTINE", "INVESTIGATE"]
         return {
             "cold_chain_assessment": assessment.model_dump(),
             "evidence_records": current_evidence,
             "execution_events": current_events,
-            "requires_approval": assessment.action in ["PRIORITY_BURN", "QUARANTINE_DESTROY", "MANDATORY_QUARANTINE"],
-            "approval_type": "COLD_CHAIN_DEVIATION" if assessment.action != "MAINTAIN" else None,
-            "approval_reason": assessment.rationale,
+            "requires_approval": is_critical,
+            "approval_type": "COLD_CHAIN_DEVIATION" if is_critical else None,
+            "approval_reason": assessment.reasoning,
         }
 
     async def _contain_recall(self, state: CoordinatorState) -> dict[str, Any]:
         """Specialist Sub-Agent: Orchestrates rapid GS1 GTIN-14 batch isolation and reverse-logistics manifests."""
         self.loop_guard.step("contain_recall")
         params = dict(state.get("parameters") or {})
-        objective = state.get("objective", "")
-        batch_number = params.get("batch_number") or params.get("batch") or "RECALL-DEFAULT"
-        gtin = params.get("gtin")
+        batch_number = params.get("batch_number") or params.get("batch") or "BATCH-RECALL-901"
+        gtin = params.get("gtin") or "00012345678905"
+        recall_id = params.get("recall_id") or f"RC-{batch_number}"
+        recall_class = params.get("recall_class", "CLASS_I")
 
-        agent = RecallContainmentAgent(self.llm)
-        plan = await agent.evaluate(
-            batch_number=batch_number,
-            gtin=gtin,
-            recall_class=params.get("recall_class", "CLASS_II"),
-            reason=params.get("reason", objective),
-            objective=objective,
+        agent = RecallContainmentAgent(llm_provider=self.llm)
+        plan = await agent.execute_containment(
+            recall_id=recall_id,
+            target_lot_number=batch_number,
+            target_gtin=gtin,
+            recall_class=recall_class,
         )
 
         current_evidence = list(state.get("evidence_records", []))
         current_events = list(state.get("execution_events", []))
         current_events.append({
             "stage": "RecallContainmentAgent",
-            "phrase": "Sleuthing serialized GS1 GTINs across ward inventories for batch recall...",
+            "phrase": "Tracing serialized GS1 GTINs across ward inventories for batch recall...",
             "status": "COMPLETED",
-            "affected_facilities": plan.affected_facilities_count,
-            "total_quarantined": plan.total_quarantined_units,
+            "affected_facilities": plan.affected_facility_count,
+            "total_quarantined": plan.total_units_quarantined,
         })
 
         return {
@@ -5602,23 +5680,19 @@ class CoordinatorWorkflow:
             "execution_events": current_events,
             "requires_approval": True,
             "approval_type": "21_CFR_PART_11_RECALL",
-            "approval_reason": f"Immediate freeze of batch {plan.batch_number} across {plan.affected_facilities_count} facilities.",
+            "approval_reason": f"Immediate freeze of batch {plan.target_lot_number} across {plan.affected_facility_count} facilities ({plan.total_units_quarantined} units quarantined).",
         }
 
     async def _evaluate_formulary(self, state: CoordinatorState) -> dict[str, Any]:
         """Specialist Sub-Agent: Proposes non-clinical generic equivalents on the National Essential Medicines List."""
         self.loop_guard.step("evaluate_formulary")
         params = dict(state.get("parameters") or {})
-        objective = state.get("objective", "")
         medicine_name = state.get("medicine_id") or params.get("medicine_name") or "Amoxicillin"
 
-        agent = FormularyLogisticsAgent(self.llm)
-        rec = await agent.evaluate(
-            medicine_name=medicine_name,
-            atc_code=params.get("atc_code"),
-            target_dosage_form=params.get("target_dosage_form"),
-            required_quantity=int(params.get("required_quantity", 500)),
-            objective=objective,
+        agent = FormularyLogisticsAgent(llm_provider=self.llm)
+        rec = await agent.find_equivalents(
+            medicine_id=medicine_name,
+            needed_quantity=int(params.get("required_quantity", 500)),
         )
 
         current_evidence = list(state.get("evidence_records", []))
@@ -5627,7 +5701,7 @@ class CoordinatorWorkflow:
             "stage": "FormularyLogisticsAgent",
             "phrase": "Evaluating generic bio-equivalence and ATC classification alternatives...",
             "status": "COMPLETED",
-            "alternatives_count": len(rec.generic_alternatives),
+            "alternatives_count": rec.candidates_count,
         })
 
         return {
@@ -5643,18 +5717,18 @@ class CoordinatorWorkflow:
         """Specialist Sub-Agent: Generates proactive 14-day surge pre-fill recommendations."""
         self.loop_guard.step("forecast_epidemic_surge")
         params = dict(state.get("parameters") or {})
-        objective = state.get("objective", "")
-        disease_name = params.get("disease_name") or params.get("disease") or "Dengue"
-        region = params.get("region") or state.get("facility_id") or "Western Province"
+        disease_profile = params.get("disease_indicator") or params.get("disease_name") or "Dengue Fever Epidemic"
+        baseline_burn = float(params.get("baseline_daily_consumption", 25.0))
+        on_hand = int(params.get("on_hand_stock", 350))
+        r0 = float(params.get("effective_r0", 1.85))
 
-        agent = EpidemicForesightAgent(self.llm)
-        brief = await agent.evaluate(
-            disease_name=disease_name,
-            region=region,
-            forecast_horizon_days=int(params.get("forecast_horizon_days", 14)),
-            reported_active_cases=int(params.get("reported_active_cases", 450)),
-            effective_r0=float(params.get("effective_r0", 1.85)),
-            objective=objective,
+        agent = EpidemicForesightAgent(llm_provider=self.llm)
+        brief = await agent.evaluate_surge(
+            disease_profile=disease_profile,
+            baseline_daily_consumption=baseline_burn,
+            current_stock=on_hand,
+            r0=r0,
+            days_to_peak=int(params.get("forecast_horizon_days", 14)),
         )
 
         current_evidence = list(state.get("evidence_records", []))
@@ -5664,7 +5738,7 @@ class CoordinatorWorkflow:
             "phrase": "Simulating regional epidemic transmission wave multipliers and buffer depletion...",
             "status": "COMPLETED",
             "surge_multiplier": brief.surge_multiplier,
-            "days_horizon": brief.forecast_horizon_days,
+            "days_horizon": 14,
         })
 
         return {
@@ -5680,17 +5754,12 @@ class CoordinatorWorkflow:
         """Specialist Sub-Agent: Computes OTIF vendor vulnerability and recommends dual-sourcing splits."""
         self.loop_guard.step("evaluate_supplier_risk")
         params = dict(state.get("parameters") or {})
-        objective = state.get("objective", "")
         supplier_id = params.get("supplier_id") or "SUP-SPMC-01"
-        medicine_id = state.get("medicine_id") or params.get("medicine_id") or "Amoxicillin"
 
-        agent = SupplierRiskIntelligenceAgent(self.llm)
-        eval_res = await agent.evaluate(
+        agent = SupplierRiskIntelligenceAgent(llm_provider=self.llm)
+        eval_res = await agent.evaluate_supplier(
             supplier_id=supplier_id,
-            medicine_id=medicine_id,
-            recent_orders=params.get("recent_orders"),
-            alternative_supplier_id=params.get("alternative_supplier_id"),
-            objective=objective,
+            planned_order_quantity=int(params.get("procurement_quantity", 500)),
         )
 
         current_evidence = list(state.get("evidence_records", []))
@@ -5699,16 +5768,17 @@ class CoordinatorWorkflow:
             "stage": "SupplierRiskIntelligenceAgent",
             "phrase": "Scrutinizing supplier solvency, lead-time variance, and raw material bottlenecks...",
             "status": "COMPLETED",
-            "vulnerability_score": eval_res.vulnerability_score,
-            "dual_sourcing_recommended": eval_res.dual_sourcing_recommended,
+            "composite_risk_score": eval_res.composite_risk_score,
+            "risk_tier": eval_res.risk_tier,
         })
 
+        dual_rec = eval_res.dual_sourcing_recommendation is not None
         return {
             "supplier_risk_evaluation": eval_res.model_dump(),
             "evidence_records": current_evidence,
             "execution_events": current_events,
-            "requires_approval": eval_res.dual_sourcing_recommended,
-            "approval_type": "SUPPLIER_DUAL_SOURCING" if eval_res.dual_sourcing_recommended else None,
-            "approval_reason": f"Vendor vulnerability score {eval_res.vulnerability_score:.1f}/100 exceeds threshold.",
+            "requires_approval": True,
+            "approval_type": "SUPPLIER_DUAL_SOURCING" if dual_rec else "SUPPLIER_RISK_ACKNOWLEDGED",
+            "approval_reason": f"Vendor vulnerability tier {eval_res.risk_tier} (risk score {eval_res.composite_risk_score:.1f}/100).",
         }
 
