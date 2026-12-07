@@ -1,5 +1,10 @@
-"""Aserona Capability Registry package."""
+"""Aserona Capability and Agent Registry package."""
 
+from aserona_agents.registry.agent_registry import (
+    AgentDefinition,
+    AgentRegistry,
+    get_agent_registry,
+)
 from aserona_agents.registry.capability_models import (
     CapabilityClassification,
     CapabilityDefinition,
@@ -12,10 +17,13 @@ from aserona_agents.registry.capability_registry import (
 )
 
 __all__ = [
+    "AgentDefinition",
+    "AgentRegistry",
     "CapabilityClassification",
     "CapabilityDefinition",
     "CapabilityRiskTier",
     "CapabilityStatus",
     "CapabilityRegistry",
+    "get_agent_registry",
     "get_capability_registry",
 ]
