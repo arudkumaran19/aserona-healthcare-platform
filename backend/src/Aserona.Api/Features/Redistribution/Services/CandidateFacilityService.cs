@@ -89,7 +89,7 @@ public class CandidateFacilityService : ICandidateFacilityService
                 }
 
                 var minStock = ib.Medicine?.MinimumStockLevel ?? 0;
-                var availableSurplus = ib.QuantityOnHand - minStock - ib.QuantityReserved;
+                var availableSurplus = Math.Max(0, ib.QuantityOnHand - ib.QuantityReserved - ib.QuantityQuarantined) - minStock;
 
                 // Must have strictly positive surplus
                 if (availableSurplus <= 0)
