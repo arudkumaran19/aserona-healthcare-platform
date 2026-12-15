@@ -313,6 +313,12 @@ export const TransferDetail: React.FC = () => {
   const currentStepIndex = STATUS_PIPELINE.indexOf(transfer.status);
   // Manager Approve/Reject in React only when Proposed per ADR and workflow specification
   const isAwaitingApproval = transfer.status === 'Proposed';
+  const isInitiator = Boolean(
+    user?.userId &&
+      ((transfer as unknown as Record<string, unknown>).requestedByUserId === user.userId ||
+        (transfer as unknown as Record<string, unknown>).createdByUserId === user.userId ||
+        (transfer as unknown as Record<string, unknown>).initiatorId === user.userId)
+  );
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -323,13 +329,13 @@ export const TransferDetail: React.FC = () => {
         ]}
       />
       {/* Top Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
           <button
-            onClick={() => navigate('/')}
+            onClick={() => navigate('/transfers')}
             className="btn btn-secondary"
             style={{ padding: '8px' }}
-            title="Back to Dashboard"
+            title="Back to Redistribution Transfers"
           >
             <ArrowLeft size={18} />
           </button>
@@ -372,7 +378,7 @@ export const TransferDetail: React.FC = () => {
         </div>
 
         {/* Action Buttons */}
-        <div style={{ display: 'flex', gap: '10px' }}>
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
           <button
             onClick={() => navigate(`/transfers/${transfer.id}/candidates`)}
             className="btn btn-secondary"
@@ -483,38 +489,59 @@ export const TransferDetail: React.FC = () => {
             </div>
           )}
 
-          {/* Approvable states: ONLY when status is Requested (or linked workflow run is WaitingForApproval), never Draft or Proposed */}
+          {/* Approvable states: ONLY when status is Proposed, respecting separation of duties */}
           {isAwaitingApproval && (
-            <>
-              <button
-                onClick={handleRejectWorkflow}
-                className="btn btn-danger"
-                disabled={actionLoading}
+            isInitiator ? (
+              <span
                 style={{
-                  color: '#ffffff',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '8px 14px',
+                  borderRadius: 'var(--radius-sm)',
+                  backgroundColor: 'rgba(245, 158, 11, 0.12)',
+                  border: '1px solid rgba(245, 158, 11, 0.35)',
+                  color: '#b45309',
+                  fontSize: '0.85rem',
                   fontWeight: 600,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
                 }}
+                title="Separation-of-duties policy prohibits the initiator from approving their own transfer."
               >
-                <XCircle size={16} color="#ffffff" />
-                Reject Plan
-              </button>
-              <button
-                onClick={handleApproveWorkflow}
-                className="btn btn-primary"
-                disabled={actionLoading}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                }}
-              >
-                <CheckCircle size={16} />
-                Approve Transfer Plan
-              </button>
-            </>
+                <ShieldCheck size={15} />
+                Pending Dual Signer
+              </span>
+            ) : (
+              <>
+                <button
+                  onClick={handleRejectWorkflow}
+                  className="btn btn-danger"
+                  disabled={actionLoading}
+                  style={{
+                    color: '#ffffff',
+                    fontWeight: 600,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                  }}
+                >
+                  <XCircle size={16} color="#ffffff" />
+                  Reject Plan
+                </button>
+                <button
+                  onClick={handleApproveWorkflow}
+                  className="btn btn-primary"
+                  disabled={actionLoading}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                  }}
+                >
+                  <CheckCircle size={16} />
+                  Approve Transfer Plan
+                </button>
+              </>
+            )
           )}
 
           {transfer.status === 'Approved' && (
@@ -536,9 +563,18 @@ export const TransferDetail: React.FC = () => {
           )}
 
           {transfer.status === 'InTransit' && (
-            <button onClick={handleReceiveTransfer} className="btn btn-primary" disabled={actionLoading}>
-              Acknowledge Receipt
-            </button>
+            <>
+              <button onClick={handleReceiveTransfer} className="btn btn-primary" disabled={actionLoading}>
+                Acknowledge Receipt
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/inventory/receive')}
+                className="btn btn-secondary"
+              >
+                Verify Physical Dock Receipt
+              </button>
+            </>
           )}
         </div>
       </div>
