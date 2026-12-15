@@ -38,9 +38,10 @@ export interface PurchaseOrder {
   id: string;
   supplierId: string;
   facilityId: string;
-  status: string; // "Draft" | "PendingApproval" | "Approved" | "Rejected" | "RevisionRequired"
+  status: string; // "Draft" | "PendingApproval" | "Approved" | "Rejected" | "RevisionRequired" | "Received"
   requestedAt: string;
   approvedAt?: string | null;
+  receivedAt?: string | null;
   approvedById?: string | null;
   rejectionReason?: string | null;
   revisionReason?: string | null;
@@ -126,6 +127,49 @@ export interface Delivery {
   updatedAt: string;
 }
 
+export interface SupplierPerformance {
+  supplierId: string;
+  supplierName: string;
+  statedLeadTimeDays: number;
+  totalOrders: number;
+  completedDeliveries: number;
+  onTimeDeliveries: number;
+  onTimeDeliveryRate: number;
+  averageLeadTimeDays: number;
+  leadTimeVarianceDays: number;
+  fulfillmentRate: number;
+  cancelledOrders: number;
+  riskTier: "LOW" | "MEDIUM" | "HIGH" | "INSUFFICIENT_DATA" | string;
+  dataQualityCaveats: string[];
+  lastOrderDateUtc?: string | null;
+  calculatedAtUtc: string;
+}
+
+export interface ReplenishmentRequest {
+  id: string;
+  sourceTransferId?: string | null;
+  sourceTransferNumber?: string | null;
+  facilityId: string;
+  facilityName?: string | null;
+  medicineId: string;
+  medicineName?: string | null;
+  requestedQuantity: number;
+  reason: string;
+  priority: string;
+  createdByUserId: string;
+  createdAt: string;
+  status: string;
+  purchaseOrderId?: string | null;
+  purchaseOrderNumber?: string | null;
+}
+
+export interface CreatePoFromReplenishmentRequest {
+  supplierId?: string;
+  expectedDeliveryDate?: string;
+  unitPrice?: number;
+  notes?: string;
+}
+
 export const procurementApi = {
   // ── Suppliers ─────────────────────────────────────────────────────────────
   async getSuppliers(search?: string, isActive?: boolean): Promise<SupplierItem[]> {
@@ -140,13 +184,17 @@ export const procurementApi = {
     return apiRequest<SupplierItem>(`/api/suppliers/${id}`);
   },
 
+  async getSupplierPerformance(id: string): Promise<SupplierPerformance> {
+    return apiRequest<SupplierPerformance>(`/api/suppliers/${id}/performance`);
+  },
+
   async createSupplier(request: SupplierRequest): Promise<SupplierItem> {
     const payload = {
       name: request.name?.trim() || "",
-      contactPerson: (request.contactPerson || "Primary Representative").trim(),
-      email: (request.email || request.contactEmail || "supplier@aserona.com").trim(),
-      phone: (request.phone || request.contactPhone || "+1-555-0100").trim(),
-      address: (request.address || "Main Medical Distribution Center").trim(),
+      contactPerson: (request.contactPerson || "").trim(),
+      email: (request.email || request.contactEmail || "").trim(),
+      phone: (request.phone || request.contactPhone || "").trim(),
+      address: (request.address || "").trim(),
       leadTimeDays: request.leadTimeDays ?? 5,
       isActive: request.isActive ?? true,
     };
@@ -159,10 +207,10 @@ export const procurementApi = {
   async updateSupplier(id: string, request: SupplierRequest): Promise<SupplierItem> {
     const payload = {
       name: request.name?.trim() || "",
-      contactPerson: (request.contactPerson || "Primary Representative").trim(),
-      email: (request.email || request.contactEmail || "supplier@aserona.com").trim(),
-      phone: (request.phone || request.contactPhone || "+1-555-0100").trim(),
-      address: (request.address || "Main Medical Distribution Center").trim(),
+      contactPerson: (request.contactPerson || "").trim(),
+      email: (request.email || request.contactEmail || "").trim(),
+      phone: (request.phone || request.contactPhone || "").trim(),
+      address: (request.address || "").trim(),
       leadTimeDays: request.leadTimeDays ?? 5,
       isActive: request.isActive ?? true,
     };
@@ -170,6 +218,34 @@ export const procurementApi = {
       method: "PUT",
       body: JSON.stringify(payload),
     });
+  },
+
+  // ── Replenishment Requests ────────────────────────────────────────────────
+  async getReplenishmentRequests(status?: string): Promise<ReplenishmentRequest[]> {
+    const query = status ? `?status=${encodeURIComponent(status)}` : "";
+    const res = await apiRequest<ReplenishmentRequest[] | { data?: ReplenishmentRequest[] }>(
+      `/api/procurement/replenishment-requests${query}`
+    );
+    return Array.isArray(res) ? res : res?.data ?? [];
+  },
+
+  async createPoFromReplenishment(
+    id: string,
+    request: CreatePoFromReplenishmentRequest
+  ): Promise<{ purchaseOrderId: string; supplierId: string; status: string; replenishmentRequestId: string; replenishmentStatus: string }> {
+    const res = await apiRequest<{
+      data?: { purchaseOrderId: string; supplierId: string; status: string; replenishmentRequestId: string; replenishmentStatus: string };
+      purchaseOrderId?: string;
+      supplierId?: string;
+      status?: string;
+      replenishmentRequestId?: string;
+      replenishmentStatus?: string;
+    }>(`/api/procurement/replenishment-requests/${id}/create-po`, {
+      method: "POST",
+      body: JSON.stringify(request),
+    });
+    if (res && "data" in res && res.data) return res.data;
+    return res as { purchaseOrderId: string; supplierId: string; status: string; replenishmentRequestId: string; replenishmentStatus: string };
   },
 
   // ── Purchase Orders ───────────────────────────────────────────────────────
