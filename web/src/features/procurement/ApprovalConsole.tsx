@@ -90,7 +90,7 @@ export function ApprovalConsole() {
       )
     );
     if (isInitiator) {
-      setActionError("Self-approval restricted: An operation initiator cannot authorize their own requisition under 21 CFR Part 11 separation of duties.");
+      setActionError("Self-approval restricted: An operation initiator cannot authorize their own requisition under institutional separation-of-duties policy.");
       return;
     }
 
@@ -409,10 +409,10 @@ export function ApprovalConsole() {
                     <td className={styles.td}>
                       <code>PO-{order.id.slice(0, 8)}</code>
                     </td>
-                    <td className={styles.td} style={{ whiteSpace: "nowrap" }}>
-                      <strong>{order.items?.length ?? 0} item(s)</strong> • {totalQuantity} units
+                    <td className={styles.td} style={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
+                      <strong>{order.items?.length ?? 0} item(s)</strong> • {totalQuantity.toLocaleString()} units
                     </td>
-                    <td className={styles.td} style={{ whiteSpace: "nowrap" }}>
+                    <td className={styles.td} style={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
                       <strong style={{ color: "#0f172a" }}>${totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</strong>
                     </td>
                     <td className={styles.td} style={{ whiteSpace: "nowrap" }}>{new Date(order.requestedAt).toLocaleDateString()}</td>
@@ -449,7 +449,7 @@ export function ApprovalConsole() {
                         ) ? (
                           <span
                             className={styles.badgeWarning}
-                            title="Under 21 CFR Part 11 separation-of-duties compliance, the operation initiator cannot authorize their own requisition."
+                            title="Under separation-of-duties policy, the operation initiator cannot authorize their own requisition."
                             style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "0.75rem", padding: "4px 8px" }}
                           >
                             <ShieldCheck size={12} /> Pending Dual Signer
