@@ -32,6 +32,7 @@
   background: var(--bg-white);
   padding-top: 72px; /* Fixed navbar height offset */
   min-height: 100vh;
+  overflow-x: clip;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -44,6 +45,12 @@
   margin: 0 auto;
   padding: 0 1.5rem;
   box-sizing: border-box;
+}
+
+@media (max-width: 390px) {
+  .container {
+    padding: 0 1rem;
+  }
 }
 
 /* ── Section Base Styles ────────────────────────────────────── */
@@ -886,9 +893,8 @@
 
 .workflowNote {
   margin-top: 2.5rem;
-  background: #ffffff;
-  border: 1px solid var(--border-subtle);
-  border-left: 3px solid var(--teal);
+  background: var(--teal-subtle);
+  border: 1px solid #ccfbf1;
   border-radius: 6px;
   padding: 1rem 1.5rem;
   font-size: 0.875rem;
