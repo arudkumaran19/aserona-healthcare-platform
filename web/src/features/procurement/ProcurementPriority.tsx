@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { ProcurementAgentPanel } from "./ProcurementAgentPanel";
@@ -6,12 +6,13 @@ import {
   procurementApi,
   type SupplierItem,
   type ValidateProcurementResponse,
+  type ReplenishmentRequest,
 } from "../../services/procurementApi";
 import { apiRequest } from "../../services/apiClient";
 import { PageHeader, KPICard } from "../../components/ui";
+import { DataTablePrimitive, type ColumnDef } from "../../components/ui/DataTablePrimitive";
 import styles from "./ProcurementPages.module.css";
 import {
-  Sparkles,
   ShieldCheck,
   AlertTriangle,
   CheckCircle2,
@@ -21,6 +22,8 @@ import {
   X,
   Building2,
   Pill,
+  ClipboardList,
+  Search,
 } from "lucide-react";
 
 interface InventoryMedicineItem {
@@ -48,11 +51,17 @@ export function ProcurementPriority() {
   const [medicines, setMedicines] = useState<InventoryMedicineItem[]>([]);
   const [suppliers, setSuppliers] = useState<SupplierItem[]>([]);
   const [facilities, setFacilities] = useState<FacilityOption[]>([]);
+  const [replenishments, setReplenishments] = useState<ReplenishmentRequest[]>([]);
   const [selectedFacilityId, setSelectedFacilityId] = useState<string>("");
   const [selectedSupplierId, setSelectedSupplierId] = useState<string>("");
+  const [searchQuery, setSearchQuery] = useState<string>("");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  // Duplicate submission prevention locks
+  const [submittingMedId, setSubmittingMedId] = useState<string | null>(null);
+  const [submittingReqId, setSubmittingReqId] = useState<string | null>(null);
 
   // Policy validation test state
   const [validationResult, setValidationResult] = useState<ValidateProcurementResponse | null>(null);
@@ -67,10 +76,11 @@ export function ProcurementPriority() {
     setIsLoading(true);
     setError(null);
     try {
-      const [medList, supList, facList] = await Promise.all([
+      const [medList, supList, facList, reqList] = await Promise.all([
         apiRequest<InventoryMedicineItem[]>("/api/medicines"),
         procurementApi.getSuppliers(undefined, true),
         apiRequest<FacilityOption[]>("/api/facilities"),
+        procurementApi.getReplenishmentRequests().catch(() => [] as ReplenishmentRequest[]),
       ]);
       const validFacilities = Array.isArray(facList)
         ? facList.filter((f) => f && f.id && f.isActive !== false)
@@ -78,6 +88,7 @@ export function ProcurementPriority() {
       setMedicines(medList || []);
       setSuppliers(supList || []);
       setFacilities(validFacilities);
+      setReplenishments(Array.isArray(reqList) ? reqList : []);
       if (validFacilities.length > 0 && (!selectedFacilityId || !validFacilities.some((f) => f.id === selectedFacilityId))) {
         setSelectedFacilityId(validFacilities[0].id);
       }
@@ -136,6 +147,7 @@ export function ProcurementPriority() {
   }
 
   async function handleFastReplenish(med: InventoryMedicineItem) {
+    if (submittingMedId) return;
     const facilityId = selectedFacilityId || facilities[0]?.id;
     const supplierId = selectedSupplierId || suppliers[0]?.id;
     const qty = getReplenishmentQuantity(med);
@@ -150,6 +162,7 @@ export function ProcurementPriority() {
       return;
     }
 
+    setSubmittingMedId(med.id);
     setError(null);
     try {
       const order = await procurementApi.createPurchaseOrder({
@@ -182,8 +195,135 @@ export function ProcurementPriority() {
       );
     } catch (e) {
       setError(e instanceof Error ? e.message : "Requisition creation failed. Please try again.");
+    } finally {
+      setSubmittingMedId(null);
     }
   }
+
+  async function handleConvertReplenishmentToPo(req: ReplenishmentRequest) {
+    if (submittingReqId) return;
+    const supplierId = selectedSupplierId || suppliers[0]?.id;
+    if (!supplierId) {
+      setError("Select an active supplier before generating a draft purchase order.");
+      return;
+    }
+    setSubmittingReqId(req.id);
+    setError(null);
+    try {
+      const result = await procurementApi.createPoFromReplenishment(req.id, {
+        supplierId,
+      });
+      setSuccessMessage(
+        `Draft PO-${result.purchaseOrderId.slice(0, 8)} created from replenishment request (${req.medicineName ?? "Medicine"} × ${req.requestedQuantity}). Review and submit it in Purchase Orders.`
+      );
+      void queryClient.invalidateQueries({ queryKey: ["purchase-orders"] });
+      void loadData();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to create draft purchase order from replenishment request.");
+    } finally {
+      setSubmittingReqId(null);
+    }
+  }
+
+  const openReplenishments = useMemo(
+    () => replenishments.filter((r) => r.status !== "PO_CREATED" && !r.purchaseOrderId),
+    [replenishments]
+  );
+
+  const filteredMedicines = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return medicines;
+    return medicines.filter(
+      (m) =>
+        m.name.toLowerCase().includes(q) ||
+        m.code.toLowerCase().includes(q)
+    );
+  }, [medicines, searchQuery]);
+
+  const medicineColumns: ColumnDef<InventoryMedicineItem>[] = [
+    {
+      key: "name",
+      header: "Medicine",
+      sortable: true,
+      render: (m) => <strong>{m.name}</strong>,
+    },
+    {
+      key: "code",
+      header: "Code & Unit",
+      sortable: true,
+      render: (m) => (
+        <span>
+          <code>{m.code}</code>
+          <span style={{ marginLeft: 8, fontSize: "0.75rem", color: "#64748b", background: "#f1f5f9", padding: "2px 6px", borderRadius: 4 }}>
+            {m.unit ?? "units"}
+          </span>
+        </span>
+      ),
+    },
+    {
+      key: "minimumStockLevel",
+      header: "Policy Safety Level",
+      align: "right",
+      isNumeric: true,
+      sortable: true,
+      render: (m) => (
+        <span style={{ fontSize: "0.8125rem", color: "#0f766e", fontWeight: 600 }}>
+          Min {m.minimumStockLevel ?? m.minimumStock ?? 100} {m.unit ?? "units"}
+        </span>
+      ),
+    },
+    {
+      key: "unitPrice",
+      header: "Unit Cost",
+      align: "right",
+      isNumeric: true,
+      sortable: true,
+      render: (m) => (
+        <strong style={{ color: "#0f172a" }}>
+          ${(m.unitPrice || 12.5).toFixed(2)}
+        </strong>
+      ),
+    },
+    {
+      key: "policyCheck",
+      header: "Policy Pre-Check",
+      render: (m) => {
+        const replenishQty = getReplenishmentQuantity(m);
+        const unitStr = m.unit ?? "units";
+        return (
+          <button
+            type="button"
+            className={styles.actionBtnSecondary}
+            disabled={isValidating}
+            onClick={() => void handleTestValidation(m)}
+            title={`Test policy compliance for ${replenishQty} ${unitStr}`}
+          >
+            <ShieldCheck size={13} /> Check Policy ({replenishQty})
+          </button>
+        );
+      },
+    },
+    {
+      key: "action",
+      header: "Procurement Action",
+      render: (m) => {
+        const replenishQty = getReplenishmentQuantity(m);
+        const unitStr = m.unit ?? "units";
+        const isRowSubmitting = submittingMedId === m.id;
+        return (
+          <button
+            type="button"
+            className={styles.actionBtnPrimary}
+            disabled={Boolean(submittingMedId)}
+            onClick={() => void handleFastReplenish(m)}
+            title={`Create & submit purchase requisition for ${replenishQty} ${unitStr}`}
+          >
+            <Plus size={13} /> {isRowSubmitting ? "Submitting…" : `Replenish (${replenishQty} ${unitStr})`}
+          </button>
+        );
+      },
+    },
+  ];
 
   return (
     <div className="page-container">
@@ -224,12 +364,12 @@ export function ProcurementPriority() {
           accent="#7c3aed"
         />
         <KPICard
-          label="AI Policy Gating"
-          value="Active"
-          context="Institutional compliance engine"
-          icon={<Sparkles size={20} />}
-          accent="#16a34a"
-          variant="success"
+          label="Open Requisitions"
+          value={isLoading ? "…" : openReplenishments.length}
+          context="Awaiting draft PO conversion"
+          icon={<ClipboardList size={20} />}
+          accent="#d97706"
+          variant={openReplenishments.length > 0 ? "warning" : "default"}
         />
       </div>
 
@@ -380,78 +520,92 @@ export function ProcurementPriority() {
         </div>
       </div>
 
-      {/* Priorities Table */}
-      <div className={styles.tableWrap}>
-        {isLoading ? (
-          <div className={styles.emptyState}>
-            <div className="spinner mb-2" style={{ margin: "0 auto" }} />
-            <p>Evaluating clinical inventory balances and medicine-specific policy rules…</p>
+      {/* Open Replenishment Requests from Facilities / Transfers */}
+      {openReplenishments.length > 0 && (
+        <section style={{ marginBottom: 24 }} aria-label="Open replenishment requests">
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+            <h2 style={{ margin: 0, fontSize: "1rem", fontWeight: 700, color: "#0f172a" }}>
+              Open Facility Replenishment Requests ({openReplenishments.length})
+            </h2>
+            <span style={{ fontSize: "0.75rem", color: "#64748b" }}>
+              Creates a Draft PO for managerial approval — never auto-approved
+            </span>
           </div>
-        ) : medicines.length === 0 ? (
-          <div className={styles.emptyState}>No medicines currently recorded in the central catalogue.</div>
-        ) : (
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th className={styles.th}>Medicine Name</th>
-                <th className={styles.th}>Code & Unit</th>
-                <th className={styles.th}>Policy Safety Level</th>
-                <th className={styles.th}>Estimated Unit Cost</th>
-                <th className={styles.th}>Policy Pre-Check</th>
-                <th className={styles.th} style={{ minWidth: 210 }}>Procurement Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {medicines.map((med) => {
-                const replenishQty = getReplenishmentQuantity(med);
-                const unitStr = med.unit ?? "units";
-                return (
-                  <tr key={med.id} className={styles.tr}>
-                    <td className={styles.td}>
-                      <strong>{med.name}</strong>
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th className={styles.th}>Facility</th>
+                  <th className={styles.th}>Medicine</th>
+                  <th className={styles.th} style={{ textAlign: "right" }}>Requested Qty</th>
+                  <th className={styles.th}>Priority</th>
+                  <th className={styles.th}>Reason / Source</th>
+                  <th className={styles.th}>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {openReplenishments.map((req) => (
+                  <tr key={req.id} className={styles.tr}>
+                    <td className={styles.td}>{req.facilityName || req.facilityId.slice(0, 8)}</td>
+                    <td className={styles.td}><strong>{req.medicineName || req.medicineId.slice(0, 8)}</strong></td>
+                    <td className={styles.td} style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>
+                      <strong>{req.requestedQuantity.toLocaleString()}</strong>
                     </td>
                     <td className={styles.td}>
-                      <code>{med.code}</code>
-                      <span style={{ marginLeft: 8, fontSize: "0.75rem", color: "#64748b", background: "#f1f5f9", padding: "2px 6px", borderRadius: 4 }}>
-                        {unitStr}
+                      <span className={req.priority === "Critical" || req.priority === "High" ? styles.badgeWarning : styles.badgeNeutral}>
+                        {req.priority}
                       </span>
                     </td>
-                    <td className={styles.td}>
-                      <span style={{ fontSize: "0.8125rem", color: "#0f766e", fontWeight: 600 }}>
-                        Min {med.minimumStockLevel ?? med.minimumStock ?? 100} {unitStr}
-                      </span>
-                    </td>
-                    <td className={styles.td} style={{ whiteSpace: "nowrap" }}>
-                      <strong style={{ color: "#0f172a" }}>${(med.unitPrice || 12.5).toFixed(2)}</strong>
-                    </td>
-                    <td className={styles.td}>
-                      <button
-                        type="button"
-                        className={styles.actionBtnSecondary}
-                        disabled={isValidating}
-                        onClick={() => void handleTestValidation(med)}
-                        title={`Test policy compliance for ${replenishQty} ${unitStr}`}
-                      >
-                        <ShieldCheck size={13} /> Check Policy ({replenishQty} {unitStr})
-                      </button>
+                    <td className={styles.td} style={{ maxWidth: 260, fontSize: "0.8125rem", color: "#475569" }}>
+                      {req.reason || "Replenishment demand"}
+                      {req.sourceTransferNumber ? ` (${req.sourceTransferNumber})` : ""}
                     </td>
                     <td className={styles.td}>
                       <button
                         type="button"
                         className={styles.actionBtnPrimary}
-                        onClick={() => void handleFastReplenish(med)}
-                        title={`Initiate & submit purchase requisition for ${replenishQty} ${unitStr}`}
+                        disabled={Boolean(submittingReqId)}
+                        onClick={() => void handleConvertReplenishmentToPo(req)}
                       >
-                        <Plus size={13} /> Replenish ({replenishQty} {unitStr})
+                        <Plus size={13} />
+                        {submittingReqId === req.id ? "Creating Draft…" : "Create Draft PO"}
                       </button>
                     </td>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        )}
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {/* Formulary Search + Priorities Table */}
+      <div className={styles.toolbar}>
+        <div className={styles.searchGroup}>
+          <div style={{ position: "relative", flex: 1 }}>
+            <Search size={16} style={{ position: "absolute", left: 12, top: 12, color: "#64748b" }} />
+            <input
+              type="text"
+              className={styles.searchInput}
+              style={{ width: "100%", paddingLeft: 36 }}
+              placeholder="Search formulary by medicine name or code…"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="Search formulary medicines"
+            />
+          </div>
+        </div>
       </div>
+
+      <DataTablePrimitive
+        data={filteredMedicines}
+        columns={medicineColumns}
+        keyExtractor={(m) => m.id}
+        isLoading={isLoading}
+        pageSize={10}
+        emptyTitle="No formulary items matched"
+        emptyDescription="No medicines currently recorded or matching your search filter."
+      />
     </div>
   );
 }
