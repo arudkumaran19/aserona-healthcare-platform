@@ -61,10 +61,12 @@ export function WorkflowMonitor() {
   const isDraft = status === "Draft";
   const isPending = status === "PendingApproval";
   const isApproved = status === "Approved";
+  const isReceived = status === "Received";
   const isRejected = status === "Rejected";
   const isRevision = status === "RevisionRequired";
+  const isClearedForFulfillment = isApproved || isReceived;
   const isDelivered = delivery?.status === "Delivered";
-  const isInTransit = delivery?.status === "InTransit";
+  const isInTransit = delivery?.status === "InTransit" || delivery?.status === "Dispatched";
 
   const workflowSteps = [
     {
@@ -91,10 +93,10 @@ export function WorkflowMonitor() {
         ? `Rejected: "${selectedOrder?.rejectionReason || "Criteria not met"}"`
         : isRevision
         ? `Revision Requested: "${selectedOrder?.revisionReason || "Adjustments required"}"`
-        : isApproved
+        : isClearedForFulfillment
         ? `Approved on ${selectedOrder?.approvedAt ? new Date(selectedOrder.approvedAt).toLocaleDateString() : "Record"}`
         : "Awaiting clinical authority authorization.",
-      state: isApproved
+      state: isClearedForFulfillment
         ? "completed"
         : isRejected
         ? "rejected"
@@ -106,23 +108,23 @@ export function WorkflowMonitor() {
       icon: <CheckCircle2 size={18} />,
     },
     {
-      title: "5. Vendor Logistics & Delivery",
+      title: "5. Vendor Logistics & ASN Dispatch",
       description: isDelivered
-        ? `Delivered to warehouse (Tracking: ${delivery?.trackingNumber || "Assigned"})`
+        ? `Carrier delivery logged (Tracking: ${delivery?.trackingNumber || "Assigned"}) — awaiting physical dock verification if not yet received.`
         : isInTransit
-        ? "Consignment dispatched and in transit to receiving hospital facility."
-        : isApproved
+        ? `Consignment dispatched (${delivery?.trackingNumber || "ASN active"}) and in transit to receiving hospital facility.`
+        : isClearedForFulfillment
         ? "Purchase order confirmed with vendor; preparing fulfillment shipment."
         : "Pending approval clearance.",
-      state: isDelivered ? "completed" : isInTransit ? "current" : isApproved ? "current" : "upcoming",
+      state: isDelivered || isReceived ? "completed" : isInTransit ? "current" : isApproved ? "current" : "upcoming",
       icon: <Truck size={18} />,
     },
     {
-      title: "6. Inventory Stock Integration",
-      description: isDelivered
-        ? "Stock batches ingested into central medicine balances and ready for dispension."
-        : "Awaiting physical delivery verification and cold-chain inspection.",
-      state: isDelivered ? "completed" : "upcoming",
+      title: "6. Physical Goods Receipt & Inventory Integration",
+      description: isReceived
+        ? `Physically verified and received into inventory${selectedOrder?.receivedAt ? ` on ${new Date(selectedOrder.receivedAt).toLocaleDateString()}` : ""}.`
+        : "Awaiting physical dock verification, batch/expiry capture, and cold-chain inspection.",
+      state: isReceived ? "completed" : isDelivered ? "current" : "upcoming",
       icon: <PackageCheck size={18} />,
     },
   ];
@@ -308,20 +310,27 @@ export function WorkflowMonitor() {
                     {new Date(selectedOrder.requestedAt).toLocaleDateString()}
                   </p>
                 </div>
-                <span
-                  className={
-                    selectedOrder.status === "Approved"
-                      ? styles.badgeSuccess
-                      : selectedOrder.status === "PendingApproval"
-                      ? styles.badgeWarning
-                      : selectedOrder.status === "Rejected"
-                      ? styles.badgeDanger
-                      : styles.badgeNeutral
-                  }
-                  style={{ fontSize: "0.8125rem", padding: "5px 12px" }}
-                >
-                  Current State: {selectedOrder.status}
-                </span>
+                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  {isApproved && (
+                    <Link to="/inventory/receive" className={styles.actionBtnPrimary} style={{ textDecoration: "none" }}>
+                      <PackageCheck size={14} /> Verify Physical Receipt
+                    </Link>
+                  )}
+                  <span
+                    className={
+                      isApproved || isReceived
+                        ? styles.badgeSuccess
+                        : selectedOrder.status === "PendingApproval"
+                        ? styles.badgeWarning
+                        : selectedOrder.status === "Rejected"
+                        ? styles.badgeDanger
+                        : styles.badgeNeutral
+                    }
+                    style={{ fontSize: "0.8125rem", padding: "5px 12px" }}
+                  >
+                    Current State: {selectedOrder.status}
+                  </span>
+                </div>
               </div>
 
               {/* Vertical Step Sequence */}
