@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ProcurementAgentPanel } from "./ProcurementAgentPanel";
 import { procurementApi, type SupplierItem, type SupplierRequest } from "../../services/procurementApi";
 import { PageHeader, KPICard } from "../../components/ui";
+import { DataTablePrimitive, type ColumnDef } from "../../components/ui/DataTablePrimitive";
 import styles from "./ProcurementPages.module.css";
 import {
   Building2,
@@ -23,6 +24,7 @@ export function SupplierDashboard() {
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Form state for creating a supplier
   const [formData, setFormData] = useState<SupplierRequest>({
@@ -75,6 +77,8 @@ export function SupplierDashboard() {
       return;
     }
 
+    if (isSubmitting) return;
+    setIsSubmitting(true);
     setError(null);
     try {
       await procurementApi.createSupplier(formData);
@@ -96,8 +100,77 @@ export function SupplierDashboard() {
           ? (e.message.includes("400") ? "We couldn't add this supplier. Please check the required fields and try again." : e.message)
           : "We couldn't add this supplier. Please check the required fields and try again."
       );
+    } finally {
+      setIsSubmitting(false);
     }
   }
+
+  const supplierColumns: ColumnDef<SupplierItem>[] = [
+    {
+      key: "name",
+      header: "Supplier Name",
+      sortable: true,
+      render: (s) => <strong>{s.name}</strong>,
+    },
+    {
+      key: "contactPerson",
+      header: "Contact Person",
+      sortable: true,
+      render: (s) => s.contactPerson || "Primary Contact",
+    },
+    {
+      key: "email",
+      header: "Email",
+      render: (s) => (
+        <span style={{ whiteSpace: "nowrap" }}>{s.email || s.contactEmail || "-"}</span>
+      ),
+    },
+    {
+      key: "phone",
+      header: "Phone",
+      render: (s) => (
+        <span style={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
+          {s.phone || s.contactPhone || "-"}
+        </span>
+      ),
+    },
+    {
+      key: "leadTimeDays",
+      header: "Lead Time",
+      align: "right",
+      isNumeric: true,
+      sortable: true,
+      render: (s) => (
+        <span style={{ whiteSpace: "nowrap" }}>
+          {s.leadTimeDays ?? 5} days
+        </span>
+      ),
+    },
+    {
+      key: "isActive",
+      header: "Status",
+      sortable: true,
+      render: (s) =>
+        s.isActive ? (
+          <span className={styles.badgeSuccess}>Active</span>
+        ) : (
+          <span className={styles.badgeDanger}>Inactive</span>
+        ),
+    },
+    {
+      key: "actions",
+      header: "Actions",
+      render: (s) => (
+        <Link
+          to={`/procurement/suppliers/${s.id}`}
+          className={styles.actionBtnSecondary}
+          title="View supplier profile and performance"
+        >
+          <Eye size={13} /> View Details
+        </Link>
+      ),
+    },
+  ];
 
   const totalCount = suppliers.length;
   const activeCount = suppliers.filter((s) => s.isActive).length;
@@ -190,59 +263,15 @@ export function SupplierDashboard() {
         </select>
       </div>
 
-      <div className={styles.tableWrap}>
-        {isLoading ? (
-          <div className={styles.emptyState}>
-            <div className="spinner mb-2" style={{ margin: "0 auto" }} />
-            <p>Loading supplier registry…</p>
-          </div>
-        ) : suppliers.length === 0 ? (
-          <div className={styles.emptyState}>No suppliers match your current filter.</div>
-        ) : (
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th className={styles.th}>Supplier Name</th>
-                <th className={styles.th}>Contact Person</th>
-                <th className={styles.th}>Email</th>
-                <th className={styles.th}>Phone</th>
-                <th className={styles.th}>Lead Time</th>
-                <th className={styles.th}>Status</th>
-                <th className={styles.th} style={{ minWidth: 140 }}>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {suppliers.map((supplier) => (
-                <tr key={supplier.id} className={styles.tr}>
-                  <td className={styles.td}>
-                    <strong>{supplier.name}</strong>
-                  </td>
-                  <td className={styles.td}>{supplier.contactPerson || "Primary Contact"}</td>
-                  <td className={styles.td} style={{ whiteSpace: "nowrap" }}>{supplier.email || supplier.contactEmail || "-"}</td>
-                  <td className={styles.td} style={{ whiteSpace: "nowrap" }}>{supplier.phone || supplier.contactPhone || "-"}</td>
-                  <td className={styles.td} style={{ whiteSpace: "nowrap" }}>{supplier.leadTimeDays ?? 5} days</td>
-                  <td className={styles.td}>
-                    {supplier.isActive ? (
-                      <span className={styles.badgeSuccess}>Active</span>
-                    ) : (
-                      <span className={styles.badgeDanger}>Inactive</span>
-                    )}
-                  </td>
-                  <td className={styles.td}>
-                    <Link
-                      to={`/procurement/suppliers/${supplier.id}`}
-                      className={styles.actionBtnSecondary}
-                      title="View supplier profile and contracts"
-                    >
-                      <Eye size={13} /> View Details
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
+      <DataTablePrimitive
+        data={suppliers}
+        columns={supplierColumns}
+        keyExtractor={(s) => s.id}
+        isLoading={isLoading}
+        pageSize={10}
+        emptyTitle="No suppliers matched"
+        emptyDescription="No suppliers match your current search or status filter."
+      />
 
       {isModalOpen && (
         <div className={styles.modalOverlay}>
