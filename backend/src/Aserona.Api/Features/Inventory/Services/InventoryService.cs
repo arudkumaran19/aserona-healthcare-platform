@@ -17,7 +17,7 @@ public sealed class InventoryService(
     {
         var query = db.InventoryBalances.AsNoTracking().Include(x => x.Medicine).Include(x => x.Facility).Where(x => x.Facility.IsActive && (includeArchived || x.Medicine.IsActive)).AsQueryable();
         if (facilityId.HasValue) query = query.Where(x => x.FacilityId == facilityId.Value);
-        return await query.OrderBy(x => x.Medicine.Name).Select(x => new InventoryResponse(x.Id, x.MedicineId, x.Medicine.Name, x.FacilityId, x.Facility.Name, x.QuantityOnHand, x.QuantityReserved, x.QuantityOnHand - x.QuantityReserved, x.Medicine.MinimumStockLevel, x.QuantityOnHand < x.Medicine.MinimumStockLevel, x.Medicine.IsActive)).ToListAsync(cancellationToken);
+        return await query.OrderBy(x => x.Medicine.Name).Select(x => new InventoryResponse(x.Id, x.MedicineId, x.Medicine.Name, x.FacilityId, x.Facility.Name, x.QuantityOnHand, x.QuantityReserved, Math.Max(0, x.QuantityOnHand - x.QuantityReserved - x.QuantityQuarantined), x.Medicine.MinimumStockLevel, x.QuantityOnHand < x.Medicine.MinimumStockLevel, x.Medicine.IsActive)).ToListAsync(cancellationToken);
     }
 
     public async Task<InventoryResponse?> GetAsync(Guid id, CancellationToken cancellationToken)
@@ -67,7 +67,7 @@ public sealed class InventoryService(
             var balance = await db.InventoryBalances.Include(x => x.Medicine).Include(x => x.Facility).FirstOrDefaultAsync(x => x.MedicineId == request.MedicineId && x.FacilityId == request.FacilityId, cancellationToken) ?? throw new InventoryException("INVENTORY_NOT_FOUND", "Inventory balance was not found.");
             if (!balance.Medicine.IsActive) throw new InventoryException("MEDICINE_INACTIVE", "Medicine is archived and cannot be adjusted.");
             var newQuantity = balance.QuantityOnHand + request.QuantityDelta;
-            if (newQuantity < balance.QuantityReserved) throw new InventoryException("NEGATIVE_AVAILABLE_STOCK", "Adjustment would make available stock negative.");
+            if (newQuantity < balance.QuantityReserved + balance.QuantityQuarantined) throw new InventoryException("NEGATIVE_AVAILABLE_STOCK", "Adjustment would make available stock negative.");
             balance.QuantityOnHand = newQuantity;
             balance.UpdatedAtUtc = DateTime.UtcNow;
 
