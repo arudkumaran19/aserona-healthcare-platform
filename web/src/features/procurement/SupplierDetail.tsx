@@ -1,6 +1,12 @@
 import React, { useState, useEffect, useCallback, type FormEvent } from "react";
 import { useParams, Link } from "react-router-dom";
-import { procurementApi, type SupplierItem, type PurchaseOrder, type SupplierRequest } from "../../services/procurementApi";
+import {
+  procurementApi,
+  type SupplierItem,
+  type PurchaseOrder,
+  type SupplierRequest,
+  type SupplierPerformance,
+} from "../../services/procurementApi";
 import { PageHeader } from "../../components/ui";
 import styles from "./ProcurementPages.module.css";
 import {
@@ -14,6 +20,7 @@ import {
 export function SupplierDetail() {
   const { id } = useParams<{ id: string }>();
   const [supplier, setSupplier] = useState<SupplierItem | null>(null);
+  const [performance, setPerformance] = useState<SupplierPerformance | null>(null);
   const [orders, setOrders] = useState<PurchaseOrder[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -35,11 +42,13 @@ export function SupplierDetail() {
     setIsLoading(true);
     setError(null);
     try {
-      const [supplierData, allOrders] = await Promise.all([
+      const [supplierData, allOrders, perfData] = await Promise.all([
         procurementApi.getSupplierById(id),
         procurementApi.getPurchaseOrders(),
+        procurementApi.getSupplierPerformance(id).catch(() => null),
       ]);
       setSupplier(supplierData);
+      setPerformance(perfData);
       setOrders(allOrders.filter((o) => o.supplierId === id));
       setEditForm({
         name: supplierData.name,
@@ -200,6 +209,75 @@ export function SupplierDetail() {
           </p>
         </div>
       </div>
+
+      {/* Authoritative Backend Supplier Performance */}
+      {performance && (
+        <section style={{ marginBottom: 32 }} aria-label="Historical supplier performance">
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12, flexWrap: "wrap", gap: 8 }}>
+            <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.125rem", margin: 0, fontWeight: 700, color: "#0f172a" }}>
+              Historical Fulfillment & Delivery Performance
+            </h2>
+            <span
+              className={
+                performance.riskTier === "LOW"
+                  ? styles.badgeSuccess
+                  : performance.riskTier === "HIGH"
+                  ? styles.badgeDanger
+                  : performance.riskTier === "MEDIUM"
+                  ? styles.badgeWarning
+                  : styles.badgeNeutral
+              }
+            >
+              Risk Tier: {performance.riskTier}
+            </span>
+          </div>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+              gap: 14,
+              marginBottom: 12,
+            }}
+          >
+            <div className={styles.statCard}>
+              <p className={styles.statLabel}>On-Time Delivery Rate</p>
+              <p style={{ margin: "6px 0 2px 0", fontSize: "1.25rem", fontWeight: 700, color: "#0f172a", fontVariantNumeric: "tabular-nums" }}>
+                {performance.completedDeliveries > 0 ? `${performance.onTimeDeliveryRate.toFixed(1)}%` : "N/A"}
+              </p>
+              <span style={{ fontSize: "0.75rem", color: "#64748b", fontVariantNumeric: "tabular-nums" }}>
+                {performance.onTimeDeliveries} of {performance.completedDeliveries} completed deliveries
+              </span>
+            </div>
+
+            <div className={styles.statCard}>
+              <p className={styles.statLabel}>Order Fulfillment Rate</p>
+              <p style={{ margin: "6px 0 2px 0", fontSize: "1.25rem", fontWeight: 700, color: "#0f172a", fontVariantNumeric: "tabular-nums" }}>
+                {performance.totalOrders > 0 ? `${performance.fulfillmentRate.toFixed(1)}%` : "N/A"}
+              </p>
+              <span style={{ fontSize: "0.75rem", color: "#64748b", fontVariantNumeric: "tabular-nums" }}>
+                {performance.totalOrders} total POs • {performance.cancelledOrders} cancelled
+              </span>
+            </div>
+
+            <div className={styles.statCard}>
+              <p className={styles.statLabel}>Observed Avg Lead Time</p>
+              <p style={{ margin: "6px 0 2px 0", fontSize: "1.25rem", fontWeight: 700, color: "#0f172a", fontVariantNumeric: "tabular-nums" }}>
+                {performance.completedDeliveries > 0 ? `${performance.averageLeadTimeDays.toFixed(1)} days` : "N/A"}
+              </p>
+              <span style={{ fontSize: "0.75rem", color: "#64748b", fontVariantNumeric: "tabular-nums" }}>
+                Stated: {performance.statedLeadTimeDays}d • Variance: {performance.leadTimeVarianceDays >= 0 ? "+" : ""}{performance.leadTimeVarianceDays.toFixed(1)}d
+              </span>
+            </div>
+          </div>
+
+          {performance.dataQualityCaveats && performance.dataQualityCaveats.length > 0 && (
+            <div style={{ fontSize: "0.75rem", color: "#475569", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 8, padding: "10px 14px" }}>
+              <strong>Metric Basis & Caveats:</strong> {performance.dataQualityCaveats.join(" • ")}
+            </div>
+          )}
+        </section>
+      )}
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
         <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.25rem", margin: 0, fontWeight: 700 }}>
