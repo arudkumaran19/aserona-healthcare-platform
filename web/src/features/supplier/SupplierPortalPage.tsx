@@ -172,7 +172,7 @@ export function SupplierPortalPage() {
         <KPICard
           label="Completed Deliveries"
           value={delivered.toString()}
-          context="Physically inspected & received"
+          context="Carrier delivery logged (dock receipt verified by facility)"
           icon={<CheckCircle2 size={22} />}
         />
       </div>
