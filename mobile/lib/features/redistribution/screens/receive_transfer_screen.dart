@@ -63,8 +63,7 @@ class _ReceiveTransferScreenState extends State<ReceiveTransferScreen> {
         ? t.totalAllocatedQuantity
         : t.totalRequestedQuantity;
     _quantityController.text = initialQty.toString();
-    _batchController.text =
-        t.primaryBatchNumber ?? 'BAT-${DateTime.now().year}-ALLOC';
+    _batchController.text = t.primaryBatchNumber ?? '';
   }
 
   Future<void> _fetchTransfer(String id) async {
