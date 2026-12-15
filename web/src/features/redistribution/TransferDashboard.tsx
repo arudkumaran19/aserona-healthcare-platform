@@ -194,7 +194,7 @@ export const TransferDashboard: React.FC = () => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
       {/* Page Title & Actions */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <h1 style={{ fontSize: '1.875rem', fontWeight: 800 }}>Transfer Management Dashboard</h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.925rem', marginTop: '4px' }}>
@@ -202,7 +202,7 @@ export const TransferDashboard: React.FC = () => {
           </p>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <span
             style={{
               display: 'inline-flex',
@@ -276,7 +276,7 @@ export const TransferDashboard: React.FC = () => {
             <span className="stat-card-title">Pending Approval</span>
             <Clock size={18} color="var(--status-requested)" />
           </div>
-          <div className="stat-card-value">{requestedCount}</div>
+          <div className="stat-card-value" style={{ fontVariantNumeric: 'tabular-nums' }}>{requestedCount}</div>
           <div className="stat-card-subtext">Awaiting supply manager sign-off</div>
         </div>
 
@@ -285,7 +285,7 @@ export const TransferDashboard: React.FC = () => {
             <span className="stat-card-title">Approved / Reserved</span>
             <CheckCircle2 size={18} color="var(--status-approved)" />
           </div>
-          <div className="stat-card-value">{approvedCount}</div>
+          <div className="stat-card-value" style={{ fontVariantNumeric: 'tabular-nums' }}>{approvedCount}</div>
           <div className="stat-card-subtext">Inventory locked at source facilities</div>
         </div>
 
@@ -294,7 +294,7 @@ export const TransferDashboard: React.FC = () => {
             <span className="stat-card-title">In Transit</span>
             <Truck size={18} color="var(--status-intransit)" />
           </div>
-          <div className="stat-card-value">{inTransitCount}</div>
+          <div className="stat-card-value" style={{ fontVariantNumeric: 'tabular-nums' }}>{inTransitCount}</div>
           <div className="stat-card-subtext">En route to receiving pharmacies</div>
         </div>
 
@@ -303,7 +303,7 @@ export const TransferDashboard: React.FC = () => {
             <span className="stat-card-title">Completed Receipts</span>
             <Package size={18} color="var(--status-delivered)" />
           </div>
-          <div className="stat-card-value">{deliveredCount}</div>
+          <div className="stat-card-value" style={{ fontVariantNumeric: 'tabular-nums' }}>{deliveredCount}</div>
           <div className="stat-card-subtext">Fulfilled transfers ledger</div>
         </div>
       </div>
