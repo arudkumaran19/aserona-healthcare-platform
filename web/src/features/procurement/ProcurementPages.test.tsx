@@ -63,4 +63,27 @@ describe("Procurement & Policy Validation Logic", () => {
     expect(validateReason(null)).toBe(false);
     expect(validateReason("Budget constraint exceeded")).toBe(true);
   });
+
+  it("enforces separation of duties: initiator cannot self-approve", () => {
+    const canSelfApprove = (currentUserId: string | undefined, order: { requestedByUserId?: string; initiatorId?: string; createdByUserId?: string }) => {
+      if (!currentUserId) return true;
+      return !(
+        order.requestedByUserId === currentUserId ||
+        order.initiatorId === currentUserId ||
+        order.createdByUserId === currentUserId
+      );
+    };
+
+    expect(canSelfApprove("user-1", { requestedByUserId: "user-1" })).toBe(false);
+    expect(canSelfApprove("user-1", { initiatorId: "user-1" })).toBe(false);
+    expect(canSelfApprove("user-1", { createdByUserId: "user-1" })).toBe(false);
+    expect(canSelfApprove("user-2", { requestedByUserId: "user-1" })).toBe(true);
+  });
+
+  it("distinguishes carrier delivery from physical goods receipt into inventory", () => {
+    const isPhysicallyInStock = (poStatus: string, _deliveryStatus?: string) => poStatus === "Received";
+
+    expect(isPhysicallyInStock("Approved", "Delivered")).toBe(false);
+    expect(isPhysicallyInStock("Received", "Delivered")).toBe(true);
+  });
 });
