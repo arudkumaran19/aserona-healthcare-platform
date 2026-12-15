@@ -1,5 +1,6 @@
 import React, { useState, type FormEvent } from "react";
 import { ShieldCheck, Lock, AlertCircle, X, KeyRound } from "lucide-react";
+import { useAuth } from "../../hooks/useAuth";
 
 export interface DualSignatureModalProps {
   isOpen: boolean;
@@ -28,8 +29,11 @@ export function DualSignatureModal({
   orderReference,
   totalCost,
 }: DualSignatureModalProps) {
-  const [primarySigner] = useState("Dr. Elena Vance, Chief Pharmacist (ID: PHARM-8492)");
-  const [managerName] = useState("Marcus Sterling, VP Healthcare Operations (ID: MGR-1049)");
+  const { user } = useAuth();
+  const primarySigner = user
+    ? `${user.email}${user.roles?.length ? ` (${user.roles[0]})` : ""}`
+    : "Authenticated Operator";
+  const [managerName, setManagerName] = useState("");
   const [signatureMeaning, setSignatureMeaning] = useState(SIGNATURE_MEANINGS[0]);
   const [managerPassword, setManagerPassword] = useState("");
   const [reason, setReason] = useState("");
@@ -41,8 +45,12 @@ export function DualSignatureModal({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (!managerName.trim()) {
+      setError("Authorizing manager identifier is required for dual-signature verification.");
+      return;
+    }
     if (!managerPassword.trim()) {
-      setError("Manager password is required to execute 21 CFR Part 11 counter-signature.");
+      setError("Manager password is required to execute dual-signature authorization.");
       return;
     }
     if (!reason.trim()) {
@@ -127,7 +135,7 @@ export function DualSignatureModal({
             </div>
             <div>
               <h3 id="dual-sig-modal-title" style={{ margin: 0, fontSize: "1.125rem", fontWeight: 700, color: "#0f172a" }}>
-                21 CFR Part 11 Dual-Signature Authorization
+                Dual-Signature Authorization
               </h3>
               <p style={{ margin: 0, fontSize: "0.75rem", color: "#64748b" }}>
                 Electronic signature execution for {orderReference} (${totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })})
@@ -198,7 +206,7 @@ export function DualSignatureModal({
             {/* Meaning of Signature */}
             <div>
               <label htmlFor="sig-meaning" style={{ display: "block", fontSize: "0.75rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", color: "#475569", marginBottom: 4 }}>
-                Meaning of Signature (21 CFR 11.50)
+                Meaning of Signature
               </label>
               <select
                 id="sig-meaning"
@@ -231,15 +239,17 @@ export function DualSignatureModal({
                 </label>
                 <input
                   type="text"
-                  readOnly
+                  required
+                  placeholder="Enter authorizing manager name or ID"
                   value={managerName}
+                  onChange={(e) => setManagerName(e.target.value)}
                   style={{
                     width: "100%",
                     padding: "8px 12px",
                     borderRadius: 6,
                     border: "1px solid #cbd5e1",
-                    background: "#f8fafc",
-                    color: "#334155",
+                    background: "#ffffff",
+                    color: "#0f172a",
                     fontSize: "0.875rem",
                   }}
                 />
