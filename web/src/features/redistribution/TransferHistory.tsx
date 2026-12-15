@@ -60,7 +60,7 @@ export const TransferHistory: React.FC = () => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
       {/* Top Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <h1 style={{ fontSize: '1.875rem', fontWeight: 800 }}>Historical Transfer Ledger</h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.925rem', marginTop: '4px' }}>
@@ -81,7 +81,7 @@ export const TransferHistory: React.FC = () => {
             <span className="stat-card-title">Delivered Transfers</span>
             <CheckCircle size={18} color="var(--color-primary)" />
           </div>
-          <div className="stat-card-value">{totalCompletedTransfers}</div>
+          <div className="stat-card-value" style={{ fontVariantNumeric: 'tabular-nums' }}>{totalCompletedTransfers}</div>
           <div className="stat-card-subtext">Successfully fulfilled & verified</div>
         </div>
 
@@ -90,7 +90,7 @@ export const TransferHistory: React.FC = () => {
             <span className="stat-card-title">Total Units Redistributed</span>
             <Package size={18} color="var(--color-cyan)" />
           </div>
-          <div className="stat-card-value">{totalUnitsTransferred.toLocaleString()}</div>
+          <div className="stat-card-value" style={{ fontVariantNumeric: 'tabular-nums' }}>{totalUnitsTransferred.toLocaleString()}</div>
           <div className="stat-card-subtext">Doses transferred across facilities</div>
         </div>
 
