@@ -24,6 +24,7 @@ export const CandidateFacilities: React.FC = () => {
   const [candidates, setCandidates] = useState<CandidateFacilityDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [selectingId, setSelectingId] = useState<string | null>(null);
 
   const fetchData = useCallback(async () => {
@@ -46,14 +47,15 @@ export const CandidateFacilities: React.FC = () => {
   }, [id]);
 
   const handleSelectCandidate = async (cand: CandidateFacilityDto) => {
-    if (!transfer) return;
+    if (!transfer || selectingId) return;
+    setActionError(null);
     try {
       setSelectingId(cand.facilityId);
       await redistributionApi.proposeCandidate(transfer.id, cand.facilityId, `Selected ${cand.facilityName} as supplying facility.`);
       await fetchData();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to select candidate facility.';
-      alert(msg);
+      setActionError(msg);
     } finally {
       setSelectingId(null);
     }
@@ -69,7 +71,7 @@ export const CandidateFacilities: React.FC = () => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
       {/* Top Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
           <button
             onClick={() => navigate(`/transfers/${transfer.id}`)}
@@ -110,6 +112,23 @@ export const CandidateFacilities: React.FC = () => {
           Re-evaluate Sources
         </button>
       </div>
+
+      {actionError && (
+        <div
+          role="alert"
+          style={{
+            padding: '12px 16px',
+            borderRadius: '8px',
+            backgroundColor: '#fef2f2',
+            border: '1px solid #fecaca',
+            color: '#991b1b',
+            fontSize: '0.875rem',
+            fontWeight: 500,
+          }}
+        >
+          {actionError}
+        </div>
+      )}
 
       {/* Overview Info Banner */}
       <div
