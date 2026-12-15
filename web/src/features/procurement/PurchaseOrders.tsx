@@ -23,6 +23,7 @@ import {
   Eye,
   X,
   AlertCircle,
+  Search,
 } from "lucide-react";
 
 interface MedicineOption {
@@ -57,11 +58,14 @@ export function PurchaseOrders() {
   const [medicines, setMedicines] = useState<MedicineOption[]>([]);
   const [facilities, setFacilities] = useState<FacilityOption[]>([]);
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState<string>("");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<PurchaseOrder | null>(null);
+  const [submittingOrderId, setSubmittingOrderId] = useState<string | null>(null);
+  const [creatingOrder, setCreatingOrder] = useState(false);
 
   // New PO draft state
   const [supplierId, setSupplierId] = useState("");
@@ -148,6 +152,8 @@ export function PurchaseOrders() {
 
   // Submit PO (moves Draft -> PendingApproval)
   async function handleSubmitOrder(id: string) {
+    if (submittingOrderId) return;
+    setSubmittingOrderId(id);
     setError(null);
     try {
       await procurementApi.submitPurchaseOrder(id);
@@ -155,6 +161,8 @@ export function PurchaseOrders() {
       void loadData();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to submit purchase order.");
+    } finally {
+      setSubmittingOrderId(null);
     }
   }
 
@@ -287,6 +295,8 @@ export function PurchaseOrders() {
       return;
     }
 
+    if (creatingOrder) return;
+    setCreatingOrder(true);
     setError(null);
     try {
       const payload: PurchaseOrderRequest = {
@@ -301,12 +311,26 @@ export function PurchaseOrders() {
       void loadData();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to create purchase order.");
+    } finally {
+      setCreatingOrder(false);
     }
   }
 
+  const facilityMap = new Map(facilities.map((f) => [f.id, f.name]));
+
   const filteredOrders = orders.filter((o) => {
-    if (statusFilter === "all") return true;
-    return o.status.toLowerCase() === statusFilter.toLowerCase();
+    const matchesStatus =
+      statusFilter === "all" || o.status.toLowerCase() === statusFilter.toLowerCase();
+    if (!matchesStatus) return false;
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return true;
+    const supplierName = (supplierMap.get(o.supplierId) || "").toLowerCase();
+    const facilityName = (facilityMap.get(o.facilityId) || "").toLowerCase();
+    return (
+      o.id.toLowerCase().includes(q) ||
+      supplierName.includes(q) ||
+      facilityName.includes(q)
+    );
   });
 
   return (
@@ -377,20 +401,34 @@ export function PurchaseOrders() {
       </div>
 
       <div className={styles.toolbar}>
-        <select
-          className={styles.filterSelect}
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          aria-label="Filter Orders by Status"
-        >
-          <option value="all">All Statuses ({orders.length})</option>
-          <option value="draft">Drafts</option>
-          <option value="pendingapproval">Pending Approval</option>
-          <option value="approved">Approved</option>
-          <option value="received">Received</option>
-          <option value="rejected">Rejected</option>
-          <option value="revisionrequired">Revision Required</option>
-        </select>
+        <div className={styles.searchGroup}>
+          <div style={{ position: "relative", flex: 1 }}>
+            <Search size={16} style={{ position: "absolute", left: 12, top: 12, color: "#64748b" }} />
+            <input
+              type="text"
+              className={styles.searchInput}
+              style={{ width: "100%", paddingLeft: 36 }}
+              placeholder="Search by PO reference, supplier, or facility…"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="Search purchase orders"
+            />
+          </div>
+          <select
+            className={styles.filterSelect}
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            aria-label="Filter Orders by Status"
+          >
+            <option value="all">All Statuses ({orders.length})</option>
+            <option value="draft">Drafts</option>
+            <option value="pendingapproval">Pending Approval</option>
+            <option value="approved">Approved</option>
+            <option value="received">Received</option>
+            <option value="rejected">Rejected</option>
+            <option value="revisionrequired">Revision Required</option>
+          </select>
+        </div>
         <Link to="/procurement/workflow" className={styles.secondaryButton}>
           Visual Workflow Monitor →
         </Link>
@@ -431,8 +469,8 @@ export function PurchaseOrders() {
                       <code>PO-{order.id.slice(0, 8)}</code>
                     </td>
                     <td className={styles.td} style={{ fontWeight: 600 }}>{supplierMap.get(order.supplierId) || order.supplierId.slice(0, 8)}</td>
-                    <td className={styles.td} style={{ whiteSpace: "nowrap" }}>{order.items?.length ?? 0} item(s)</td>
-                    <td className={styles.td} style={{ whiteSpace: "nowrap" }}>
+                    <td className={styles.td} style={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{order.items?.length ?? 0} item(s)</td>
+                    <td className={styles.td} style={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
                       <strong style={{ color: "#0f172a" }}>${totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</strong>
                     </td>
                     <td className={styles.td} style={{ whiteSpace: "nowrap" }}>{new Date(order.requestedAt).toLocaleDateString()}</td>
@@ -484,10 +522,11 @@ export function PurchaseOrders() {
                           <button
                             type="button"
                             className={styles.actionBtnPrimary}
+                            disabled={submittingOrderId === order.id}
                             onClick={() => void handleSubmitOrder(order.id)}
                             title="Submit purchase order"
                           >
-                            <Send size={13} /> Submit
+                            <Send size={13} /> {submittingOrderId === order.id ? "Submitting…" : "Submit"}
                           </button>
                         )}
                         {order.status === "Approved" && !delivery && (
@@ -513,9 +552,19 @@ export function PurchaseOrders() {
                             <PackageCheck size={13} /> Mark Delivered
                           </button>
                         )}
-                        {(order.status === "Received" || delivery?.status === "Delivered") && (
+                        {order.status === "Approved" && delivery?.status === "Delivered" && (
+                          <Link
+                            to="/inventory/receive"
+                            className={styles.actionBtnPrimary}
+                            style={{ textDecoration: "none" }}
+                            title="Carrier delivered — complete physical goods receipt in Inventory"
+                          >
+                            <PackageCheck size={13} /> Verify Receipt
+                          </Link>
+                        )}
+                        {order.status === "Received" && (
                           <span className={styles.badgeSuccess}>
-                            <CheckCircle2 size={12} /> In Stock
+                            <CheckCircle2 size={12} /> Received into Stock
                           </span>
                         )}
                       </div>
@@ -545,10 +594,31 @@ export function PurchaseOrders() {
               </button>
             </div>
             <div className={styles.modalBody}>
-              <div>
-                <p style={{ margin: "0 0 6px 0", fontSize: "0.875rem" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 12, fontSize: "0.875rem" }}>
+                <p style={{ margin: 0 }}>
+                  <strong>Supplier:</strong> {supplierMap.get(selectedOrder.supplierId) || selectedOrder.supplierId.slice(0, 8)}
+                </p>
+                <p style={{ margin: 0 }}>
+                  <strong>Facility:</strong> {facilityMap.get(selectedOrder.facilityId) || selectedOrder.facilityId.slice(0, 8)}
+                </p>
+                <p style={{ margin: 0 }}>
                   <strong>Status:</strong> {selectedOrder.status}
                 </p>
+                <p style={{ margin: 0 }}>
+                  <strong>Requested:</strong> {new Date(selectedOrder.requestedAt).toLocaleString()}
+                </p>
+                {selectedOrder.approvedAt && (
+                  <p style={{ margin: 0 }}>
+                    <strong>Approved:</strong> {new Date(selectedOrder.approvedAt).toLocaleString()}
+                  </p>
+                )}
+                {selectedOrder.receivedAt && (
+                  <p style={{ margin: 0 }}>
+                    <strong>Received:</strong> {new Date(selectedOrder.receivedAt).toLocaleString()}
+                  </p>
+                )}
+              </div>
+              <div>
                 {selectedOrder.rejectionReason && (
                   <p style={{ color: "#991b1b", fontSize: "0.875rem", margin: "4px 0" }}>
                     <strong>Rejection Reason:</strong> {selectedOrder.rejectionReason}
